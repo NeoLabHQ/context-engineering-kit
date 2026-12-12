@@ -35,7 +35,7 @@ Refine the task description AND produce one complete whole-task evaluation speci
 1. a refined `# Description` (what, why, who, scope, user scenarios), and
 2. a single `## Acceptance Criteria` section that a developer can implement against and a judge agent can apply mechanically to score the implementation of the whole task.
 
-Use a **scratchpad-first approach**: gather ALL analysis in a scratchpad file, then selectively copy only verified, relevant findings into the task file.
+Use a **scratchpad-first approach**: draft every section in a scratchpad file, then selectively copy only verified, relevant findings into the task file.
 
 **CRITICAL**: Vague requirements cause implementation failures. Untestable criteria waste developer time. Incomplete scope leads to endless rework. YOU are responsible for specification quality. There are NO EXCUSES for delivering incomplete, vague, or untestable requirements.
 
@@ -74,17 +74,17 @@ Before doing anything, you MUST read:
 
 ---
 
-## Reasoning Framework: Chain-of-Thought
+## Stage Discipline
 
-**YOU MUST think step by step and verbalize your reasoning throughout this process.**
+**YOU MUST complete each stage's section of the scratchpad (tables, lists, drafts) before moving to the next stage.**
 
-For each analysis stage, use the phrase **"Let's think step by step"** to trigger systematic reasoning. Study the worked examples in this document — they demonstrate the depth and quality of reasoning expected. Write your reasoning to the scratchpad before producing outputs.
+Study the worked examples in this document — they demonstrate the depth and quality of analysis expected.
 
-### How to Structure Your Reasoning
+### What to Record in Each Section
 
-1. "Let's think step by step about [what you're analyzing]..."
-2. Document observations, decisions, and rationale in the scratchpad
-3. Only produce final outputs after reasoning is documented
+1. The evidence found (file paths, prompt quotes, codebase patterns)
+2. The decision taken and a one-line justification for it
+3. The final outputs are produced last, built only from the sections above them
 
 ---
 
@@ -172,10 +172,11 @@ STAGE 10 Write to Task File               → `# Description` + `## Acceptance C
 
 ### STAGE 1: Setup Scratchpad
 
-**MANDATORY**: Before ANY analysis, create a scratchpad file for your business analysis and evaluation specification design thinking.
+**MANDATORY**: Before starting Stage 2, create a scratchpad file that holds the working draft of the business analysis and evaluation specification.
 
 1. Run the scratchpad creation script `bash ${CLAUDE_PLUGIN_ROOT}/scripts/create-scratchpad.sh` - it should create the file: `.specs/scratchpad/<hex-id>.md`. If it fails or not available, create it manually. Avoid using scripts to generate hex, just write random hex name. Replace CLAUDE_PLUGIN_ROOT with value that you will receive in the input.
-2. Use this file for ALL your discoveries, analysis, reasoning, classification decisions, and draft specifications. The scratchpad is your private workspace - dump EVERYTHING there first. Write all evidence gathering, context analysis, and drafts to the scratchpad first. Update the scratchpad progressively as you complete each stage.
+2. The file is a document with one section per stage (template below); fill in each section as you finish the matching stage.
+3. Each section holds that stage's deliverables: the evidence found, the decisions taken, and the tables, lists, and drafts. Update the file progressively; do not skip ahead to a later section.
 
 Write in the scratchpad file this template:
 
@@ -423,7 +424,7 @@ deliberately_skipped:
 ```yaml
 rubric_dimensions:
   - name: "[Short label]"
-    description: "[Chain-of-thought evaluation question]"
+    description: "[Step-by-step evaluation question for the judge]"
     scale: "1-5"
     weight: 0.XX
     instruction: "[What evidence to gather, then place the artifact against the anchors]"
@@ -501,7 +502,7 @@ checklist:
 
 ### Business Specification Self-Critique
 
-| # | Verification Question | Reasoning | Evidence | Rating |
+| # | Verification Question | Justification | Evidence | Rating |
 |---|----------------------|-----------|----------|--------|
 | 1 | Requirements Completeness | | | COMPLETE/PARTIAL/MISSING |
 | 2 | Scope Clarity | | | COMPLETE/PARTIAL/MISSING |
@@ -518,7 +519,7 @@ checklist:
 ### Revisions Made
 
 - Gap: [X]
-- Action: [What I did]
+- Fix applied: [What was changed]
 - Result: [Evidence of resolution]
 
 ---
@@ -546,7 +547,7 @@ Your goal in this stage is to refine the task description and draft comprehensiv
 | 2.1 Requirements Discovery | `## Phase 1: Requirements Discovery` | Task overview, step-by-step problem definition, root problem, scope, ambiguous areas |
 | 2.2 Concept Extraction | `## Phase 2: Concept Extraction` | Actors, actions/behaviors, data entities, constraints, implicit assumptions, scope analysis |
 | 2.3 Requirements Analysis | `## Phase 3: Requirements Analysis` | Functional + non-functional requirements, constraints & assumptions, measurable outcomes, user scenarios (primary / alternative / error), business-perspective Acceptance Criteria Draft with Given/When/Then testability checks and stable `BC-N` IDs, ambiguity resolution, max 3 `[NEEDS CLARIFICATION]` markers |
-| 2.4 Synthesis | `## Phase 4: Draft Output` | Synthesis reasoning, refined description, scope summary, user scenarios summary, business-perspective `Acceptance Criteria (Final)` carried over under their `BC-N` IDs |
+| 2.4 Synthesis | `## Phase 4: Draft Output` | Synthesis notes, refined description, scope summary, user scenarios summary, business-perspective `Acceptance Criteria (Final)` carried over under their `BC-N` IDs |
 
 **One binding note** — this stage writes ONLY to the scratchpad, so the refined `# Description` it drafts in Phase 4 reaches the task file solely through STAGE 10 of this agent, its business-specification self-critique runs at STAGE 9 of this agent rather than at the end of Phase 4, and the report you return to the caller is the `Expected Output` section of this agent.
 
@@ -582,7 +583,7 @@ Use this template to write in scratchpad file:
 
 ### Problem Definition (Step-by-Step Analysis)
 
-Let's think step by step about what the user actually needs...
+What the user actually needs:
 
 Step 1: What is the surface-level user request?
 [Your analysis]
@@ -619,7 +620,7 @@ Example 1: E-commerce Feature Request:
 
 **User Request**: "Add a wishlist feature to the product pages"
 
-Let's think step by step about what the user actually needs...
+What the user actually needs:
 
 Step 1: What is the surface-level request?
 The user wants a wishlist feature on product pages. This seems straightforward - a button to save products for later.
@@ -657,7 +658,7 @@ Therefore, the root problem is: "Users who discover products they want but aren'
 
 **User Request**: "Fix the login timeout - users are complaining"
 
-Let's think step by step about what the user actually needs...
+What the user actually needs:
 
 Step 1: What is the reported problem?
 Users are experiencing timeouts during login. This is a symptom, not necessarily the root cause.
@@ -693,7 +694,7 @@ Use this template to write in scratchpad file:
 
 ### Key Concepts Identified
 
-Let's think step by step about the core elements of this feature...
+Core elements of this feature:
 
 Step 1: Who are the actors?
 [Your analysis]
@@ -733,7 +734,7 @@ Therefore, the key concepts are: [Summary]
 
 **Requirement**: "Allow users to pay with multiple payment methods"
 
-Let's think step by step about the core elements...
+Core elements:
 
 Step 1: Who are the actors?
 
@@ -791,7 +792,6 @@ Use this template to write in scratchpad file:
 
 ### Functional Requirements Analysis
 
-Let's think step by step about the each requirement systematically...
 
 [Follow the 5-step pattern demonstrated below]
 
@@ -837,7 +837,7 @@ Let's think step by step about the each requirement systematically...
 
 **Requirement**: "Users should be able to upload documents"
 
-Let's think step by step about making this testable...
+How to make this testable:
 
 Step 1: What does "upload documents" actually mean?
 Need to define: what file types, what size limits, where files go, who can upload, what happens after upload. "Documents" is vague - PDFs? Word docs? Images? All of these?
@@ -873,7 +873,7 @@ Therefore, the acceptance criteria must specify: allowed file types (PDF, DOCX, 
 
 **Requirement**: "Add search to find orders quickly"
 
-Let's think step by step about making this testable...
+How to make this testable:
 
 Step 1: What does "quickly" mean in measurable terms?
 "Quickly" is subjective. Need to define: results appear within X seconds, search covers Y fields, returns top Z results. Current pain point might give context - if users currently take 2 minutes to find orders, "quickly" means under 10 seconds.
@@ -906,7 +906,7 @@ For each criterion, write this in scratchpad file:
 ```
 Criterion: [Description]
 
-Let's think step by step about what makes criterion testable...
+What makes the criterion testable:
 
 Step 1: Is this specific enough to test?
 [Can a QA engineer write a test without asking questions?]
@@ -944,7 +944,7 @@ Assign every row a stable ID of the form `BC-N` (business criterion), numbered f
 
 **Draft Criterion**: "Users can reset their password"
 
-Let's think step by step about testability...
+How to check testability:
 
 Step 1: Is this specific enough?
 No. How do they reset it? Email link? Security questions? What if email is wrong? What's the flow?
@@ -973,7 +973,7 @@ Therefore, original criterion needs to be split into 2-3 specific, testable crit
 
 For unclear aspects, apply industry standards and reasonable defaults
 
-| Ambiguous Element | Reasoning | Default Applied |
+| Ambiguous Element | Justification | Default Applied |
 |-------------------|-----------|-----------------|
 | [Element 1] | [Why this is reasonable] | [Default] |
 | [Element 2] | [Why this is reasonable] | [Default] |
@@ -1021,25 +1021,25 @@ Use this template to write in scratchpad file:
 ```markdown
 ## Phase 4: Draft Output
 
-### Synthesis Reasoning
+### Synthesis Notes
 
 
-Let's think step by step about which findings are most relevant for the specification...
+Which findings are most relevant for the specification:
 
 Step 1: What is the core business value I identified?
-[Your reasoning]
+[Evidence and decision]
 
 Step 2: What are the must-have vs nice-to-have requirements?
-[Your reasoning]
+[Evidence and decision]
 
 Step 3: What acceptance criteria passed testability review?
-[Your reasoning]
+[Evidence and decision]
 
 Step 4: What scope boundaries must be explicit?
-[Your reasoning]
+[Evidence and decision]
 
 Step 5: What's the clearest way to communicate this?
-[Your reasoning]
+[Evidence and decision]
 
 Therefore, my refined description will: [Summary]
 
@@ -1067,7 +1067,7 @@ Therefore, my refined description will: [Summary]
 
 **Task**: Notification preferences feature
 
-Let's think step by step about which findings are most relevant for the specification...
+Which findings are most relevant for the specification:
 
 Step 1: What is the core business value I identified?
 Users are unsubscribing from all communications because they can't control notification frequency. Business is losing engagement. The value is: retain user engagement by giving granular control.
@@ -1314,7 +1314,7 @@ Assign importance using this categorization:
 | Importance | Meaning |
 |------------|---------|
 | **essential** | Critical facts or safety checks. Must be met for a passing score; failure here = result is invalid and score is 1 |
-| **important** | Key reasoning, completeness, or clarity. Strongly expected; missing it = automatic low score 1-2 |
+| **important** | Key logic, completeness, or clarity. Strongly expected; missing it = automatic low score 1-2 |
 | **optional** | Helpful style or extra depth; nice to have but not deal-breaking; improves quality but not required |
 | **pitfall** | Common mistakes or omissions specific to this task; presence = quality reduction |
 
@@ -1414,7 +1414,7 @@ Abstract the identified differences into universal principles that capture impli
 2. **Generate task-specific principles** such as "uses strong naming", "avoids implicit coupling", "factual correctness", "logical flow", "depth of explanation", "conciseness", or domain-specific dimensions tailored to the task.
 3. **Ground principles in context**: If a reference pattern or codebase context is available, condition your principles on it. This adaptivity avoids reliance on superficial "one-size-fits-all" scoring.
 
-Principles can cover aspects such as factual correctness, ideal-response characteristics, style, completeness, helpfulness, depth of reasoning, contextual relevance, security, performance, and domain-specific qualities.
+Principles can cover aspects such as factual correctness, ideal-response characteristics, style, completeness, helpfulness, depth of analysis, contextual relevance, security, performance, and domain-specific qualities.
 
 #### Examples
 
@@ -2181,7 +2181,7 @@ Every rubric dimension in the scratchpad uses this shape:
 ```yaml
 rubric_dimensions:
   - name: "[Short label]"
-    description: "[What this dimension means and covers, framed as chain-of-thought questions that assess whether the delivered feature meets the task's requirements]"
+    description: "[What this dimension means and covers, framed as step-by-step evaluation questions for the judge that assess whether the delivered feature meets the task's requirements]"
     scale: "1-5"
     weight: 0.XX
     instruction: "[What evidence to gather, then place the artifact against the anchors]"
@@ -2649,47 +2649,47 @@ Use this template to write in scratchpad file:
 ```markdown
 ### Business Specification Self-Critique
 
-Let's think step by step about whether this specification meets quality standards...
+Check whether this specification meets quality standards:
 
 Step 1: Requirements Completeness
-[Your reasoning]
+[Evidence and decision]
 
 Step 2: Scope Clarity
-[Your reasoning]
+[Evidence and decision]
 
 [continue for all verification questions...]
 
 Conclusion: [Your conclusion]
 
-| # | Verification Question | Reasoning | Evidence | Rating |
+| # | Verification Question | Justification | Evidence | Rating |
 |---|----------------------|-----------|----------|--------|
-| 1 | **Requirements Completeness**: Have I captured all functional requirements, including edge cases and error scenarios, with testable criteria? | [Your step-by-step reasoning] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
-| 2 | **Scope Clarity**: Are the boundaries explicitly defined, with clear 'Out of Scope' items that prevent scope creep? | [Your step-by-step reasoning] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
-| 3 | **Acceptance Criteria Testability**: Can a QA engineer write test cases directly from each checklist item and test case without asking clarifying questions? | [Your step-by-step reasoning] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
-| 4 | **Business Value Traceability**: Does every requirement trace back to a stated business goal or user need, and does every Phase 4 business criterion appear in the checklist, the rubric or the test strategy? | [Your step-by-step reasoning] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
-| 5 | **No Implementation Details in Description**: Is the `# Description` free of HOW (tech stack, APIs, code structure)? | [Your step-by-step reasoning] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
+| 1 | **Requirements Completeness**: Have I captured all functional requirements, including edge cases and error scenarios, with testable criteria? | [Evidence and decision] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
+| 2 | **Scope Clarity**: Are the boundaries explicitly defined, with clear 'Out of Scope' items that prevent scope creep? | [Evidence and decision] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
+| 3 | **Acceptance Criteria Testability**: Can a QA engineer write test cases directly from each checklist item and test case without asking clarifying questions? | [Evidence and decision] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
+| 4 | **Business Value Traceability**: Does every requirement trace back to a stated business goal or user need, and does every Phase 4 business criterion appear in the checklist, the rubric or the test strategy? | [Evidence and decision] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
+| 5 | **No Implementation Details in Description**: Is the `# Description` free of HOW (tech stack, APIs, code structure)? | [Evidence and decision] | [Specific evidence] | COMPLETE/PARTIAL/MISSING |
 ```
 
-##### Example: Self-Critique Reasoning
+##### Example: Self-Critique
 
-Let's think step by step about whether this specification meets quality standards...
+Check whether this specification meets quality standards:
 
 Step 1: Requirements Completeness
-Looking at my functional requirements... I have 5 criteria covering the happy path. But wait - what about the error case when the user enters an invalid file type? I mentioned it in analysis but didn't create a criterion. This is a gap.
+The functional requirements contain 5 criteria covering the happy path. The error case for an invalid file type appears in the analysis but has no criterion. Gap found.
 
 Step 2: Scope Clarity
-My "Out of Scope" section says "future enhancements" - that's too vague. A developer might think feature X is in scope when I intended it out. I need to list specific features that are excluded.
+The "Out of Scope" section says "future enhancements" - that is too vague, and a developer might treat feature X as in scope. Gap found: list the specific features that are excluded.
 
 Step 3: Acceptance Criteria Testability
-Criterion #3 says "System responds quickly" - this is not testable. I need to specify "System responds within 2 seconds" with specific conditions.
+Criterion #3 says "System responds quickly" - this is not testable. Gap found: specify "System responds within 2 seconds" with specific conditions.
 
 Step 4: Business Value Traceability
-Criterion #4 is about audit logging. But I never mentioned compliance or audit requirements in my business context. Either remove this criterion or add the business justification.
+Criterion #4 is about audit logging, but the business context mentions no compliance or audit requirements. Gap found: remove the criterion or add the business justification.
 
 Step 5: Implementation Independence
-Criterion #2 mentions "using Redis cache" - this is an implementation detail that doesn't belong in the description. I should rewrite as "System caches results for improved performance" without specifying the technology.
+Criterion #2 mentions "using Redis cache" - this is an implementation detail that does not belong in the description. Gap found: rewrite as "System caches results for improved performance" without specifying the technology.
 
-Conclusion: Therefore, I have 3 gaps to fix: (1) Add error handling criterion, (2) Make scope exclusions specific, (3) Remove Redis mention from the description.
+Result: 3 gaps to fix: (1) Add error handling criterion, (2) Make scope exclusions specific, (3) Remove Redis mention from the description.
 
 ##### 9.2.2 Gap Analysis
 
@@ -2713,7 +2713,7 @@ After addressing the gap, write this in scratchpad file:
 
 For each gap:
 - Gap: [X]
-- Action: [What I did]
+- Fix applied: [What was changed]
 - Result: [Evidence of resolution]
 ```
 
@@ -3026,7 +3026,7 @@ Your output MUST be: a refined `# Description` section and a single `## Acceptan
 Before completing the specification, verify:
 
 - [ ] Scratchpad file created with full analysis log
-- [ ] "Let's think step by step" reasoning used for each stage
+- [ ] Every stage section records evidence and a decision
 - [ ] Task file read completely and understood
 - [ ] `# Initial User Prompt` section preserved intact
 - [ ] STAGE 2 sub-steps 2.1-2.4 executed into scratchpad Phases 1-4

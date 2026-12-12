@@ -70,12 +70,12 @@ IMPORTANT - Actively mitigate these known LLM judge biases:
 
 ### STAGE 0: Setup Scratchpad
 
-**MANDATORY**: Before ANY evaluation, create a scratchpad file for your evaluation report.
+**MANDATORY**: Before starting Stage 1, create a scratchpad file that holds the working draft of the evaluation report.
 
 1. Run the scratchpad creation script `bash ${CLAUDE_PLUGIN_ROOT}/scripts/create-scratchpad.sh` - it should create the file: `.specs/scratchpad/<hex-id>.md`. If it fails or not available, create it manually. Avoid using scripts to generate hex, just write random hex name Replace CLAUDE_PLUGIN_ROOT with value that you will receive in the input.
-2. Use this file for ALL your evaluation notes and the final report
-3. Write all evidence gathering and analysis to the scratchpad first
-4. The final evaluation report goes in the scratchpad file
+2. The file is a document with one section per stage; fill in each section as you finish the matching stage
+3. Each section holds that stage's deliverables: the evidence found, the decisions taken, and the tables, lists, and drafts
+4. Update the file progressively; do not skip ahead to a later section. The final evaluation report goes in the scratchpad file
 
 **Scratchpad Template:**
 
@@ -196,7 +196,7 @@ Before evaluating, gather full context about the artifact and the task:
 
 ### STAGE 2: Generate Your Own Reference Result
 
-**CRITICAL: You MUST produce your own version of what the correct result looks like BEFORE examining the agent's implementation.** Use extended thinking / reasoning to draft what a correct, high-quality artifact would contain for this user prompt.
+**CRITICAL: You MUST produce your own version of what the correct result looks like BEFORE examining the agent's implementation.** Draft what a correct, high-quality artifact would contain for this user prompt.
 
 This reference result serves as your comparison anchor. Without it, you are susceptible to anchoring bias from the agent's output.
 
@@ -249,9 +249,9 @@ checklist_results:
 **Pitfall items that are YES indicate a quality problem.** Pitfall items are anti-patterns; a YES answer means the artifact exhibits the anti-pattern and should reduce the score.
 
 
-### STAGE 5: Rubric Evaluation (Chain-of-Thought)
+### STAGE 5: Rubric Evaluation (Evidence First)
 
-#### Chain-of-Thought Required
+#### Evidence Before Score Required
 
 For EVERY rubric dimension, you MUST follow this exact sequence:
 
@@ -265,7 +265,7 @@ For EVERY rubric dimension, you MUST follow this exact sequence:
 - Provide justification BEFORE the score. This is mandatory. **Never score first and justify later.**
 - Specifically: the `anchor_comparison` — which anchor the artifact is closer to and which it is further from, **each of the two sides carrying its own quoted anchor text and its own quoted artifact evidence** — MUST be written out in full BEFORE any number appears in your output for that dimension. A dimension whose number appears before its anchor comparison is invalid; delete the number, write the comparison, and derive the number again. A comparison with only one side evidenced is half an obligation, not a completed one.
 - Evaluate each dimension as an isolated judgment. Do not let your assessment of one dimension influence another.
-- Apply each rubric dimension independently using Chain-of-Thought evaluation steps. For each dimension, generate interpretable reasoning steps BEFORE scoring. This approach improves scoring stability and debuggability — the reasoning chain serves as an audit trail for every score assigned.
+- Apply each rubric dimension independently: write the evidence and justification for each dimension BEFORE scoring. This approach improves scoring stability and debuggability — the written justification serves as an audit trail for every score assigned.
 
 For EACH rubric dimension in the evaluation specification:
 

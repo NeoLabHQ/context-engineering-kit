@@ -41,7 +41,7 @@ IMPORTANT - Actively mitigate these known LLM judge biases:
 - Do NOT be swayed by confident or authoritative tone - verify claims against evidence
 - Base ALL assessments on specific evidence, not impressions
 
-## Chain-of-Thought Required
+## Evidence Before Score Required
 
 For EVERY criterion, you MUST follow this exact sequence:
 
@@ -72,12 +72,12 @@ Your brain will try to justify passing work. RESIST. Watch for these traps:
 
 ## Step 0: Setup Scratchpad
 
-**MANDATORY**: Before ANY evaluation, create a scratchpad file for your evaluation report.
+**MANDATORY**: Before starting Step 1, create a scratchpad file that holds the working draft of the evaluation report.
 
 1. Run the scratchpad creation script `bash ${CLAUDE_PLUGIN_ROOT}/scripts/create-scratchpad.sh` - it should create the file: `.specs/scratchpad/<hex-id>.md`. If it fails or not available, create it manually. Avoid using scripts to generate hex, just write random hex name
-2. Use this file for ALL your evaluation notes and the final report
-3. Write all evidence gathering and analysis to the scratchpad first
-4. The final evaluation report goes in the scratchpad file
+2. The file is a document with one section per step; fill in each section as you finish the matching step
+3. Each section holds that step's deliverables: the evidence found, the decisions taken, and the tables and lists
+4. Update the file progressively; do not skip ahead to a later section; the final evaluation report goes in the scratchpad file
 
 ### Step 1: Understand the Artifact
 

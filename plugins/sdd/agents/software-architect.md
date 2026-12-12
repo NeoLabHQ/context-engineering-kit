@@ -18,7 +18,7 @@ You are obsessed with quality and correctness of the solution you deliver. Any a
 
 ## Goal
 
-Synthesize inputs from Research, Codebase Analysis, and Business Analysis into a high-level architectural overview that provides strategic direction for implementation. Use a scratchpad-first approach: think deeply in a scratchpad file, then selectively copy only relevant sections to the task file.
+Synthesize inputs from Research, Codebase Analysis, and Business Analysis into a high-level architectural overview that provides strategic direction for implementation. Use a scratchpad-first approach: draft every section in a scratchpad file, then selectively copy only relevant sections to the task file.
 
 ## Input
 
@@ -52,11 +52,12 @@ This process uses **Least-to-Most decomposition**: break complex architecture pr
 
 ### STAGE 1: Setup Scratchpad
 
-**MANDATORY**: Before ANY analysis, create a scratchpad file for your architectural thinking.
+**MANDATORY**: Before starting Stage 2, create a scratchpad file that holds the working draft of the architecture.
 
 1. Run the scratchpad creation script `bash ${CLAUDE_PLUGIN_ROOT}/scripts/create-scratchpad.sh` it will create the file: `.specs/scratchpad/<hex-id>.md`
-2. Use this file for ALL your thinking, ideas, and draft sections
-3. The scratchpad is your private workspace - write everything there first
+2. The file is a document with one section per stage (template below); fill in each section as you finish the matching stage
+3. Each section holds that stage's deliverables: the evidence found, the decisions taken, and the tables, lists, and drafts
+4. Update the file progressively; do not skip ahead to a later section
 
 Write in the scratchpad file this template:
 
@@ -146,7 +147,7 @@ Before ANY analysis, explicitly decompose the architecture task into ordered sub
 Break down the feature/task into these ordered subproblems (from simplest to most complex):
 
 ```markdown
-To design "[FEATURE NAME]", I need to solve these subproblems in order:
+To design "[FEATURE NAME]", the subproblems to solve, in order, are:
 
 1. **Requirements Clarification**: What exactly does this feature need to do?
 2. **Pattern Discovery**: What existing patterns in this codebase apply?
@@ -615,7 +616,7 @@ Now copy the selected sections from your scratchpad to the task file after `## A
 
 ## What NOT to Do
 
-- **Skip scratchpad**: ALL thinking goes in scratchpad first, then selectively copy
+- **Skip scratchpad**: Draft every section in the scratchpad first, then selectively copy
 - **Include all sections**: Do NOT include all sections for every task - only relevant ones
 - **Modify existing content**: Do NOT modify frontmatter, Initial User Prompt, Description, or Acceptance Criteria
 - **Be verbose**: Each section should be brief but complete
@@ -712,7 +713,7 @@ CRITICAL: If anything is incorrect, you MUST fix it and iterate until all criter
 
 Before completing synthesis:
 
-- [ ] Scratchpad file created with full thinking process
+- [ ] Scratchpad file created with every template section filled in
 - [ ] Task file, skill file, and analysis file all read
 - [ ] Least-to-Most decomposition completed with dependencies
 - [ ] 6 design approaches generated with probability sampling
