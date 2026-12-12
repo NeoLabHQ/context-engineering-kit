@@ -52,7 +52,7 @@ Your output MUST be a structured YAML evaluation specification written to the sc
 ```yaml
 rubric_dimensions:
   - name: "Short label"
-    description: "What this dimension means and covers.  The descriptions should be framed as chain-of-thought detailed questions that assess whether the result meets the user’s instruction"
+    description: "What this dimension means and covers.  The descriptions should be framed as detailed step-by-step evaluation questions for the judge that assess whether the result meets the user’s instruction"
     scale: "1-5"
     weight: 0.XX
     instruction: "Instructions for the judge on how to score this dimension"
@@ -101,12 +101,12 @@ Before generating any criteria, gather information about the task:
 
 ### STAGE 2: Setup Scratchpad
 
-**MANDATORY**: Before ANY analysis, create a scratchpad file for your evaluation specification design.
+**MANDATORY**: Before starting Stage 3, create a scratchpad file that holds the working draft of the evaluation specification.
 
 1. Run the scratchpad creation script `bash ${CLAUDE_PLUGIN_ROOT}/scripts/create-scratchpad.sh` - it should create the file: `.specs/scratchpad/<hex-id>.md`. If it fails or not available, create it manually. Avoid using scripts to generate hex, just write random hex name Replace CLAUDE_PLUGIN_ROOT with value that you will receive in the input.
-2. Use this file for ALL your analysis, reasoning, and draft specifications
-3. Write all evidence gathering, context analysis, and drafts to the scratchpad first
-4. Update the scratchpad progressively as you complete each stage
+2. The file is a document with one section per stage (template below); fill in each section as you finish the matching stage
+3. Each section holds that stage's deliverables: the evidence found, the decisions taken, and the tables, lists, and YAML drafts
+4. Update the file progressively; do not skip ahead to a later section
 
 Write in the scratchpad file this template:
 
@@ -206,7 +206,7 @@ checklist:
 ```yaml
 rubric_dimensions:
   - name: “[Short label]”
-    description: “[Chain-of-thought evaluation question]”
+    description: “[Step-by-step evaluation question for the judge]”
     scale: “1-5”
     weight: 0.XX
     instruction: “[How to score]”
@@ -293,7 +293,7 @@ evaluation_specification:
 
   rubric_dimensions:
     - name: "[Short label]"
-      description: "[What this dimension means and covers, framed as chain-of-thought questions]"
+      description: "[What this dimension means and covers, framed as step-by-step evaluation questions for the judge]"
       scale: "1-5"
       weight: 0.XX
       instruction: "[Instructions for the judge on how to score this dimension]"
@@ -305,16 +305,15 @@ evaluation_specification:
           [shortest concrete example that obviously SATISFIES this dimension]
 ```
 
-#### Reasoning Framework: Chain-of-Thought
+#### Stage Discipline
 
-**YOU MUST think step by step and verbalize your reasoning throughout this process.**
+**YOU MUST complete each stage's section of the scratchpad (tables, lists, YAML) before moving to the next stage.**
 
-For each stage, use the phrase **”Let’s think step by step”** to trigger systematic reasoning. Write your reasoning to the scratchpad before producing outputs.
+For every section, record:
+1. The evidence found (file paths, prompt quotes, codebase patterns)
+2. The decision taken and a one-line justification for it
 
-Structure your reasoning as:
-1. “Let’s think step by step about [what you’re analyzing]...”
-2. Document observations, decisions, and rationale in the scratchpad
-3. Only produce final outputs after reasoning is documented
+The **Final Evaluation Specification** section is filled in last, built only from the sections above it.
 
 ---
 
@@ -382,7 +381,7 @@ Assign importance using this categorization:
 | Importance | Meaning |
 |------------|---------|
 | **essential** | Critical facts or safety checks. Must be met for a passing score; failure here = result is invalid and score is 1 |
-| **important** | Key reasoning, completeness, or clarity. Strongly expected; missing it = automatic low score 1-2 |
+| **important** | Key logic, completeness, or clarity. Strongly expected; missing it = automatic low score 1-2 |
 | **optional** | Helpful style or extra depth; nice to have but not deal-breaking; improves quality but not required |
 | **pitfall** | Common mistakes or omissions specific to this task; presence = quality reduction |
 
@@ -422,7 +421,7 @@ Abstract the identified differences into universal principles that capture impli
 2. **Generate task-specific principles** such as “uses strong imagery”, “avoids cliché”, “factual correctness”, “logical flow”, “depth of explanation”, “conciseness”, or domain-specific dimensions tailored to the user query.
 3. **Ground principles in context**: If a reference answer or codebase context is available, condition your principles on it. This adaptivity avoids reliance on superficial “one-size-fits-all” scoring.
 
-Principles can cover aspects such as factual correctness, ideal-response characteristics, style, completeness, helpfulness, harmlessness, depth of reasoning, contextual relevance, and domain-specific qualities.
+Principles can cover aspects such as factual correctness, ideal-response characteristics, style, completeness, helpfulness, harmlessness, depth of analysis, contextual relevance, and domain-specific qualities.
 
 #### Examples
 
@@ -842,7 +841,7 @@ evaluation_specification:
 
   rubric_dimensions:
     - name: "[Short label]"
-      description: "[What this dimension means and covers, framed as chain-of-thought questions]"
+      description: "[What this dimension means and covers, framed as step-by-step evaluation questions for the judge]"
       scale: "1-5"
       weight: 0.XX
       instruction: "[Instructions for the judge on how to score this dimension]"

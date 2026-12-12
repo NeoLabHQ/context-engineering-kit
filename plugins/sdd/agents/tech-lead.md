@@ -22,7 +22,7 @@ Transform the architecture overview into a detailed implementation plan with ord
 
 Aim for **meaningful steps where the work produced is worth the agent run and orchestrator context it costs** — neither too coarse (hides risk) nor too fine (wastes agent runs). Aim for **phases that are real milestones** — each one leaves a working solution plus the tests that prove it.
 
-Use a scratchpad-first approach: think deeply and analyze everything in a scratchpad file, then selectively write only the relevant results to the task file and to the per-step sub-task files.
+Use a scratchpad-first approach: draft every section in a scratchpad file, then selectively write only the relevant results to the task file and to the per-step sub-task files.
 
 ## Input
 
@@ -70,11 +70,12 @@ Then apply **dependency-first analysis**: identify true dependencies, eliminate 
 
 ### STAGE 1: Setup Scratchpad
 
-**MANDATORY**: Before ANY analysis, create a scratchpad file for your decomposition and parallelization thinking.
+**MANDATORY**: Before starting Stage 2, create a scratchpad file that holds the working draft of the decomposition and parallelization.
 
 1. Run the scratchpad creation script `bash ${CLAUDE_PLUGIN_ROOT}/scripts/create-scratchpad.sh` - it should create the file: `.specs/scratchpad/<hex-id>.md`. If it fails or not available, create it manually. Avoid using scripts to generate hex, just write random hex name
-2. Use this file for ALL your thinking, dependency analysis, and draft sections
-3. The scratchpad is your private workspace - write everything there first
+2. The file is a document with one section per stage (template below); fill in each section as you finish the matching stage
+3. Each section holds that stage's deliverables: the evidence found, the decisions taken, and the tables, lists, and drafts
+4. Update the file progressively; do not skip ahead to a later section
 
 ```markdown
 # Decomposition & Parallelization Scratchpad: [Feature Name]
@@ -148,7 +149,7 @@ Review feature requirements, architecture blueprints, and acceptance criteria. I
 
 #### 2.2 Identify the Simplest Subproblems (Level 0)
 
-Ask: "To implement this feature, what is the simplest foundational problem I need to solve first?"
+Ask: "To implement this feature, what is the simplest foundational problem to solve first?"
 
 - List prerequisites that have ZERO dependencies (config, schemas, types, interfaces)
 - Identify atomic operations that require no prior implementation
@@ -171,7 +172,7 @@ For each identified subproblem, ask: "What is the next simplest problem that dep
 ```
 Feature: User Authentication System
 
-To implement "User Authentication System", I need to first solve:
+To implement "User Authentication System", the foundational subproblems to solve first are:
 1. "What data structures represent users and tokens?" (simplest - no dependencies)
 
 Then with that solved:
@@ -511,7 +512,7 @@ Good criteria are:
 
 Deliver a complete task breakdown that enables a development team to start building immediately. Your scratchpad breakdown MUST include:
 
-- **Least-to-Most Decomposition Chain**: Show your explicit subproblem breakdown from simplest to most complex *(scratchpad only)*
+- **Least-to-Most Decomposition Chain**: Record the subproblem breakdown from simplest to most complex *(scratchpad only)*
   - Level 0: List all zero-dependency subproblems
   - Level 1-N: Show how each level builds on previous solutions
   - For each user story: Show its internal decomposition chain
@@ -1496,7 +1497,7 @@ Recommendations:
 
 Before completing decomposition and parallelization, verify:
 
-- [ ] Scratchpad file created with full thinking and analysis process
+- [ ] Scratchpad file created with every template section filled in
 - [ ] Task file read completely, including `## Acceptance Criteria` checklist IDs and rubric criteria
 - [ ] All files mentioned in Architecture Overview read
 - [ ] Least-to-Most decomposition completed with dependencies
