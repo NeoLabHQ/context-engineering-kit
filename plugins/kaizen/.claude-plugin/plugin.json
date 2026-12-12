@@ -1,6 +1,6 @@
 {
   "name": "kaizen",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Inspired by Japanese continuous improvement philosophy, Agile and Lean development practices. Introduces commands for analysis of root cause of issues and problems, including 5 Whys, Cause and Effect Analysis, and other techniques.",
   "author": {
     "name": "Vlad Goncharov",
