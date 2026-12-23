@@ -1,54 +1,71 @@
-
-// For format details, see https://aka.ms/devcontainer.json. For config options, see the
-// README at: https://github.com/devcontainers/templates/tree/main/src/javascript-node
+// Dev container used by Orca's "devcontainer" per-workspace recipe
+//   1. The repo is mounted at the SAME absolute path as on the host. Git paths
+//      then match on both sides (VS Code on the host works on Orca's worktrees),
+//      and `docker run -v "$PWD":...` from inside resolves on the host daemon
+//      (docker-outside-of-docker).
+//   2. The Orca server port is published on 127.0.0.1 only.
+//   3. Worktrees live OUTSIDE the repo, in a sibling folder (default
+//      <repo>-worktrees, created by the create script) that is also mounted at
+//      the same path. The repo's .git is mounted with the repo, so no
+//      /git/common mount is needed: each worktree's .git
+//      file points at <repo>/.git/worktrees/<name>, valid on host and container.
 {
 	"name": "Agent Sandbox",
-	"image": "neolabhq/sandbox:latest",
+	"image": "neolabhq/sandbox:devcontainer-dod",
 	"remoteUser": "vscode",
+  
+	"workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+	"workspaceFolder": "${localWorkspaceFolder}",
+	// Runs on the host: bind mounts fail if the source is missing.
+	"initializeCommand": "mkdir -p ~/.claude/rules ~/.claude/skills ~/.claude/agents ~/.claude/commands ~/.claude/projects && touch ~/.claude/CLAUDE.md",
+	"mounts": [
+	  "source=sandbox-claude-runtime,target=/home/vscode/.local/share/claude,type=volume",
+	  "source=sandbox-claude-plugins,target=/home/vscode/.claude/plugins,type=volume",
+	  "source=${localEnv:HOME}/.claude/CLAUDE.md,target=/home/vscode/.claude/CLAUDE.md,type=bind",
+	  "source=${localEnv:HOME}/.claude/rules,target=/home/vscode/.claude/rules,type=bind",
+	  "source=${localEnv:HOME}/.claude/skills,target=/home/vscode/.claude/skills,type=bind",
+	  "source=${localEnv:HOME}/.claude/agents,target=/home/vscode/.claude/agents,type=bind",
+	  "source=${localEnv:HOME}/.claude/commands,target=/home/vscode/.claude/commands,type=bind",
+	  "source=${localEnv:HOME}/.claude/projects,target=/home/vscode/.claude/projects,type=bind"
+	],
+  
+	// The defaults let the container start outside Orca, where ORCA_* are unset.
+	// -v bind-mounts an absolute path, but treats the default name as a named
+	// volume, so no host folder is needed.
+	"runArgs": [
+	  "-v", "${localEnv:ORCA_WORKTREES_DIR:sandbox-orca-worktrees}:${localEnv:ORCA_WORKTREES_DIR:/tmp/orca-worktrees}",
+	  "-p", "127.0.0.1:${localEnv:ORCA_SERVE_PORT:0}:${localEnv:ORCA_SERVE_PORT:6768}"
+	],
+  
 	"containerEnv": {
+	  "ORCA_SERVE_PORT": "${localEnv:ORCA_SERVE_PORT}",
+	  "ORCA_REPO_ROOT": "${localWorkspaceFolder}",
+	  "ORCA_WORKTREES_DIR": "${localEnv:ORCA_WORKTREES_DIR}",
 	  "CLAUDE_CODE_OAUTH_TOKEN": "${localEnv:CLAUDE_CODE_OAUTH_TOKEN}",
 	  "ANTHROPIC_API_KEY": "${localEnv:ANTHROPIC_API_KEY}",
+	  "ANTHROPIC_BASE_URL": "${localEnv:ANTHROPIC_BASE_URL}",
+	  "ANTHROPIC_AUTH_TOKEN": "${localEnv:ANTHROPIC_AUTH_TOKEN}",
+	  "API_TIMEOUT_MS": "3000000",
+	  "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
 	  "CONTEXT7_API_KEY": "${localEnv:CONTEXT7_API_KEY}",
-	  "NODE_ENV": "development",
-      "DOCKER_MCP_SERVER": "catalog://mcp/docker-mcp-catalog/paper-search"
+	  "NODE_ENV": "development"
 	},
-	"features": {
-		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
-		  "moby": false
-		}
-	  },
-	"mounts": [
-	  "source=${localEnv:HOME}/.docker/mcp,target=/home/vscode/.docker/mcp,type=bind,consistency=cached"
-	],
-	// Configure tool-specific properties.
+  
+	// Used when you attach VS Code to the running container.
 	"customizations": {
-		// Configure properties specific to VS Code.
-		"vscode": {
-            "settings": {
-                "terminal.integrated.defaultProfile.linux": "zsh"
-            },
-			"extensions": [
-				"streetsidesoftware.code-spell-checker",
-                "anthropic.claude-code",
-                "dbaeumer.vscode-eslint",
-                "redhat.vscode-yaml",
-                "redhat.vscode-xml",
-                "redhat.vscode-json"
-			]
-		}
-	},
-
-	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	"forwardPorts": [3000, 8080],
-
-	// Use 'portsAttributes' to set default properties for specific forwarded ports. 
-	// More info: https://containers.dev/implementors/json_reference/#port-attributes
-	"portsAttributes": {
-		"3000": {
-			"label": "Dev Server",
-			"onAutoForward": "notify"
-		}
+	  "vscode": {
+		"settings": {
+		  "terminal.integrated.defaultProfile.linux": "zsh"
+		},
+		"extensions": [
+		  "streetsidesoftware.code-spell-checker",
+		  "anthropic.claude-code",
+		  "dbaeumer.vscode-eslint",
+		  "redhat.vscode-yaml",
+		  "redhat.vscode-xml",
+		  "redhat.vscode-json"
+		]
+	  }
 	}
-	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	// "remoteUser": "root"
-}
+  }
+  

@@ -1,0 +1,13 @@
+# Orca reads environmentRecipes from the primary branch's checkout, so merge
+# this to main before the recipe shows up under "Run on".
+environmentRecipes:
+  - id: devcontainer
+    name: Dev container (local)
+    create: ./.orca/devcontainer-create.sh
+    suspend: ./.orca/devcontainer-suspend.sh
+    resume: ./.orca/devcontainer-resume.sh
+    destroy: ./.orca/devcontainer-destroy.sh
+    timeoutSeconds:
+      create: 1800 # first image pull + Orca server download
+      resume: 300
+      destroy: 120
