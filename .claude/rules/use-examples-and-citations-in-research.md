@@ -1,6 +1,7 @@
 ---
 paths:
   - ".specs/research/**"
+  - ".specs/resources/**"
 ---
 
 # Explain Research Findings with Examples, Citations and Limits

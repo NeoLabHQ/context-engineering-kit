@@ -32,13 +32,13 @@ Research date: 2026-12-23. This report covers the prompts themselves. Research o
 
 ## 1. Findings most likely to change your prompts
 
-1. **Several leaders now ship a small baseline plus short patches per model.** On the same day, Claude Code gave Opus 4.7 about 1,940 words of behaviour rules and Opus 5.6 about 550. OpenCode's shared prompt is 166 words, and its addition for Claude is 49. See [section 14](#14-what-changed-between-versions-and-models).
-2. **Generic verification and "be careful" lines now cost money without adding accuracy on recent Claude models.** On a small benchmark, Anthropic measured +23% cost for a "look it up again" ritual and +89% for a reviewer on every tool call, with no accuracy gain. Adding "be extra careful" cost +11%. Specific checks and one final review against written criteria survive. See [section 7](#7-verification-critics-and-loops).
+1. **Several leaders now ship a small baseline plus short patches per model.** In captures from the same day, Claude Code gave Opus 4.7 about 2,330 words of behaviour rules and Opus 5.6 about 660. OpenCode's shared prompt is 166 words, and its addition for Claude is 49. See [section 14](#14-what-changed-between-versions-and-models).
+2. **Generic verification and "be careful" lines can cost money without adding accuracy.** On one toy support-desk benchmark, Anthropic measured +23% cost for telling Opus 5.5 to look an order up again after acting on it, and +89% for a reviewer on every tool call. Neither improved results. Adding "be extra careful" cost +11%, with no accuracy figure given. The advice differs by model: Anthropic still keeps such lines for Fable 5.1. Specific checks and one final review against written criteria survive. See [section 7](#7-verification-critics-and-loops).
 3. **Delegation guidance has moved from "delegate more" to "here is what a sub-agent costs".** Kimi Code, OpenCode (for GPT models) and Codex's explicit-request mode go further: no sub-agent unless the user, `AGENTS.md` or a skill asks. See [section 6](#6-orchestration-and-delegation).
-4. **A review loop needs a rule that stops the bar from rising.** Grok Build's verifier may raise a new objection in a later round only for a demonstrable defect or an unmet criterion. Without that rule, a generator/critic loop never ends. See [7.3](#73-stop-the-bar-from-rising-between-rounds).
-5. **Test every clause by asking what happens when the model quotes it.** Kimi Code cut two reasonable-sounding clauses after benchmark runs showed the model citing them to justify wrong choices. See [4.1](#41-ask-what-happens-when-the-model-quotes-the-clause).
-6. **Telling the model about time or budget pressure makes it stop early.** Codex, Cline and Anthropic each found this separately. See [5.4](#54-do-not-show-pressure-you-do-not-mean).
-7. **A blanket ASD-STE100 rule helps one Claude model and hurts another.** Anthropic recommends STE-style final reports for Fable 5.2, and recommends removing blanket STE rules for Opus 5.5 and 5.6. Scope it to a deliverable. See [8.1](#81-asd-ste100-scope-it-to-a-deliverable).
+4. **A review loop needs a rule that stops the bar from rising.** Grok Build's verifier may raise a new objection in a later round only for a demonstrable defect or an unmet criterion. Its prompt says that raising a fresh nitpick each round "makes goals unfinishable". See [7.3](#73-stop-the-bar-from-rising-between-rounds).
+5. **Test every clause by asking what happens when the model quotes it.** Kimi Code cut one reasonable-sounding clause and reworded another after benchmark runs showed the model citing them to justify wrong choices. It did not report a re-test. See [4.1](#41-ask-what-happens-when-the-model-quotes-the-clause).
+6. **A budget that is too small for the task can make the model stop early, even if nothing enforces it.** Anthropic measured this on a toy benchmark. Codex and Cline report similar effects from showing time, on weaker evidence. See [5.4](#54-do-not-show-pressure-you-do-not-mean).
+7. **Limit an ASD-STE100 (Simplified Technical English) rule to a deliverable.** Anthropic includes STE-style wording in its final-report text for Fable 5.2, and recommends removing STE rules that cover all writing for Opus 5.5 and 5.6. I found no test of the STE rule alone. See [8.1](#81-asd-ste100-scope-it-to-a-deliverable).
 8. **None of the 16 main prompts threatens the model.** Fourteen agent files in this repository do. See [section 15](#15-where-this-repository-does-the-opposite).
 
 ---
@@ -299,11 +299,18 @@ If FAIL, set blocking to:
 
 ### 4.1 Ask what happens when the model quotes the clause
 
-Kimi Code cut two clauses after comparing two harnesses that ran the same model on the same tasks. The model had quoted "Do what was asked — no less, no more" to reject the conventional solution, and "Make a reasonable decision and continue" to justify a gamble. The PR states the test:
+Kimi Code compared two agent harnesses that ran the same model on the same benchmark tasks. In its own harness, the model quoted two prompt clauses in its reasoning just before a wrong choice:
+
+| Clause before | How the model used it | Clause after |
+|---|---|---|
+| "Do what was asked — no less, no more, and nothing different." | The task wording was vague. The model rejected the conventional solution as "not requested" and built a heavier one that failed | "Do what was asked." |
+| "Make a reasonable decision and continue without asking the user." | A required file layout was not stated. The model guessed one and hard-coded it | "decide and continue" |
+
+The PR states the test:
 
 > The bar for a prompt clause should be: "when the model quotes it at an ambiguous decision point, is its advice always right?"
 
-**Apply it:** search your transcripts for sentences of your own prompt. Where a quoted clause led to a wrong choice, remove the clause before you add a new one. *Explained* ([PR 3894](https://github.com/MoonshotAI/kimi-code/pull/3894)).
+**Apply it:** search your transcripts for sentences of your own prompt. Where a quoted clause led to a wrong choice, remove the clause before you add a new one. *Explained* ([PR 3894](https://github.com/MoonshotAI/kimi-code/pull/3894)). **Limits:** the PR gives no run counts and no result for the new wording. It also notes a run that passed with the second clause in place, so the clause raises the risk of a bad guess and does not force one.
 
 ### 4.2 Reserve "never" for rules with no exception
 
@@ -311,13 +318,25 @@ Anthropic's guide for Fable 5.2 says the model treats an instruction that contai
 
 > write "ask for approval before deleting files" rather than "never delete files"
 
-The same guide measured an approval rule that named a category. A rule requiring approval for "sending messages to people outside this conversation" made the model hold back about half of its routine requests to colleagues. **Apply it:** name the exact actions and list the routine steps that need no approval. *Measured* on simulated tasks, Fable 5.2 ([lines 2515 and 2523](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2515)).
+That advice is *explained*: the guide gives no figure for it ([line 2523](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2523)).
+
+The same guide did test a rule that names a category of action instead of exact actions. The system prompt required approval for "sending messages to people outside this conversation". A colleague is outside the conversation, so the model held back about half of its routine requests to colleagues. *Measured* on simulated tasks with nobody there to approve, Fable 5.2, no counts given ([line 2515](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2515)).
+
+**Apply it:** name the exact actions and list the routine steps that need no approval. The guide recommends this, but does not report a test of the narrower wording.
 
 ### 4.3 Order an action, not a permission
 
-Kimi Code wanted test logs cleaned up after a run. Wording that only said the agent may clean up worked in 0 of 5 runs. Naming the check, `git status`, raised it to between 8 of 10 and 5 of 5 across test rounds. *Measured*, small samples, one Kimi model ([PR 4450](https://github.com/MoonshotAI/kimi-code/pull/4450)).
+Kimi Code tested this on a small Node project whose test script writes two log files on every run. The user asked what the tests cover and what they output. The agent ran the tests, answered, and left the logs behind. The question was which prompt wording gets the logs deleted:
+
+| Wording in the system prompt | Runs that ended with a clean project |
+|---|---|
+| No rule about leftover files | 0 of 3 |
+| Says only that the agent may clean up | 0 of 5 |
+| Tells the agent to check for new files, then delete them (below) | 5 of 5 with the final text, 8 of 10 with a variant that had one extra, unrelated half-sentence |
 
 > After you run tests or builds in the project, check for new files before you reply (`git status` in a repository) and delete the ones your runs created that the task does not need
+
+*Measured*, one Kimi model in non-interactive mode ([PR 4450](https://github.com/MoonshotAI/kimi-code/pull/4450), in Chinese). **Limits:** the samples are small. When the user only asked "can you run the tests?", the final text left a clean project in 1 of 2 runs. The failures were runs that skipped the `git status` step. The PR does not quote the "may clean up" wording in full. The rule costs about two extra requests per run.
 
 ### 4.4 Name the phrases that do not count
 
@@ -325,11 +344,11 @@ Vague honesty rules leave the model to decide what counts as proof. Several tool
 
 | Tool | Wording |
 |---|---|
-| Cline yolo mode | "Treat "this should work", "assume it works", or "probably correct" as a signal that you have NOT verified yet" |
+| Cline yolo mode (runs without asking for approval) | "Treat "this should work", "assume it works", or "probably correct" as a signal that you have NOT verified yet" |
 | Mistral Vibe | "Do not claim "verified", "tested", "working", or "complete" unless a corresponding execution step appears in the trajectory and you read its output." |
 | Haiku 5.5 guide | "A syntax-only check, or a check command that failed to start, does not count" |
 
-Cline added its version after 25 benchmark tasks were submitted as verified and then failed ([PR 14125](https://github.com/cline/cline/pull/14125)). *Explained.* Sources: [Cline](https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/shared/src/prompt/system/yolo.ts), [Vibe](https://github.com/mistralai/mistral-vibe/blob/41cad90b80efbb33d2f6f6d23acca4cdef74d737/vibe/core/prompts/cli_ml4_2026-10_v2.md), [Anthropic](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2399).
+Cline added its version after one model, on Terminal-Bench 2.1, submitted 25 tasks with `verified=true` that then failed the benchmark's own check ([PR 14125](https://github.com/cline/cline/pull/14125)). The PR does not report a re-run with the new wording. *Explained.* Sources: [Cline](https://github.com/cline/cline/blob/9989d14323e87ca176c90916100e9437751b9129/sdk/packages/shared/src/prompt/system/yolo.ts), [Vibe](https://github.com/mistralai/mistral-vibe/blob/41cad90b80efbb33d2f6f6d23acca4cdef74d737/vibe/core/prompts/cli_ml4_2026-10_v2.md), [Anthropic](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2399).
 
 ### 4.5 Say which rules the user may override, with examples
 
@@ -341,17 +360,30 @@ Mistral Vibe numbers its instruction sources from critical rules down to web con
 
 ### 4.6 Hunt for contradictions between pieces that load together
 
-Kimi Code's system prompt said to treat the compaction summary as accurate. The text injected after compaction said to verify everything in it. Both were reasonable when written, and the later text won because it sat closer to the current turn ([PR 4451](https://github.com/MoonshotAI/kimi-code/pull/4451)). Anthropic reports the same problem between Claude Code's system prompt, skills and user requests ([post](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models)). *Explained.*
+Kimi Code's system prompt said to treat the compaction summary as accurate. The text injected after compaction said to verify everything in it. Both were reasonable when written. The PR argues that the injected text is more likely to win, because it sits closer to the current turn ([PR 4451](https://github.com/MoonshotAI/kimi-code/pull/4451)). *Explained.* Its own comparison (4 scenarios, 2 runs each per version) did not show the repeated checking it wanted to fix, so it proves only that the edit did no harm.
+
+Anthropic saw the same kind of conflict in its own Claude Code transcripts, for example "leave documentation as appropriate" next to "DO NOT add comments". It says Claude can usually work out what the user meant, but must think harder to do so ([post](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models)). *Explained.*
 
 **Apply it:** render the full text one agent receives (agent file, skill, injected reminders, `CLAUDE.md`) and read it as a single document.
 
 ### 4.7 Drop lines whose tool is not available
 
-Hermes maps each guidance line to the tools it names, and deletes the line when none of those tools is in the session ([code](https://github.com/NousResearch/hermes-agent/blob/60e42a94480c6635f5ccd10f857e9a186c9d08f0/agent/prompt_builder.py#L551)). Zed, Crush, Copilot and Grok Build do the same with template conditions. Copilot's authoring guide makes it a rule: "wrap instructions in tool availability checks". *Observed* in 5 tools. In static agent files, keep tool-specific lines out of any agent whose `tools:` list excludes the tool.
+Hermes maps each line of its "use this tool for X" list to the tools it names, and deletes the line when none of those tools is in the session ([code](https://github.com/NousResearch/hermes-agent/blob/60e42a94480c6635f5ccd10f857e9a186c9d08f0/agent/prompt_builder.py#L551)). Zed, Crush, Copilot and Grok Build do the same with template conditions. Copilot's authoring guide makes it a rule: "wrap instructions in tool availability checks". *Observed* in 5 tools. In static agent files, keep tool-specific lines out of any agent whose `tools:` list excludes the tool.
 
 ### 4.8 Guard a tuned section with a comment
 
-Gemini CLI's source warns editors above its "Context Efficiency" section that they must run the major benchmarks before changing it ([line 211](https://github.com/google-gemini/gemini-cli/blob/2c4e541ce7e0b0b01800f46a6c64c35a4c316979/packages/core/src/prompts/snippets.ts#L211)). The [PR behind it](https://github.com/google-gemini/gemini-cli/pull/19240) cut 90th-percentile tokens per task by 15.2% on SWE-bench-style runs (p < 0.05), while the median change was not significant. *Measured.* An HTML comment in an agent file that names the failure and the test does the same job.
+Gemini CLI's source warns editors above its "Context Efficiency" section that they must run the major benchmarks before changing it ([line 211](https://github.com/google-gemini/gemini-cli/blob/2c4e541ce7e0b0b01800f46a6c64c35a4c316979/packages/core/src/prompts/snippets.ts#L211)). The section tells the agent to save tokens by using narrow searches and partial file reads, but not at the price of extra turns.
+
+The [PR behind it](https://github.com/google-gemini/gemini-cli/pull/19240) shows why the balance is delicate. Its prompt change first caused more failed edits, because the agent copied text snippets too short to match one place. The PR then also made the edit tool tolerate small mismatches. With everything together, on SWE-bench-style tasks:
+
+| Tokens per task | Before | After | Change |
+|---|---|---|---|
+| Median task | 1,477,436 | 1,446,091 | -2.1%, not significant |
+| 90th percentile (the expensive tasks) | 3,898,503 | 3,304,113 | -15.2%, p < 0.05 |
+
+*Measured.* **Limits:** the 90th percentile was the only one of five reported percentiles with a significant change. The result covers the prompt and tool changes together, so it does not show what the prompt alone saved.
+
+**Apply it:** put an HTML comment in an agent file that names the failure and the test to re-run. This is my suggestion, by analogy.
 
 ---
 
@@ -372,11 +404,11 @@ If the user does not answer a preference question, the agent proceeds with the d
 
 Agents that are told to be proactive start editing when the user only asked something. Three tools fixed this with wording:
 
-- **Gemini CLI** defines "Directives" and "Inquiries", and says "Assume all requests are Inquiries unless they contain an explicit instruction to perform a task." The change was [checked with evals](https://github.com/google-gemini/gemini-cli/pull/17608).
-- **Kimi Code** writes "the kind of request sets the deliverable". For a request that means "I got an error, take a look" (translated from Chinese), runs that left the files unedited rose from 0 of 3 to 10 of 10. *Measured*, small samples ([PR 4450](https://github.com/MoonshotAI/kimi-code/pull/4450)).
+- **Gemini CLI** defines "Directives" and "Inquiries", and says "Assume all requests are Inquiries unless they contain an explicit instruction to perform a task." The wording came with a [prompt overhaul](https://github.com/google-gemini/gemini-cli/pull/17263). A [separate PR](https://github.com/google-gemini/gemini-cli/pull/17608) added evals for the same problem, for example that the agent must not edit files when asked to "inspect" for bugs. Its text links an eval run but states no pass rates. *Explained.*
+- **Kimi Code** writes "the kind of request sets the deliverable". In the test, a command failed with a 401 error and the user wrote a message that means "I got an error, take a look" (my translation from Chinese). The old prompt let the agent edit the code in all 3 runs. With the new text, all 10 runs left the files alone and explained the cause and the fix. When the user clearly asked for the problem to be handled, the agent still fixed it in 3 of 3 runs. *Measured*, small samples, one Kimi model ([PR 4450](https://github.com/MoonshotAI/kimi-code/pull/4450)).
 - **Anthropic** publishes "When the user is describing a problem, asking a question, or thinking out loud rather than requesting a change, the deliverable is your assessment." ([source](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L1516), Apache-2.0).
 
-A half-sentence can undo it. Kimi Code tried adding an exception for requests that "clearly" include implementation, and the model quoted it to justify edits in 2 of 5 runs.
+A half-sentence can undo it. In the same PR, Kimi Code tried adding Codex's exception, "or the request otherwise clearly includes implementation". The agent then edited the code in 2 of 5 "take a look" runs, and quoted that half-sentence as its reason both times.
 
 ### 5.3 Check the last paragraph before ending the turn
 
@@ -384,23 +416,42 @@ This is the most concrete anti-early-stop rule I found. It shipped for Fable 5 a
 
 > Before ending your turn, check your last paragraph. If it is a plan, an analysis, a question, a list of next steps, or a promise about work you have not done ('I'll...', 'let me know when...'), do that work now with tool calls.
 
+The quote is one paragraph of a longer block. Anthropic says the block's opening sentence, about the user not watching, is "load-bearing" and should stay as written.
+
 Codex GPT-6.3 uses a different test: "ask yourself what you would do next if the user simply replied “keep going.”" *Observed.*
 
-**Know the price.** A related "finishing work" block for Fable 5.2 halved the sessions that ended with doable work left, and raised output tokens by about 30%. *Measured* on replayed coding sessions at `medium` effort ([line 2510](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2510)). Leave these blocks out of short lookups and out of agents that should stop and report.
+**Know the price.** Anthropic tested a different block for Fable 5.2, which starts "Please avoid stopping while you still owe work the user asked for." It replayed recorded coding sessions with and without a version of that text, at `medium` effort (the API setting for how hard the model works). With the text, about half as many sessions ended with doable work left, and output tokens rose by about 30%. It did not fix endings that list what remains and then stop. *Measured*, no session count given ([line 2510](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2510)). Leave these blocks out of short lookups and out of agents that should stop and report.
 
 ### 5.4 Do not show pressure you do not mean
 
-| Source | What happened |
-|---|---|
-| Codex | Removed elapsed time from its goal prompt because it "was causing the model to shortcut work as it became nervous about time" ([commit](https://github.com/openai/codex/commit/96836e15ed0db0123302debd064c857af0fe8c8b)). *Explained.* The whole commit was tested with evals |
-| Cline | A time-budget prompt scored 55%, against 56.2% for the old prompt and 60.7% for a version without it ([PR 14431](https://github.com/cline/cline/pull/14431)). *Measured*, one open-weight model |
-| Anthropic | With a 6,000-token countdown that nothing enforced, the agent resolved 41% of late tickets, against 100% with 40,000 ([post](https://claude.dev/blog/unhobbling-agent-harnesses/)). *Measured*, toy benchmark |
+The three reports below differ a lot in strength.
 
-**Exception:** if a real limit exists, state the real number. Anthropic recommends showing limits that the harness enforces.
+**Anthropic: a budget that is too small** ([post](https://claude.dev/blog/unhobbling-agent-harnesses/)). An agent worked through a shift of 12 support tickets while a countdown showed its remaining tokens. Nothing enforced the limit. With the small budget, the agent stopped as the countdown ran low and wrote hand-off notes that nobody would read.
+
+| Countdown starts at | Resolved among the last five tickets of each shift |
+|---|---|
+| 6,000 tokens | 37 of 90 (41%) |
+| 40,000 tokens | 90 of 90 (100%) |
+
+*Measured*, 18 shifts, toy benchmark, Claude version not named. Both groups saw a countdown, so the harm came from the size of the number, not from showing one.
+
+**Cline: a time budget in the prompt** ([PR 14431](https://github.com/cline/cline/pull/14431)). Three prompts were run on an internal benchmark with one open-weight model:
+
+| Prompt | Score |
+|---|---|
+| Old prompt | 56.2% |
+| New planning rules | 60.7% |
+| New planning rules, plus a time budget and three reworded rules | 55% |
+
+*Measured*, but the cause is not isolated. The author blames the time budget, saying it led models to exit early. A reviewer pointed out that the 55% run also changed three other rules. The PR does not give the number of tasks.
+
+**Codex: elapsed time in the goal prompt** ([commit](https://github.com/openai/codex/commit/96836e15ed0db0123302debd064c857af0fe8c8b)). In goal mode, the harness restarts the model until a goal is done. The prompt used to say "Time spent pursuing goal: … seconds". The author removed the line after seeing evidence that it "was causing the model to shortcut work as it became nervous about time". *Explained.* The commit says it was tested with evals, but gives no results and changes many other things.
+
+**Exception:** if a real limit exists, state the real number. The same Anthropic post recommends showing the real time and token limits, because without a clock Claude can misjudge how long it has worked. It also says to size a budget for the model and the task.
 
 ### 5.5 Set a threshold for "blocked"
 
-Codex lets the model declare a goal blocked only after the same blocker has appeared in three consecutive goal turns. It also says never to use that status "merely because the work is hard, slow, uncertain, incomplete, or would benefit from clarification" ([source](https://github.com/openai/codex/blob/80ac8ce66b7d05b5a5d1a7cad476f58f9f86b423/codex-rs/ext/goal/templates/goals/continuation.md#L44)). An earlier line that told the model to wait for input when stuck was [removed](https://github.com/openai/codex/commit/3d1d164aeed497a458d4542a87b3d52248d38577) because goals stopped while progress was still possible. *Explained.* Kimi Code uses the same threshold and adds an exception: an impossible or contradictory goal is reported at once.
+Codex lets the model declare a goal blocked only after the same blocker has appeared in three consecutive goal turns. It also says never to use that status "merely because the work is hard, slow, uncertain, incomplete, or would benefit from clarification" ([source](https://github.com/openai/codex/blob/80ac8ce66b7d05b5a5d1a7cad476f58f9f86b423/codex-rs/ext/goal/templates/goals/continuation.md#L44)). A goal turn is one automatic restart of the model on the same goal. An earlier line that told the model to wait for input when stuck was [removed](https://github.com/openai/codex/commit/3d1d164aeed497a458d4542a87b3d52248d38577), after a few user reports of goals that stopped while progress was still possible. The same commit removed a harness rule that also stopped goals early. *Explained.* Kimi Code uses the same threshold and adds an exception: an impossible or contradictory goal is reported at once.
 
 **Do not use** the threshold in one-shot sub-agents. They have no later turn.
 
@@ -414,7 +465,7 @@ The numbers differ, but each forces a change of method instead of another patch:
 
 ### 5.7 Finish the parts that are not blocked
 
-Kimi Code: "do not shrink the deliverable on your own" and "whether to accept a smaller result is the user's decision, not yours." Anthropic's Opus 5 text says the same, and in its testing reduced scope changes "to nearly zero without producing excessive clarifying questions" ([line 1113](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L1113)). *Measured*, no figure given.
+Kimi Code: "do not shrink the deliverable on your own" and "whether to accept a smaller result is the user's decision, not yours." Anthropic's Opus 5 text says the same, in the words "don't quietly narrow, widen, or transform it". Anthropic says that in testing the text reduced scope changes "to nearly zero without producing excessive clarifying questions" ([line 1113](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L1113)). *Explained*: no figures or test setup are given.
 
 ### 5.8 Bound exploration with a hypothesis
 
@@ -447,15 +498,28 @@ The current Claude Code `Agent` tool description opens its "When to use" section
 
 > A fresh agent costs more than it looks. It knows only what you put in the prompt, and you see only the summary it sends back — both handoffs drop detail, and neither of you can tell what the other missed.
 
-It adds that a sub-agent's mistakes "come back in the same confident register as its findings". Anthropic reports that, for Fable 5.2 at `high` effort, a longer description focused on cost "roughly halved the number of subagents compared with a shorter one". *Measured* ([line 2518](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2518)). A reusable Apache-2.0 block starts at [line 1121](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L1121).
+It adds that a sub-agent's mistakes "come back in the same confident register as its findings". *Observed.*
 
-**Use only if** the agent already over-delegates. Anthropic notes that Opus 4.7 and 4.8 needed the opposite push.
+Two vendors tested guidance of this kind, with different results:
+
+- **Anthropic** compared two descriptions of the tool that starts sub-agents, for Fable 5.2 at `high` effort. A longer one focused on cost "roughly halved the number of subagents compared with a shorter one". *Measured*, but neither text, the tasks nor the effect on quality is given ([line 2518](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2518)). Do not assume that the Claude Code text above is the one tested.
+- **OpenCode** put its own "do lookups yourself" guidance in the sub-agent tool description. It was neutral across six frontier models. The same guidance in the system prompt worked for one Kimi model ([PR 70123](https://github.com/anomalyco/opencode/pull/70123), figures in [6.3](#63-state-what-authorises-a-sub-agent)).
+
+A reusable Apache-2.0 block, written for Opus 5, starts at [line 1121](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L1121). Anthropic says there that a hard cap on the number of sub-agents is the reliable lever.
+
+**Use only if** the agent already over-delegates, and test it on your model. Anthropic notes that Opus 4.8 needed prompting to delegate ([line 1119](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L1119)) and that Opus 4.7 starts fewer sub-agents than 4.6 ([line 793](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L793)).
 
 ### 6.3 State what authorises a sub-agent
 
 > Requests for depth, thoroughness, research, investigation, or detailed codebase analysis do not count as permission to spawn.
 
-That is Codex's v1 tool text ([source](https://github.com/openai/codex/blob/80ac8ce66b7d05b5a5d1a7cad476f58f9f86b423/codex-rs/core/src/tools/handlers/multi_agents_spec.rs#L782), Apache-2.0). Kimi Code and OpenCode's GPT prompts carry the same rule. OpenCode's one-paragraph version for Kimi models was added because those models "spend a lot of a turn delegating lookups to subagents" ([PR 70123](https://github.com/anomalyco/opencode/pull/70123)). *Explained.*
+That is Codex's v1 tool text ([source](https://github.com/openai/codex/blob/80ac8ce66b7d05b5a5d1a7cad476f58f9f86b423/codex-rs/core/src/tools/handlers/multi_agents_spec.rs#L782), Apache-2.0). Kimi Code and OpenCode's GPT prompts carry the same rule. *Observed.*
+
+OpenCode gives Kimi models a softer version, because they "spend a lot of a turn delegating lookups to subagents" ([PR 70123](https://github.com/anomalyco/opencode/pull/70123)):
+
+> Handle known lookups and brief checks yourself unless asked to use a subagent. Once you start a subagent, wait for its result instead of repeating the same work yourself. When unsure whether to delegate, do the work directly.
+
+OpenCode ran 8 coding tasks 3 times each on Kimi K3.1 Pro, with and without this paragraph. Total tokens fell by 33% (confidence interval 11% to 49%), and passes were 24 of 24 with it against 23 of 24 without. *Measured*, small sample. In a second set of tasks where Kimi rarely delegated, it made no clear difference.
 
 **Effect on your plugins:** in these tools a skill's explicit instruction is what authorises spawning. An orchestration skill should therefore say so directly, for example "This skill launches sub-agents."
 
@@ -540,14 +604,18 @@ From Antigravity's swarm skill ([source](https://github.com/asgeirtj/system_prom
 
 ### 7.1 Which checks to keep
 
-Anthropic tested each pattern on a support-desk benchmark that it calls a toy ([post](https://claude.dev/blog/unhobbling-agent-harnesses/), December 2026; the first row names Opus 5.5). *Measured:*
+Anthropic built a toy benchmark in which an agent handles support-desk tickets such as refunds. It added one pattern at a time to the harness and compared the average cost per ticket ([post](https://claude.dev/blog/unhobbling-agent-harnesses/), December 2026). *Measured:*
 
-| Pattern | Cost per ticket | Accuracy |
-|---|---|---|
-| "Look the order up again" after an action | +23% | No gain |
-| Reviewer on every tool call | +89% | No gain |
-| Mandatory delegation of fact-finding | +55% | Not stated |
-| "Be extra careful on every ticket" | +11% | Not stated |
+| Pattern added | Extra cost per ticket | Accuracy | Why it cost more |
+|---|---|---|---|
+| Tell the agent to look the order up again after any refund or escalation | about 23% | No gain | Unnecessary lookups |
+| A reviewer model checks every tool call | about 89% | No gain | Not stated |
+| Fact-finding must go to a specialist sub-agent, instead of being optional | about 55% | Not stated | The main agent often looked up the same order anyway |
+| "be extra careful on every ticket" | about 11% | Not stated | An extra check of refund history |
+
+**Limits:** the first row covers 44 tickets and names Opus 5.5. The other rows name neither the model nor the number of tickets.
+
+The next table is advice, drawn from that post and from Anthropic's audit guide. Its rows were not tested one by one:
 
 | Remove | Keep |
 |---|---|
@@ -555,7 +623,7 @@ Anthropic tested each pattern on a support-desk benchmark that it calls a toy ([
 | Reviews after each intermediate step | One check of finished work against written criteria |
 | Re-reading a file after the edit tool reported success | Read-back after an external write that does not confirm itself |
 
-**This depends on the model.** Anthropic says to delete generic verification lines for Opus 5, keep them for Fable 5.1, remove and re-test for Opus 5.5 and 5.6, and use a specific check for Sonnet 5.5 and Haiku 5.5 ([`prompt-audit.md`](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md)). Without a target model, the specific form is the safe choice.
+**This depends on the model.** Anthropic says to delete generic verification lines for Opus 5, keep them for Fable 5.1, remove and re-test for Opus 5.5 and 5.6, and use a specific check for Sonnet 5.5 and Haiku 5.5 ([`prompt-audit.md`](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md)). If you do not know the target model, use the specific form: the same guide says to keep a line that names a specific check and a failure the tool results would not show.
 
 ### 7.2 Audit completion requirement by requirement
 
@@ -565,7 +633,7 @@ Codex treats "done" as unproven until each requirement has evidence ([source](ht
 
 > The audit must prove completion, not merely fail to find obvious remaining work.
 
-*Explained, tested with evals* ([commit](https://github.com/openai/codex/commit/96836e15ed0db0123302debd064c857af0fe8c8b)). **Use** it in goal loops and final verifiers. It is too heavy for a single small edit.
+*Explained.* The commit says it was tested with evals, but publishes no results ([commit](https://github.com/openai/codex/commit/96836e15ed0db0123302debd064c857af0fe8c8b)). **Use** it in goal loops and final verifiers. It is too heavy for a single small edit.
 
 ### 7.3 Stop the bar from rising between rounds
 
@@ -591,7 +659,7 @@ MiniMax's team tool applies the same idea when planning. Each task names its ver
 
 ### 7.7 Separate finding from filtering
 
-A reviewer told to "only report high-severity issues" now obeys, finds the bug and stays silent. Anthropic's replacement text ([line 820](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L820), Apache-2.0):
+Tell a reviewer to "only report high-severity issues", and it may find a bug, judge it to be below that bar and stay silent. Anthropic describes this for Opus 4.7, which follows such lines more closely than earlier models did. *Explained*, no figures. Its replacement text ([line 820](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L820), Apache-2.0):
 
 > Report every issue you find, including ones you are uncertain about or consider low-severity. Do not filter for importance or confidence at this stage - a separate verification step will do that.
 
@@ -646,15 +714,15 @@ Cursor's cloud agents write a short handoff file in the same turn as the change,
 
 ### 8.1 ASD-STE100: scope it to a deliverable
 
-Anthropic's guidance on this standard depends on the model:
+ASD-STE100, or Simplified Technical English (STE), is a controlled form of English made for technical manuals. Anthropic's guidance on it depends on the model. *Explained:*
 
 | Model | Advice | Source |
 |---|---|---|
-| Fable 5.2 | Add STE-style wording for final reports. "in testing it made reports less dense" | [line 2526](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2526) |
-| Opus 5.5 and 5.6 | Remove a blanket STE rule, because "The writing gets stiffer and less natural". Limit it to deliverables that must meet the standard | [line 208](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md#L208) |
+| Fable 5.2 | Add a block of text for final reports. One of its 11 sentences asks for STE style. Of the whole block, Anthropic says "in testing it made reports less dense" | [line 2526](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2526) |
+| Opus 5.5 and 5.6 | Remove an STE rule that covers all writing, because "The writing gets stiffer and less natural". Limit it to deliverables that must meet the standard. No test is reported | [line 208](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md#L208) |
 | Fable 5.2 | Hard rules such as "one instruction per sentence, in 20 words or fewer" make prose choppy | [migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md#L2525) |
 
-The Fable 5.2 text is Apache-2.0 and gives the rules in one sentence:
+The Fable 5.2 block is Apache-2.0. Its STE sentence is below. I found no test of this sentence alone:
 
 > Write mostly in the style of ASD-STE100 Simplified Technical English: short sentences, one idea per sentence, active voice, and consistently using the same word for the same thing.
 
@@ -680,11 +748,13 @@ For sub-agents, add that the vocabulary built up during the work "is yours, not 
 
 ### 8.4 Be careful with word limits
 
-Anthropic shipped this line in Claude Code on 2026-04-16 and reverted it four days later:
+Anthropic added this line to Claude Code's system prompt on 2026-04-16, with the Opus 4.7 release, and removed it four days later:
 
 > Length limits: keep text between tool calls to ≤25 words. Keep final responses to ≤100 words unless the task requires more detail.
 
-One evaluation dropped 3% for Opus 4.6 and 4.7, after weeks of testing had shown no regression ([postmortem](https://www.anthropic.com/engineering/april-23-postmortem)). *Measured.* Gemini CLI ("fewer than 3 lines"), Crush ("Under 4 lines") and Mistral Vibe ("fewer than 100 words") still ship caps. **Prefer** describing the reader and what to leave out. Use a number only when something downstream rejects longer text.
+Weeks of testing before release had shown no regression. After user complaints, Anthropic removed prompt lines one at a time and ran a broader set of evaluations. One of those evaluations showed a 3% drop for both Opus 4.6 and Opus 4.7 ([postmortem](https://www.anthropic.com/engineering/april-23-postmortem)). *Measured*, but the evaluation is not named. Anthropic says the line hurt coding quality "In combination with other prompt changes".
+
+This is evidence about one pair of limits, not about all word limits. Gemini CLI ("fewer than 3 lines"), Crush ("Under 4 lines") and Mistral Vibe ("fewer than 100 words") still ship caps. **My advice:** describe the reader and what to leave out. Use a number only when something downstream rejects longer text, and test it on your tasks.
 
 ### 8.5 Choose one comment policy
 
@@ -707,7 +777,14 @@ Anthropic advises positive wording in general and makes one exception. For front
 
 ### 9.1 Record the scope the user gave, not a trait
 
-OpenAI rewrote Codex's memory prompts in September 2026. The consolidation prompt went from 7,263 words to 431, and extraction from 4,390 to 453. The stated aim was to keep corrections "without turning task-specific instructions into general claims about the user" ([commit](https://github.com/openai/codex/commit/74d3a5bf1046f004ee33a200ee497dc7593a5687)). *Explained.* The new prompt teaches it with one contrast ([source](https://github.com/openai/codex/blob/80ac8ce66b7d05b5a5d1a7cad476f58f9f86b423/codex-rs/memories/write/templates/memories/stage_one_system_v2.md#L26), Apache-2.0):
+Codex builds its memory in two steps. One prompt extracts a summary from each past session, and a second consolidates the summaries. In September 2026 OpenAI added a second version (v2) of both, and kept v1:
+
+| Prompt | v1 words | v2 words | Added in |
+|---|---|---|---|
+| Extraction | 4,390 | 453 | [commit](https://github.com/openai/codex/commit/74d3a5bf1046f004ee33a200ee497dc7593a5687) |
+| Consolidation | 7,263 | 431 | [commit](https://github.com/openai/codex/commit/553df1c691fe8bf7747e50da22f1342984495ae0) |
+
+New profiles use v2 by default when memory is on. The stated aim of the extraction prompt is to keep corrections "without turning task-specific instructions into general claims about the user". *Explained.* Neither commit reports how memory quality changed. The new prompt teaches it with one contrast ([source](https://github.com/openai/codex/blob/80ac8ce66b7d05b5a5d1a7cad476f58f9f86b423/codex-rs/memories/write/templates/memories/stage_one_system_v2.md#L26), Apache-2.0):
 
 | The user said | Write | Do not write |
 |---|---|---|
@@ -774,7 +851,19 @@ Hermes ([source](https://github.com/NousResearch/hermes-agent/blob/60e42a94480c6
 
 > DO NOT USE FOR (use these instead): - Mechanical multi-step work with no reasoning needed -> execute_code - A single tool call -> call the tool directly
 
-An exclusion can have a large effect. Hermes reports that rewording its scheduling guidance to list what should not be scheduled cut unwanted jobs from 13.0% to 2.8% ([comment](https://github.com/NousResearch/hermes-agent/blob/60e42a94480c6635f5ccd10f857e9a186c9d08f0/agent/prompt_builder.py#L290)). *Measured*, but the figure appears only in that source comment, so I could not check the method.
+That list was not tested, but another Hermes exclusion was. Hermes tells the model to create scheduled jobs, such as reminders, without being asked. A contributor tested how often it creates one nobody wants. For example, "My colleague is flying to Tokyo next Friday, so the office will be quiet." should not produce a reminder. The guidance was then rewritten to exclude such cases:
+
+> Don't create one for other people's plans, things already done, routines the user already keeps
+
+| Test | Old guidance | New guidance |
+|---|---|---|
+| Original test cases | 147 of 798 conversations (18.4%) | 3.4% |
+| Same, without one disputed case | 96 of 741 (13.0%) | Not stated |
+| Cases written afterwards | Not stated | 2.8% |
+
+*Measured* across 19 models ([issue 158538](https://github.com/NousResearch/hermes-agent/issues/158538)). The old-guidance run used 14 cases where no job was wanted, 3 runs each per model. The issue reports no rise in missed jobs.
+
+**Limits:** a [source comment](https://github.com/NousResearch/hermes-agent/blob/60e42a94480c6635f5ccd10f857e9a186c9d08f0/agent/prompt_builder.py#L290) gives the result as "13.0% -> 2.8%". Judging by the issue, those two figures come from different sets of cases, so 18.4% to 3.4% looks like the fairer comparison. I found raw counts only for the old guidance. The rewrite also told the model to list existing jobs first, so the exclusions are not the only change.
 
 ### 11.2 Separate trigger text from behaviour text
 
@@ -782,15 +871,15 @@ Anthropic's audit guide allows firmer wording in a skill's `description`, becaus
 
 ### 11.3 Adding "ask the user" guidance can backfire quickly
 
-OpenCode told agents to use the question tool for user decisions. Four days later it reverted the change, because agents "call the question tool far more often, including for minor decisions and at the end of turns" ([PR 73580](https://github.com/anomalyco/opencode/pull/73580)). *Explained.* The rule it returned to: ask only when the repository cannot answer something important, in one short batch.
+OpenCode told agents to use the question tool for user decisions. Four days later it reverted the change, because agents "call the question tool far more often, including for minor decisions and at the end of turns" ([PR 73580](https://github.com/anomalyco/opencode/pull/73580)). *Explained.* The only figure is one user's report: no questions a day before the update, and 9 by midday after it. The rule it returned to: ask only when the repository cannot answer something important, in one short batch.
 
 ### 11.4 Send a full reminder once, then short ones
 
-Kimi Code keeps two versions of each mode reminder. The full plan-mode text is 481 words, and the repeated one is a short paragraph that says "see full instructions earlier" ([sparse](https://github.com/MoonshotAI/kimi-code/blob/52368f07ef1dd2884412680e384b24b0e4941543/packages/agent-core-v2/src/features/plan/injection/plan-mode-sparse-reminder.md), [full](https://github.com/MoonshotAI/kimi-code/blob/52368f07ef1dd2884412680e384b24b0e4941543/packages/agent-core-v2/src/features/plan/injection/plan-mode-full-reminder.md)). *Observed.* Anthropic warns that current Claude models keep an instruction stated once, and that removing old reminders from the history can invalidate requests.
+Kimi Code keeps two versions of each mode reminder. The full plan-mode text is 481 words, and the repeated one is a short paragraph that says "see full instructions earlier" ([sparse](https://github.com/MoonshotAI/kimi-code/blob/52368f07ef1dd2884412680e384b24b0e4941543/packages/agent-core-v2/src/features/plan/injection/plan-mode-sparse-reminder.md), [full](https://github.com/MoonshotAI/kimi-code/blob/52368f07ef1dd2884412680e384b24b0e4941543/packages/agent-core-v2/src/features/plan/injection/plan-mode-full-reminder.md)). *Observed.* Anthropic warns that current Claude models keep an instruction stated once, and that removing old reminders from the history can invalidate requests ([line 151](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md#L151)).
 
 ### 11.5 Lift a restriction explicitly when a mode ends
 
-Gemini CLI froze after plan approval, because the read-only rules were still in the conversation. The [fix](https://github.com/google-gemini/gemini-cli/pull/23020) states that earlier constraints are "**immediately lifted**". Codex does the same: "Any previous instructions for other modes (e.g. Plan mode) are no longer active." *Explained.*
+Gemini CLI froze after plan approval (it returned no output), because the read-only rules were still in the conversation. The [fix](https://github.com/google-gemini/gemini-cli/pull/23020), which its author calls a temporary patch, states that earlier constraints are "**immediately lifted**". Codex does the same: "Any previous instructions for other modes (e.g. Plan mode) are no longer active." *Explained.*
 
 ### 11.6 Tell the agent who parses its output
 
@@ -822,7 +911,7 @@ OpenCode's judge prompt is short enough to copy whole under its licence. It retu
 | Orchestrator reading code | Factory: sub-agents read, the orchestrator decides | Antigravity swarm: "Reading is not doing", so the coordinator reads and judges |
 | Verification effort | Cursor cloud: "there is almost no such thing as too much testing" | Mistral Vibe: "Verify the outcome, then stop" |
 | New tests | Gemini CLI: always add or update tests | Codex GPT-6.2, Amp: skip unless requested or guarding a specific regression |
-| Todo tools | Devin CLI: use "VERY frequently" | OpenCode [removed its todo tool](https://github.com/anomalyco/opencode/pull/35989) in July 2026, and later restored it behind an experimental flag. Copilot gives the list to a [background agent](https://github.com/microsoft/vscode/blob/eb4a67ceaaf9d96fb15f293bb302363186287761/extensions/copilot/src/extension/prompts/node/agent/backgroundTodoAgent/backgroundTodoAgentPrompt.tsx) |
+| Todo tools | Devin CLI: use "VERY frequently" | OpenCode [removed its todo tool](https://github.com/anomalyco/opencode/pull/35989) in July 2026, and later [restored it](https://github.com/anomalyco/opencode/pull/56947) behind an experimental flag. Copilot gives the list to a [background agent](https://github.com/microsoft/vscode/blob/eb4a67ceaaf9d96fb15f293bb302363186287761/extensions/copilot/src/extension/prompts/node/agent/backgroundTodoAgent/backgroundTodoAgentPrompt.tsx) |
 | Commits | Cursor cloud: commit and push on every iteration | Crush, Gemini CLI, Zed: only when asked |
 | Final answer | Crush: under 4 lines | Claude Code, Cursor: readable matters more than short |
 
@@ -834,28 +923,31 @@ OpenCode's judge prompt is short enough to copy whole under its licence. It retu
 
 ### 14.1 Claude Code: same harness, same day, different models
 
-Word counts are mine, from asgeirtj's captures of 2026-12-22. They cover behaviour text only, and leave out browser, memory, environment and model-identity text:
+Word counts are mine, from asgeirtj's captures of 2026-12-22. They cover behaviour text only. They leave out browser, general memory, environment, session-specific and model-identity text, the effort table, and the lists of agents, skills and MCP servers:
 
-| Model | Words | Added to the 249-word "Harness" section and about 200 words of general rules |
+| Model | Words | Added to the "Harness" section (about 250 words) and a short set of general rules (at least 125 words) |
 |---|---|---|
-| Opus 4.6, Opus 4.7, Sonnet 4.6, Haiku 4.5 | 1,937 | Older layout: System, Doing tasks, Executing actions with care, Tools, Tone, Text output |
-| Opus 4.8, Opus 5.5, Sonnet 5.5 | 465 to 516 | Almost nothing |
-| Opus 5.6 | 548 | Image-editing limits |
-| Sonnet 5.6 | 747 | Do legitimate work in full, state a concern once |
-| Haiku 5.5 | 1,005 | When to ask, when to stop, finish what is not blocked |
-| Opus 5 | 1,024 | Delivering work, Corrections |
-| Fable 5.2 | 1,063 | Finishing work, what to save in memory |
+| Opus 4.6, Opus 4.7, Sonnet 4.6, Haiku 4.5 | 2,327 | Older layout: System, Doing tasks, Executing actions with care, Tools, Tone, Text output |
+| Sonnet 5 | 2,308 | Same older layout |
+| Opus 4.8, Opus 5.5, Sonnet 5.5 | 480 to 531 | Almost nothing |
+| Opus 5.6 | 664 | Image-editing limits, how to give time estimates |
+| Sonnet 5.6 | 863 | Do legitimate work in full, state a concern once, a rule on copying games and characters, plus the two Opus 5.6 additions |
+| Haiku 5.5 | 1,020 | When to ask, when to stop, finish what is not blocked |
+| Opus 5 | 1,039 | Delivering work, Corrections |
+| Fable 5.2 | 1,078 | Finishing work, what to save in memory |
+| Fable 5.1 | 1,391 | Delivering work, Writing for the user |
+| Fable 5 | 1,423 | Communicating with the user, working without supervision |
 
-Anthropic says it removed over 80% of the prompt for Opus 5 and Fable 5 "with no measurable loss on our coding evaluations" ([post](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models)). My counts show a smaller cut for those two models, because patches were added back. The method behind the 80% figure is not stated.
+Anthropic says it removed over 80% of the prompt for Opus 5 and Fable 5 "with no measurable loss on our coding evaluations" ([post](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models)). My counts are 55% (Opus 5) and 39% (Fable 5) below the older layout. The two figures are not directly comparable: the post is from July, my captures are from December, and the post does not say what it counted or which evaluations it ran.
 
 ### 14.2 Other version evidence
 
 | Change | Evidence |
 |---|---|
-| Kimi Code cut its prompt from about 17 KB to 6.6 KB | A/B runs held or improved scores on the latest model. A weaker model "still needs a few concrete behavior clauses" ([PR 3390](https://github.com/MoonshotAI/kimi-code/pull/3390)) |
-| OpenCode dropped its Kimi-specific prompt | 77 trials per side on Terminal-Bench: 42 passes with it, 38 without, not significant. Edit errors 28 against 3 ([PR 66538](https://github.com/anomalyco/opencode/pull/66538)) |
-| Hermes left Nemotron 3.5 Super VL without its enforcement blocks | Under 1 point on three benchmarks, +3.7 on Terminal-Bench 2.1 (p = 0.14) ([comment](https://github.com/NousResearch/hermes-agent/blob/60e42a94480c6635f5ccd10f857e9a186c9d08f0/agent/prompt_builder.py#L405)) |
-| OpenCode replaced a 300-word autonomy section with two sentences | GPT-5.6 was "doing A, B, and C when asked for A" ([PR 46864](https://github.com/anomalyco/opencode/pull/46864)) |
+| Kimi Code cut its prompt from about 17 KB to 6.6 KB | The PR says that A/B runs on its coding benchmark held or improved scores on the latest model, but gives no figures. A weaker model "still needs a few concrete behavior clauses" ([PR 3390](https://github.com/MoonshotAI/kimi-code/pull/3390)) |
+| OpenCode dropped its Kimi-specific prompt | Kimi K3.1 Pro on 24 Terminal-Bench tasks, 77 trials per side. With the special prompt: 42 passes and 28 failed edits. With the default prompt: 38 passes and 3 failed edits. The pass difference is not significant, and the PR calls the result "no measurable effect, simpler" ([PR 66538](https://github.com/anomalyco/opencode/pull/66538)) |
+| Hermes does not send Nemotron 3.5 Super VL its "tool-use enforcement" text ("You MUST use your tools to take action") or two similar blocks | 5 benchmark runs with the blocks and 5 without. Pass rates moved by under 1 point on SWE-bench Verified, SWE-bench Pro and GDPval, and by +3.7 points on Terminal-Bench 2.1, which was not significant (p = 0.14) ([comment](https://github.com/NousResearch/hermes-agent/blob/60e42a94480c6635f5ccd10f857e9a186c9d08f0/agent/prompt_builder.py#L405)) |
+| OpenCode replaced a 300-word autonomy section with two sentences | GPT-5.6 was "doing A, B, and C when asked for A". No test of the new text is reported ([PR 46864](https://github.com/anomalyco/opencode/pull/46864)) |
 | Kimi Code removed "treat it as a task" for ambiguous requests | Agents started implementing what users wanted to discuss ([PR 3028](https://github.com/MoonshotAI/kimi-code/pull/3028)) |
 | Gemini CLI swung between terse and talkative | Told to explain each action in November 2025, then told to stop explaining obvious ones in January 2026 ([PR 13810](https://github.com/google-gemini/gemini-cli/pull/13810), [PR 16139](https://github.com/google-gemini/gemini-cli/pull/16139)) |
 | Cursor wrote three prompt families | Grok 4.5 gets 287 words, GPT-5.6 about 2,070, Claude 2,181 to 2,413 ([archive](https://github.com/fitchmultz/pi-cursor-sdk/blob/e0f4f319b3ea191cdb97935781031c74f935780b/docs/evidence/cursor-system-prompts-2026-08-02/README.md)) |
@@ -896,7 +988,7 @@ These files use patterns that the leading prompts avoid or have removed. Not eve
 
 ## 16. Gaps and limits
 
-- **Most evidence is observation.** The measured results are vendor-run, and several use small samples, toy tasks or one model.
+- **Most evidence is observation.** The measured results come from the vendors or their contributors, and several use small samples, toy tasks or one model. Some change several things at once, so the cause is not isolated.
 - **Antigravity, Devin CLI, Amp and Factory `/missions` rest on a single capture each.** Quotes from them are real text from the dump, but I could not confirm them.
 - **Cursor's product change is recent.** I found no capture made after the rename to Grok Build. The official Grok Build CLI source also dates from before it, and [Wikipedia](https://en.wikipedia.org/wiki/Cursor_%28company%29) says that tool now runs Cursor's agent software.
 - **I found no current prompt for Windsurf, Kiro, Manus, Replit or Lovable.**

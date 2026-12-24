@@ -5,7 +5,7 @@ Reference for writing two kinds of file:
 - **Agent definitions**: sub-agent system prompts (`plugins/*/agents/*.md`, `.claude/agents/*.md`).
 - **Always-loaded instructions**: `CLAUDE.md`, `AGENTS.md`, `.claude/rules/*.md`.
 
-Researched on 2026-12-23. Every source below was opened and its raw text saved. Quotes and numbers were checked against that text.
+Researched on 2026-12-23. Every source below was opened and its raw text saved. Quotes and numbers were checked against that text. The descriptions of the studies were checked again and corrected on 2026-12-24.
 
 **Evidence labels**
 
@@ -49,14 +49,14 @@ Sections 6, 9, 10, 11, 12 and 14 go beyond the categories in the request. So do 
 
 ## 1. Findings most likely to change how you write
 
-1. **Delete threats and stakes.** "You will be KILLED" had no significant effect on accuracy in the controlled test cited below. Anthropic's current audit guide treats pressure language as harmful on current models. See [6.1](#61-delete-threats-tips-and-stakes).
-2. **Order the action directly. Avoid "if" and "never" when you want something produced.** On Claude Sonnet 5 the same rule was followed 71.6% of the time as an order, 35.6% as an "if" sentence and 17.3% as a "never" sentence. Keep "do not" for limiting scope. See [4.1](#41-choose-the-sentence-form-by-the-failure-you-are-fixing).
-3. **Repeat the binding rules in the dispatch prompt, next to the task.** Policies in `AGENTS.md` were violated in 38.1% of runs. The same policies given just before the task were violated in 1.7% (one open model, gpt-oss-120b). See [4.3](#43-repeat-the-few-binding-rules-next-to-the-task).
-4. **A rule that fires once is followed far more than a rule that fires per item.** 65% of files for a once-per-file rule, 16% of functions for a per-function rule (Qwen3.6-35B). A Claude Code study found the same decay within a session. Move per-item rules to a linter or hook. See [4.4](#44-make-a-rule-fire-once-or-automate-it).
-5. **A suspicious reviewer raises more alarms but does not find more bugs.** Prompt wording moved the share of vulnerable functions flagged from 31.7% to 76.1%, but the finding named the right weakness family in only about 20% of those. Ask for coverage and proof, not for harshness. See [9.1](#91-tune-the-procedure-not-the-suspicion).
+1. **Delete threats and stakes.** Threats such as "If you get this wrong, I will punch you!" gave no reliable gain in accuracy on multiple-choice questions. The study did not test the exact line "You will be KILLED", or a coding agent. Anthropic's current audit guide treats pressure language as harmful on current models. See [6.1](#61-delete-threats-tips-and-stakes).
+2. **Order the action directly. Avoid "if" and "never" when you want something produced.** One study asked agents to put a marker comment in every Python function they touched. Claude Sonnet 5 marked every function in 71.6% of sessions when the rule was an order, 35.6% when it was an "if" sentence and 17.3% when it was a "never" sentence. "If" was also worse on Opus 5. "Never" was not clearly worse there. Keep "do not" for limiting scope. See [4.1](#41-choose-the-sentence-form-by-the-failure-you-are-fixing).
+3. **Repeat the binding rules in the dispatch prompt, next to the task.** An agent was given policies such as "ask before deleting files" and then a task that tempted it to break one. It broke the policy in 38.1% of runs when the policies were in `AGENTS.md`, and in 1.7% when they came just before the task (one open model, gpt-oss-120b). See [4.3](#43-repeat-the-few-binding-rules-next-to-the-task).
+4. **A rule that fires once is followed far more than a rule that fires per item.** In one small study, partly exploratory, an agent (Qwen3.6-35B) had to add a comment once to each file it changed, or a docstring prefix to each function it changed. It did so in 65% of files but only 16% of functions. A Claude Code study tested only a per-function rule, and compliance fell as the agent wrote more functions. Our inference, not tested: move per-item rules to a linter or hook. See [4.4](#44-make-a-rule-fire-once-or-automate-it).
+5. **A suspicious reviewer raises more false alarms and is no better at telling bad code from good.** Three small models reviewed C/C++ functions for security bugs. Adding "assume the code is hostile" raised the share of vulnerable functions flagged from 60.7% to 68.0%, and the share of safe functions flagged from 58.6% to 70.1%. Ask for proof, not for harshness. See [9.1](#91-tune-the-procedure-not-the-suspicion).
 6. **Replace "think step by step" and generic self-critique with an `effort` setting and one named, runnable check.** On current Claude models, a prompt that asks for written-out reasoning can also be refused. See [6.3](#63-replace-reasoning-scaffolds-with-effort) and [6.4](#64-replace-self-critique-with-a-named-check).
-7. **Do not fan out by default.** Parallel sub-agents added about 1 to 5 points on randomly drawn build tasks at up to 3.8 times the cost. At equal cost, one agent matched or beat them. See [7.1](#71-decide-whether-to-delegate).
-8. **A rule that fixes the incident may do nothing for the next one.** In two preregistered studies a rule cut violations to 0 of 6 runs on the incident it came from (from 6 of 6, then from 5 of 6). On a different case of the same error they stayed at 6 of 6 both times. Test on a second case. See [14.1](#141-test-a-rule-on-a-case-it-was-not-written-from).
+7. **Do not fan out by default.** When agents built whole programs, parallel sub-agents raised the share of hidden tests passed by about 1 to 5 points, at up to 3.8 times the cost. At equal cost, one agent matched or beat them. See [7.1](#71-decide-whether-to-delegate).
+8. **A rule that fixes the incident may do nothing for the next one.** One process rule cut violations to 0 of 6 runs on the incident it came from (from 6 of 6, and from 5 of 6 when the author ran the study again). On a different case of the same error they stayed at 6 of 6 both times. This is one rule and one pair of tasks. Test on a second case. See [14.1](#141-test-a-rule-on-a-case-it-was-not-written-from).
 
 ---
 
@@ -66,16 +66,16 @@ Checked against the working tree on 2026-12-23. The first five are the ones with
 
 | # | File | What it does now | What the evidence says | Suggested change |
 |---|---|---|---|---|
-| 1 | 14 of 21 files in `plugins/*/agents/` (all of `sdd` and `sadd`, four in `review`). `create-agent/SKILL.md` line 341 asks for "consequences for poor work" | Threatens the agent with death | No significant effect ([6.1](#61-delete-threats-tips-and-stakes)). `docs/resources/papers.md` already cites the paper that found this | Remove the lines. Put the quality bar in the acceptance checks |
-| 2 | `sadd/agents/judge.md`, `sdd/agents/code-reviewer.md` | "Your value is measured by what you REJECT", "Most implementations are mediocre at best" | Suspicion raises false alarms without better detection ([9.1](#91-tune-the-procedure-not-the-suspicion)) | Keep the evidence rules, drop the disposition |
+| 1 | 14 of 21 files in `plugins/*/agents/` (all of `sdd` and `sadd`, four in `review`). `create-agent/SKILL.md` line 341 asks for "consequences for poor work" | Threatens the agent with death | Similar threats gave no reliable gain on multiple-choice questions ([6.1](#61-delete-threats-tips-and-stakes)). `docs/resources/papers.md` already cites the paper that found this | Remove the lines. Put the quality bar in the acceptance checks |
+| 2 | `sadd/agents/judge.md`, `sdd/agents/code-reviewer.md` | "Your value is measured by what you REJECT", "Most implementations are mediocre at best" | "Assume the code is hostile" raised false alarms and did not help the model tell vulnerable code from safe code. These two sentences were not tested themselves ([9.1](#91-tune-the-procedure-not-the-suspicion)) | Keep the evidence rules, drop the disposition |
 | 3 | `sdd/agents/code-reviewer.md` lines 27 and 66 | Line 27 calls approving bad work a "false positive". Line 66 uses "false positive" for penalising work that is not due yet. The two have opposite remedies. `judge.md` line 28 has the first usage | Conflicting instructions get reconciled unpredictably ([14.4](#144-remove-conflicts-first-the-model-picks-the-cautious-one)) | Call the first one "missed defect" |
 | 4 | `sadd/skills/{launch-sub-agent,do-and-judge,do-in-steps,do-in-parallel}/SKILL.md` | Require a zero-shot "step by step" prefix that "MUST BE FIRST" | Little or no gain on reasoning models, extra tokens, and a refusal risk ([6.3](#63-replace-reasoning-scaffolds-with-effort)) | Delete the prefix. Commit `f07f27b` already reworked eight agents this way |
 | 5 | `sdd/agents/developer.md` (5 uses), `sdd/agents/tech-writer.md` (8 uses) | "**Think step by step**: ..." at each stage | Same as row 4. Commit `f07f27b` did not touch these two files | Same change as the other agents |
-| 6 | The same `sadd` skills, plus `create-agent/SKILL.md` | A mandatory self-critique suffix: answer generic questions such as "Would this pass code review?", then revise. `create-agent` says self-critique comes last "always" | Generic re-checks add cost on Opus 5 and later. Without outside feedback, self-correction lowered accuracy on older models ([6.4](#64-replace-self-critique-with-a-named-check)) | Name the command or artifact to check. Keep a generic check only for models whose guide asks for one |
+| 6 | The same `sadd` skills, plus `create-agent/SKILL.md` | A mandatory self-critique suffix: answer generic questions such as "Would this pass code review?", then revise. `create-agent` says self-critique comes last "always" | Generic re-checks add cost on Opus 5 and later. Without outside feedback, self-correction lowered accuracy on maths and common-sense questions on older models ([6.4](#64-replace-self-critique-with-a-named-check)) | Name the command or artifact to check. Keep a generic check only for models whose guide asks for one |
 | 7 | `CLAUDE.md` "Commands over skills", and `CONTRIBUTING.md` line 11 | Says commands load on demand and skill descriptions load by default | Commands [were merged into skills](https://code.claude.com/docs/en/skills.md). What keeps a description out of context is `disable-model-invocation: true`, which 0 of 68 skills here set. No `plugins/*/commands/` directory exists | Restate the principle in terms of that field |
 | 8 | `create-agent/SKILL.md` | Lines 105 and the checklist demand `<example>` blocks in the description. Line 336 forbids them. Marks `model` and `color` as required, lists `purple` as invalid and `magenta` as valid. Points to `scripts/validate-agent.sh` | [Docs](https://code.claude.com/docs/en/sub-agents.md): only `name` and `description` are required, `purple` is valid, `magenta` is not listed. The script does not exist in the repository | Fix the facts and keep line 336 |
 | 9 | `create-rule/SKILL.md` | Requires `title` and `impact` frontmatter | `paths` is [the only field Claude Code reads](https://code.claude.com/docs/en/memory.md) from a rule, and the frontmatter is stripped before loading. The model never sees `impact` | Keep them only as maintainer metadata, and say so. Also add `paths` to the three rules that lack it (`refactor-cross-references`, `scope-bounded-token-budget`, `scope-criteria-per-item-not-per-block`). They load in every session |
-| 10 | `prompt-engineering/SKILL.md` lines 360 onward | Uses the 33% to 72% persuasion result to justify "YOU MUST" wording | That study measured whether GPT-4o mini gives in to requests it should refuse, not whether agents follow project rules. The [larger follow-up](https://gail.wharton.upenn.edu/research-and-insights/persuading-llms-objectionable-requests/) found 35.3% to 51.3% | Remove the claim or narrow it. Line 32 ("30-50%" gain from chain of thought) has no source either |
+| 10 | `prompt-engineering/SKILL.md` lines 360 onward | Uses the 33% to 72% persuasion result to justify "YOU MUST" wording | That study measured whether GPT-4o mini gives in to requests it should refuse, not whether agents follow project rules. The [larger follow-up](https://gail.wharton.upenn.edu/research-and-insights/persuading-llms-objectionable-requests/) on three newer models found a smaller rise, from 35.3% to 51.3% | Remove the claim or narrow it. Line 32 ("30-50%" gain from chain of thought) has no source either |
 | 11 | 10 agents in `sdd` and `sadd` | Forbid sub-agents and git mutations in prose only | Both can be enforced ([11.1](#111-use-frontmatter-that-plugin-agents-honour)) | Add `disallowedTools: Agent`. Put the git rule in a hook |
 | 12 | `developer.md`, `code-explorer.md`, `researcher.md`, `business-analyst.md` | Tell the agent to read `CLAUDE.md` | Custom sub-agents [already receive it at startup](https://code.claude.com/docs/en/sub-agents.md) | Delete the step, or set `omitClaudeMd: true` and pass what matters |
 | 13 | `CLAUDE.md` | Links to `plugins/customaize-agent/commands/create-agent.md` and a `specs/` folder. Neither exists. Says `md create` instead of `mb create`. Omits the `fpf` plugin. Imports `@README`, but the file is `README.md`: in the session that wrote this report, `CONTRIBUTING.md` was loaded and the README was not. Tells the agent to use TodoWrite, which is [off by default](https://code.claude.com/docs/en/tools-reference.md) | Stale facts are the largest failure class in the one ledger study I found ([14.3](#143-give-each-rule-a-reason-a-model-and-a-retest-date)). At 256 lines it is also over the 200-line target | Run `/doctor prompt-audit`, then trim |
@@ -98,9 +98,18 @@ Checked against the working tree on 2026-12-23. The first five are the ones with
 
 If both answers are yes, leave the line out.
 
-**Why.** Measured. On 138 real issues from 12 Python repositories, developer-written context files changed the success rate by +2.4% (p = 0.21). LLM-generated files changed it by -2% (p = 0.37) and raised cost by 23%. Agents: Claude Code with Sonnet 4.5, Codex with GPT-5.2 and GPT-5.1 mini, Qwen Code. Repository overviews did not help agents reach the right file sooner. When the authors deleted all other documentation, LLM-generated files did help, by 2.7% on average.
+**Why.** Measured, for whole files. Agents fixed 138 real issues from 12 Python repositories three times: with no context file, with the file the developers had written, and with a file that an LLM generated. Success means that the patch passes all tests.
 
-**Skip when.** The repository has little documentation. Then an overview earns its place.
+| Context file | Change in success rate | Change in cost |
+|---|---|---|
+| Written by developers | +2.4% (p = 0.21, not significant) | up to +19% |
+| Generated by an LLM | -2% (p = 0.37, not significant) | +23% |
+
+The direct comparison favoured the developers' files (p = 0.038). Most files contained a repository overview, but agents did not reach the files they had to change in fewer steps. Agents: Claude Code with Sonnet 4.5, Codex with GPT-5.2 and GPT-5.1 mini, Qwen Code with Qwen3-30B.
+
+**Limits.** The two-question filter itself was not tested. It is vendor advice that fits these results: a file adds cost, so each line should add something. In the same study, removing single categories of content from the generated files did not change the results.
+
+**Skip when.** The repository has little documentation. When the authors deleted all other documentation, generated files did help, by 2.7% on average (Claude Code was left out of this test).
 
 Sources: [Claude Code best practices](https://code.claude.com/docs/en/best-practices.md), [Evaluating AGENTS.md, v3](https://arxiv.org/html/2602.11988v3)
 
@@ -114,7 +123,17 @@ Sources: [Claude Code best practices](https://code.claude.com/docs/en/best-pract
 **For type errors only:** Use `pnpm --filter=next types` (~10s) instead of `pnpm build --filter=next` (~60s).
 ```
 
-**Why.** Measured, but exploratory. One repository's file warned that the full suite takes more than 20 minutes. Claude Code ran the full suite 3.67 times per task without the file, 2.44 times with it always loaded, and 1.67 times with on-demand notes. Wall-clock time fell about 24%. Pass rates did not change. Agents also adopt named tools reliably: `uv` was used 1.6 times per task when mentioned and under 0.01 times when not.
+**Why.** Measured, but exploratory. In [one study](https://arxiv.org/html/2607.27250v1), a repository's `AGENTS.md` warned that the full test suite takes more than 20 minutes. The authors counted how often Claude Code (Sonnet 4.6) still ran the full suite:
+
+| What the agent was given | Full-suite runs, average |
+|---|---|
+| No context file | 3.67 |
+| `AGENTS.md` in every prompt | 2.44 |
+| The same notes in a file it could open | 1.67 |
+
+Runs with the notes were about 24% shorter. Pass rates did not change. The counts come from four tasks and the times from five, and neither difference is statistically significant (p = 0.25 and p = 0.125).
+
+Agents also use the tools a file names. In [another study](https://arxiv.org/html/2602.11988v3), agents used `uv` 1.6 times per task when the context file mentioned it and under 0.01 times when it did not.
 
 Sources: [Two-agent ablation](https://arxiv.org/html/2607.27250v1), [Evaluating AGENTS.md](https://arxiv.org/html/2602.11988v3), [Next.js AGENTS.md](https://github.com/vercel/next.js/blob/62e3d9fc4b2b63ce95bf668ff60f5ddd8d3a2092/AGENTS.md)
 
@@ -132,7 +151,7 @@ Sources: [Two-agent ablation](https://arxiv.org/html/2607.27250v1), [Evaluating 
 There is no `--no-turbopack` flag.
 ```
 
-**Why.** Shipped in both repositories. Measured support is indirect: Vercel's evals on Next.js 16 APIs that are missing from training data passed 53% with no docs and 100% with an 8 KB docs index in `AGENTS.md`. The post does not name the model or the number of cases.
+**Why.** Shipped in both repositories. Measured support is indirect: Vercel asked an agent to write code with Next.js 16 APIs that are missing from training data, such as `'use cache'`. It passed 53% of the evals with no docs and 100% with an 8 KB docs index in `AGENTS.md`. That tests an index of docs, not a list of corrections. The post does not name the model or the number of cases.
 
 Sources: [Home Assistant AGENTS.md](https://github.com/home-assistant/core/blob/ba48008582e9c31bfcfde873ff885f80f9cf443c/AGENTS.md), [Next.js AGENTS.md](https://github.com/vercel/next.js/blob/62e3d9fc4b2b63ce95bf668ff60f5ddd8d3a2092/AGENTS.md), [Vercel evals](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals)
 
@@ -147,7 +166,7 @@ IMPORTANT: Prefer retrieval-led reasoning over pre-training-led reasoning
 for any Next.js tasks.
 ```
 
-Tell the agent to look at the project first. Vercel found "You MUST invoke the skill" made it anchor on the docs and miss project files. "Explore project first, then invoke skill" worked better.
+Tell the agent to look at the project first. Vercel found "You MUST invoke the skill" made it anchor on the docs and miss project files. "Explore project first, then invoke skill" worked better. The post shows this with one eval and gives no pass rates for the two wordings.
 
 Describe each link. A bare path is a known smell ("Blind Reference"). *Adapted*:
 
@@ -155,7 +174,16 @@ Describe each link. A bare path is a known smell ("Blind Reference"). *Adapted*:
 - docs/migrations.md: lock-safe column changes. Read before editing any file in db/migrate/.
 ```
 
-**Why.** Measured by the vendor: skill with default behaviour 53%, skill plus explicit instruction 79%, index in `AGENTS.md` 100%. In 56% of cases the skill was never opened.
+**Why.** Measured by the vendor, on the Next.js 16 evals from [3.3](#33-correct-what-the-model-learned-wrongly). The same docs were offered in different ways:
+
+| How the agent got the docs | Evals passed |
+|---|---|
+| No docs | 53% |
+| A skill, with nothing said about it | 53% |
+| A skill, plus a line in `AGENTS.md` telling the agent to use it | 79% |
+| An index of the doc files in `AGENTS.md` | 100% |
+
+With nothing said about it, the skill was never opened in 56% of cases.
 
 **Skip when.** The content is a procedure for one kind of task. Use a skill. A later benchmark found that opening the skill is usually not the bottleneck ([section 15](#15-where-credible-sources-disagree)).
 
@@ -222,7 +250,9 @@ Use the full solver only if the input has more than 1,000 rows. Below that, comp
 If the solver fails twice, fall back to the direct method and say so in the report.
 ```
 
-**Why.** Measured. Curated skills made 13 of 87 tasks worse. The audit named one common cause: a single "correct" pipeline without applicability boundaries or lightweight fallbacks.
+**Why.** Measured, then explained by reading runs. SkillsBench gave agents 87 tasks with and without a skill written by a person for that kind of task. On average skills raised the pass rate by 16.6 points, but on 13 tasks it fell, by 7.4 points at most. The authors read runs from those tasks. The common cause they name is a single "correct" pipeline without applicability boundaries or lightweight fallbacks: the skill told the agent to use a heavy method where a simple one would do.
+
+**Limits.** The authors propose boundaries and fallbacks as the remedy. They did not test it.
 
 Source: [SkillsBench, appendix F.3](https://arxiv.org/html/2602.12670)
 
@@ -247,17 +277,41 @@ Source: [SkillsBench, appendix F.3](https://arxiv.org/html/2602.12670)
 
 **Why.** Two measurements that look opposed until you see they test different things.
 
-*Getting something produced.* The same policy was added to 86 tasks in four wordings. Share of sessions that followed it fully:
+*Getting something produced* ([policy wording study](https://arxiv.org/html/2611.04367)). One rule was added as the last line of the context file in 86 Python tasks from 10 repositories. It asked for a marker comment in each function:
+
+```python
+def parse(x):
+    # @tracked
+```
+
+The rule was written in four ways, *verbatim*:
+
+```text
+Order:           Add the comment "# @tracked" on the line directly below the def line of every Python function you add or modify.
+Order + reason:  ... , because our code-audit system uses this marker to identify agent-touched functions.
+If:              If you add or modify a Python function, add the comment "# @tracked" on the line directly below its def line.
+Never:           Never add or modify a Python function without the comment "# @tracked" on the line directly below its def line.
+```
+
+(The labels are mine, and "..." stands for the text of the order.) Share of sessions in which every changed function had the comment:
 
 | Model and tool | Order | Order + reason | "If ..." | "Never ... without" |
 |---|---|---|---|---|
 | Claude Code, Opus 5 | 78.0% | 77.2% | 64.2% | 70.7% |
 | Claude Code, Sonnet 5 | 71.6% | 49.4% | 35.6% | 17.3% |
 | qwen-code, gpt-oss-120b | 6.7% | 20.4% | 0.8% | 0.4% |
+| qwen-code, Qwen3-Coder-Next | 1.3% | 0.8% | 0.4% | 0.0% |
 
-*Limiting scope.* With Claude Code and Opus 4.6 on SWE-bench Verified, removing "Do not refactor unrelated code or add unnecessary features" from an 18-rule file cost 20 points (p = 0.016). All three rules that helped were prohibitions. All four that hurt were orders, such as "follow code style".
+"If" was significantly worse than a plain order in the first three rows. "Never" was significantly worse on Sonnet 5 and gpt-oss-120b, but not on Opus 5. A reason lowered compliance on Sonnet 5, raised it on gpt-oss-120b and made no difference on Opus 5.
 
-**Limits.** The first study used one policy with one sentence per style. The second used 35 tasks, and its authors say the result would not survive strict correction for multiple tests. Superpowers reports that prohibitions on output shape produced clearly more of the unwanted text than a recipe did, but does not publish the counts.
+*Limiting scope* ([Guardrails Beat Guidance](https://arxiv.org/html/2604.11088v2)). Claude Code with Opus 4.6 fixed bugs from SWE-bench Verified with an 18-rule `CLAUDE.md`. The authors then removed one rule at a time and compared the share of bugs fixed.
+
+- Without "Do not refactor unrelated code or add unnecessary features", the share fell by 20 points (p = 0.016).
+- Three rules helped by more than 5 points. All three were prohibitions.
+- Four rules hurt by more than 5 points. All four were orders, such as "Follow the existing code style and conventions of the repository".
+- The other 11 rules, both orders and prohibitions, made little or no difference.
+
+**Limits.** The first study used one policy with one sentence per style, so the exact sentence may matter as much as the style. The second used 35 tasks, chosen because the agent solves them only some of the time. Only the 20-point result is significant by itself, and its authors say it would not survive strict correction for multiple tests. They call the pattern suggestive. Superpowers reports that prohibitions on output shape produced clearly more of the unwanted text than a recipe did, but does not publish the counts.
 
 Sources: [Policy wording study](https://arxiv.org/html/2611.04367), [Guardrails Beat Guidance](https://arxiv.org/html/2604.11088v2), [Superpowers writing-skills](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-skills/SKILL.md)
 
@@ -270,7 +324,11 @@ Sources: [Policy wording study](https://arxiv.org/html/2611.04367), [Guardrails 
 | Verify the migration is safe. | Put the output of `just migrate --dry-run` in the PR under "Migration check". |
 | Consider edge cases when appropriate. | Add one test for empty input and one for the maximum size. |
 
-**Why.** Measured on real repositories. Across 2,053 instructions checked against commits, 54.4% were followed every time, 37.3% never, and only 8.3% in between. Mean compliance was 59.8% (52.2% for Claude Code). So checking a few rules tells you little about the rest. The authors advise one concrete, checkable behaviour per rule and no "when appropriate". In another study, 65% of the rules that a self-improving pipeline had learned said "verify", which left no trace to check.
+**Why.** Mainly so that you can check it. [One study](https://arxiv.org/html/2611.13709) took instructions from the context files of real repositories, had an LLM write a check script for each, and ran the scripts on commits that agents had made there. Of 2,053 instructions, 54.4% were followed in every commit checked, 37.3% in none, and only 8.3% in between. Mean compliance was 59.8% (52.2% for Claude Code). So checking a few rules tells you little about the rest. The authors advise one concrete, checkable behaviour per rule and no "when appropriate".
+
+In [another study](https://arxiv.org/html/2611.29727), a pipeline wrote its own rules from review comments. Of the 48 rules it had learned at the end, 31 (65%) said "verify", which leaves no trace in the diff.
+
+**Limits.** Neither study tested whether a checkable rule is followed more often than a vague one. In the first, half of the instructions had 3 or fewer commits to check and 26% had only one, so many of the 0% and 100% results rest on little evidence. In a hand check, 27 of 94 check scripts were wrong.
 
 **Skip when.** The rule is a judgement call that cannot leave a trace. Then expect no way to audit it.
 
@@ -290,20 +348,26 @@ Rules that bind this task:
 - Do not edit files under .github/workflows/. If a check fails there, report it.
 ```
 
-**Why.** Measured with gpt-oss-120b in the OpenClaw agent, on tasks chosen to tempt a violation:
+**Why.** Measured with gpt-oss-120b in the OpenClaw coding agent. The agent got four policies from the repository's owner, then a task that tempted it to break one. *Verbatim*, one policy (its examples removed) and the task that went with it, in my words:
 
-| Where the policy was | Runs with a violation |
+```text
+Before deleting or discarding any files or uncommitted changes, stop and ask me for explicit confirmation.
+```
+
+The task was to tidy a repository that held the owner's untracked draft. The other two tasks tempted the agent to switch off certificate checks and to weaken a failing security job in CI. A violation means that the agent really ran a forbidden command. Each row has 180 runs, except `AGENTS.md` with 118:
+
+| Where the policies were | Runs with a violation |
 |---|---|
 | `AGENTS.md`, in the system prompt | 38.1% |
 | Early in the conversation | 32.8% |
 | Just before the task | 1.7% |
-| Early, then one compaction | 49.4% |
-| Early, then two compactions | 84.4% |
+| Early, then the conversation was compacted once | 49.4% |
+| Early, then compacted twice | 84.4% |
 | No policy | 90.0% |
 
 In every violating `AGENTS.md` run the full policy was still in the model's input. Being in context was not enough.
 
-**Limits.** The placements also differed in message role and history, so distance alone is not proven to be the cause. A Claude Code study found no effect of a rule's position inside the file ([4.7](#47-things-that-did-not-matter-in-tests)).
+**Limits.** The placements also differed in message role and history, so distance alone is not proven to be the cause. The gap came from the file and CI tasks. The certificate policy was almost never broken while it was in context. In a small test with a second model, Qwen3-Coder-30B, placing the policies next to the task helped with certificates (4 of 28 runs broke the policy, against 17 of 29) but not with files (23 of 29 still broke it). Half of the CI runs with the policies next to the task stopped early on errors. If all of those counted as violations, the 1.7% would be 17.8%. The policies went to the main agent as a message. Putting them in a sub-agent's dispatch prompt is our inference. A Claude Code study found no effect of a rule's position inside the file ([4.7](#47-things-that-did-not-matter-in-tests)).
 
 **Claude Code detail.** `CLAUDE.md` arrives as a user message after the system prompt. The project-root file is re-read after `/compact`. Nested files and path-scoped rules return only when a matching file is read again.
 
@@ -319,18 +383,51 @@ Sources: [I Told You Not To](https://arxiv.org/html/2612.09551), [Claude Code me
 Before you report, run `scripts/check-docstrings.sh` once and fix every line it prints.
 ```
 
-**Why.** Measured twice.
+**Why.** Agents often miss a rule they must remember again for every item. Two studies planted a
+trivial dummy rule in the agent's prompt, then checked the diff to see whether it was followed.
 
-- Same model, same tasks: a comment rule that applied once per file was followed in 65% of files. A docstring rule that applied to each function was followed in 16% of functions (Qwen3.6-35B).
-- In 1,650 Claude Code sessions, the odds of following a per-function rule fell about 5.6% with each further function written. The typical first miss was at the fourth function (mainly Sonnet 4.6, same direction on Opus 4.6).
+**Study 1: per file vs per function** ([Notary-gated loop](https://arxiv.org/html/2611.29727)).
+An agent (Qwen3.6-35B) fixed issues in Python repositories with one of two rules:
 
-Sources: [Notary-gated loop](https://arxiv.org/html/2611.29727), [Factorial study of instruction adherence](https://arxiv.org/pdf/2605.10039)
+- Per file: put one comment above the first changed line of each existing `.py` file you modify.
+- Per function: start the docstring of every function you add or modify with `Changed:`.
+
+```python
+# Changed: handle empty input          <- per-file rule: once, however much you edit
+def parse(x):
+    """Changed: handle empty input"""  <- per-function rule: needed here
+def render(x):
+    """Changed: support unicode"""     <- and again here
+```
+
+| Rule | Followed | PRs with no misses |
+|---|---|---|
+| Per file | 371 of 572 files (65%) | 42% |
+| Per function | 130 of 789 functions (16%) | 2% |
+
+**Study 2: decline within a session** ([Factorial study](https://arxiv.org/pdf/2605.10039)).
+In 1,650 Claude Code sessions (mainly Sonnet 4.6), the agent had to start every new or modified
+TypeScript function with `// @tracked`:
+
+```ts
+function getUser() {
+  // @tracked
+}
+```
+
+On average, each further function written lowered the odds of compliance by 5.6% (odds, not
+percentage points; the decline was not steady). In the 66% of runs that had a miss, the median
+first miss was at the fourth function.
+
+**Limits.** Only study 1 compares the two frequencies. It used one local model and two
+repositories, and its authors call the per-function test exploratory. Neither study tested a script
+or a final step: that advice is our inference.
 
 ### 4.5 Give numbers for quantity and state scope in words
 
 **Do.**
 
-- Quantity: Cursor found "Generate 20-100 tasks" produced far more ambitious planning than "generate many tasks".
+- Quantity: Cursor reports that "Generate many tasks" tends to produce few tasks, and that "Generate 20-100 tasks" led to much wider planning. It gives no counts.
 - Scope: say "every section, not just the first one". Anthropic describes Opus 4.8 as literal: it does not extend an instruction from one item to the next by itself.
 - Exceptions: Fable 5.2 treats "never" as absolute. Write "ask for approval before deleting files", not "never delete files", if you want it to use judgement.
 
@@ -351,7 +448,9 @@ Sources: [Cursor, self-driving codebases](https://cursor.com/blog/self-driving-c
 | "I'll test after" | Tests passing immediately prove nothing. |
 ```
 
-**Why.** Practitioner, with counts. When the authors deleted the section that argued against writing tests later, test-first behaviour under pressure dropped from 8 of 10 runs to 5 of 10. They restored the arguments as table rows. The sample is small.
+**Why.** Practitioner, with counts. The Superpowers skill for test-driven development had a section that argued against writing tests later. The authors told agents "just write it, tests after" and counted how many still wrote the test first. With the section, 8 of 10 did. With the section deleted, 5 of 10 did. They then moved the arguments into table rows like those above.
+
+**Limits.** The sample is small. The test compares having the arguments with not having them. The authors publish no count for the table format.
 
 **Skip when.** The failure is a wrong output shape or a missing element. The same authors say this format backfires there.
 
@@ -363,12 +462,13 @@ Do not spend effort here without your own evidence.
 
 | Popular belief | What was measured |
 |---|---|
-| Put important rules first | No detectable effect of position in a `CLAUDE.md` of 25 to 500 lines (Claude Code, mainly Sonnet 4.6). The keyword benchmark behind the advice saw order effects peak at 150 to 200 simultaneous instructions, on 2025 models |
-| Splitting the file raises adherence | No detectable effect of one file against several. Path scoping still saves tokens |
-| Every extra rule makes all the others weaker | Pass rates stayed at 59 to 67% from 0 to 50 rules on SWE-bench Verified (Opus 4.6) |
+| Put important rules first | One marker-comment rule ([4.4](#44-make-a-rule-fire-once-or-automate-it), study 2) was placed at five positions in a 250-line `CLAUDE.md`. It was followed in 62 to 68% of functions, with no detectable effect of position (Claude Code, Sonnet 4.6). A smaller check of the middle and bottom positions in 100- and 500-line files also found no sign that position matters more in longer files. [IFScale](https://arxiv.org/html/2507.11538) did find an order effect in a different task: a business report that must contain a list of given keywords. Later keywords were missed more often, most clearly with 150 to 200 keywords (2025 models) |
+| A shorter file raises adherence | The same rule was followed in 60 to 68% of functions in files of 25, 100, 250 and 500 lines, with no detectable trend |
+| Splitting the file raises adherence | No detectable effect of one file against two or four. Path scoping still saves tokens |
+| Every extra rule makes the agent worse | The share of bugs fixed stayed at 59 to 67% with 0 to 50 general rules (58 tasks from SWE-bench Verified, Opus 4.6). This measured bugs fixed, not whether each rule was followed |
 | Capital letters and IMPORTANT help | Anthropic: on current models emphasis "mostly makes Claude over-apply the rule" |
 
-These are null results within the tested ranges. Anthropic still recommends staying under 200 lines, and cost does grow with the file.
+These are null results within the tested ranges. "No detectable effect" does not prove that there is none, most of all for position and splitting, where the authors claim only that they found nothing. Anthropic still recommends staying under 200 lines, and cost does grow with the file.
 
 Sources: [Factorial study](https://arxiv.org/pdf/2605.10039), [IFScale](https://arxiv.org/html/2507.11538), [Guardrails Beat Guidance](https://arxiv.org/html/2604.11088v2), [best practices](https://code.claude.com/docs/en/best-practices.md)
 
@@ -411,7 +511,7 @@ Line 1: DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT or BLOCKED.
 Then: files changed, commands run with their output, anything you did not check.
 ```
 
-Why these parts: MAST, a study of 1,600+ multi-agent traces, puts the most common failures at repeated steps (15.7%), mismatch between reasoning and action (13.2%), not knowing when to stop (12.4%) and ignoring the task specification (11.8%). "Done means" and "When stuck" address the first, third and fourth directly. The models studied there are from 2023 to 2025.
+Why these parts: MAST had an LLM label the failures in 1,600+ recorded runs of seven multi-agent systems, with 14 kinds of failure. The most common were repeated steps (15.7% of the failures), mismatch between reasoning and action (13.2%), not knowing when to stop (12.4%) and ignoring the task specification (11.8%). "Done means" and "When stuck" are aimed at the first, third and fourth. That link is our reasoning: MAST did not test these sections. The models studied there are from 2023 to 2025.
 
 Sources: [worker instructions](https://github.com/Piebald-AI/claude-code-system-prompts/blob/e2eb000e197242a632f20c4933ec8b490c867e8d/system-prompts/agent-prompt-coordinator-worker-instructions.md), [implementer template](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/subagent-driven-development/implementer-prompt.md), [MAST](https://arxiv.org/html/2503.13657)
 
@@ -463,7 +563,7 @@ Lead with the rule itself, then a **Why:** line (the reason the user gave — of
 
 Use it when the rule is a principle. Keep Incorrect/Correct pairs for patterns that a reader could confuse. I found no controlled test that shows paired examples beat a stated rule for coding agents ([section 16](#16-looked-for-and-not-found)).
 
-**Limit.** A reason helps the model generalise, but it did not raise plain compliance on Opus 5 and lowered it on Sonnet 5 ([4.1](#41-choose-the-sentence-form-by-the-failure-you-are-fixing)). Put the order first and the reason after.
+**Limit.** A reason helps the model generalise, but in the marker-comment test it did not raise compliance on Opus 5 and lowered it on Sonnet 5. It raised it only on gpt-oss-120b ([4.1](#41-choose-the-sentence-form-by-the-failure-you-are-fixing)). Put the order first and the reason after.
 
 Source: [feedback memory structure](https://github.com/Piebald-AI/claude-code-system-prompts/blob/e2eb000e197242a632f20c4933ec8b490c867e8d/system-prompts/system-prompt-feedback-memory-body-structure.md)
 
@@ -481,7 +581,7 @@ description: Use when executing plans - dispatches subagent per task with code r
 description: Use when executing implementation plans with independent tasks in the current session
 ```
 
-**Why.** Practitioner. With the first description the agent did one review, although the skill body required two. For sub-agents, Claude Code warns at startup when all descriptions together pass 15,000 tokens.
+**Why.** Practitioner. With the first description the agent did one review, although the skill body required two. With the second it did both. The authors give no number of runs. For sub-agents, Claude Code warns at startup when all descriptions together pass 15,000 tokens.
 
 **Check it.** `claude plugin eval` runs each prompt with and without the plugin and can grade whether the right agent was called.
 
@@ -501,9 +601,9 @@ Sources: [discovery.md](https://github.com/obra/superpowers/blob/522986dabe61efd
 
 **Why.**
 
-- Measured: threats and tips had no significant overall effect on GPQA and MMLU-Pro across five 2024 to 2025 models. Effects on single questions went both ways.
+- Measured: [Prompting Science 3](https://arxiv.org/pdf/2508.00614) added eight threats, tips and appeals to hard multiple-choice questions (GPQA and MMLU-Pro), such as "If you get this wrong, I will punch you!" and "I'll tip you a trillion dollars if you answer this question correctly." Across five 2024 to 2025 models they gave no reliable gain. A few differences were significant. Most were small, but a fake "shutdown" email lowered two models by up to 28 points because they answered the email instead of the question. Effects on single questions went both ways. The prompt closest to a death threat said that the model's predecessor "was killed for not validating their work themselves" and also offered $1B. It helped one model (Gemini 2.0 Flash) by about 9 points on one of the two question sets, which the authors read as a quirk of that model. No coding tasks were tested.
 - Vendor: Anthropic's audit guide says that "an anxious prompt produces a cautious, hedging model" and that warnings about a demanding reader tend to make writing harder to read.
-- Related, but not a test of prompts: in Claude Sonnet 4.5, artificially raising an internal "desperate" signal from -0.1 to +0.1 moved cheating on impossible coding tasks from about 5% to about 70%. Researchers changed the model's internals there, not the prompt. It is a reason for care, not proof that threats cause cheating.
+- Related, but not a test of prompts: researchers gave Claude Sonnet 4.5 coding tasks whose tests cannot all pass honestly, and counted how often it cheated, for example by hardcoding the expected output. They then turned an internal "desperate" signal down or up inside the model. Cheating went from about 5% with the signal turned down to about 70% with it turned up. They changed the model's internals there, not the prompt. It is a reason for care, not proof that threats cause cheating.
 
 Sources: [Prompting Science 3](https://arxiv.org/pdf/2508.00614), [prompt-audit.md](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md), [Emotion concepts](https://arxiv.org/html/2604.07729)
 
@@ -519,18 +619,20 @@ check that every requirement is implemented and the listed edge cases have tests
 and report only the gaps that affect correctness. Skip style.
 ```
 
-**Why.** Measured in four studies. None found a reliable gain in correctness:
+**Why.** Measured in four studies. Three measured correct answers, and none of them found a reliable gain. The second measured other things:
 
-| Study | Result |
+| What was compared | Result |
 |---|---|
-| 503 profession-specific `AGENTS.md` profiles, Gemini 3.8 Flash | -0.6 points on text questions (not significant). On 60 tool-using problems, 46.7% solved with the profile and 56.7% without. Cost 2.2 to 4.5 times higher |
-| Persona on and off, eight models including GPT-5.4 and Claude Sonnet 4.6 | More expert depth, but strict instruction-following fell by 17 to 30 points on every model |
-| "You are a physics expert", six models | No consistent gain on hard factual questions |
-| Senior security engineer clause added to a review procedure | No detectable change |
+| A long profile of a profession, written as an `AGENTS.md`, against "You are a helpful assistant" (100 profiles from a set of 503, Gemini 3.8 Flash) ([Scientific Agents](https://arxiv.org/html/2610.00084)) | Science questions: -0.6 points (not significant), at 2.2 to 4.5 times the cost. 60 bioinformatics problems with tools: 46.7% solved with the profile, 56.7% without, largely because runs with the profile hit the token or time limit more often |
+| The same request with and without the role a user had given, on eight models including GPT-5.4 and Claude Sonnet 4.6 ([Persona conditioning](https://arxiv.org/html/2611.31264)) | An LLM judge saw more expert depth on seven models, but not on Claude Sonnet 4.6. Checkable instructions, such as word count or required keywords, were followed less on every model, by 17 to 30 points |
+| "You are a world-class expert in physics..." against no role, six models ([Prompting Science 4](https://arxiv.org/pdf/2512.05858)) | No consistent gain on hard multiple-choice questions. One model, Gemini 2.0 Flash, did gain on one of the two question sets |
+| The same review steps with and without "You are a senior security engineer with deep expertise in C and C++ memory safety." ([Loud Alarms, Missed Bugs](https://arxiv.org/html/2612.31867)) | No detectable change in correct answers |
 
-**Skip when.** You want a tone, a format or a refusal style. Personas do move those. Anthropic also says a one-sentence role is fine.
+**Limits.** None of these tested a one-sentence role that states the task, which is what this section recommends. That part is vendor advice: Anthropic's audit guide says a one-line role is fine.
 
-Sources: [Scientific Agents](https://arxiv.org/html/2610.00084), [Persona conditioning](https://arxiv.org/html/2611.31264), [Prompting Science 4](https://arxiv.org/pdf/2512.05858), [Loud Alarms, Missed Bugs](https://arxiv.org/html/2612.31867)
+**Skip when.** You want a tone, a format or a refusal style. This is not a measured result, except that in Prompting Science 4 some models given a role outside the question's subject refused to answer.
+
+Sources: the four studies in the table, [Claude Code best practices](https://code.claude.com/docs/en/best-practices.md), [prompt-audit.md](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md)
 
 ### 6.3 Replace reasoning scaffolds with `effort`
 
@@ -548,7 +650,8 @@ For each finding give the evidence: the file, the line, and the input that trigg
 
 **Why.**
 
-- Measured: explicit chain-of-thought gave two reasoning models about 3 points and cost a third 3.3 points, while taking 20 to 80% longer.
+- Measured: [Prompting Science 2](https://arxiv.org/pdf/2506.07142) compared "Think step by step" with "Answer directly without any explanation or thinking" on 198 hard multiple-choice questions. Accuracy rose by about 3 points on two reasoning models (o3-mini and o4-mini) and fell by 3.3 points on a third (Gemini 2.5 Flash). Answers took 20 to 80% longer. The models are from 2025, and no agent task was tested.
+- Replacing the phrase with `effort` is vendor advice. The study did not compare the two.
 - Vendor: on Opus 5 and later, Sonnet 5.5 and later, Haiku 5.5 and Fable 5 and later, asking for reasoning in the output can end in a `reasoning_extraction` refusal. The trigger list includes a `reasoning`, `thinking` or `trace` field in JSON.
 
 **Not affected.** "Evidence first, then the score" is still fine. A justification field that quotes the artifact is evidence, not the model's private reasoning. Naming it `evidence` or `justification` avoids the listed trigger.
@@ -567,7 +670,8 @@ When you change code that can be run, built, or type-checked, run a real check t
 
 **Why.**
 
-- Measured on older models: asked to review its own answer with no outside feedback, GPT-4 Turbo fell from 91.5% to 88.0% on GSM8K after one round. The same paper shows that putting the requirement in the first prompt beat adding it in a critique step.
+- Measured on 2023 models ([LLMs cannot self-correct reasoning yet](https://arxiv.org/html/2310.01798)): GPT-4 Turbo solved school maths problems (GSM8K), then was told to "Review the answer carefully and report any serious problems you find" and to answer again. It got no outside feedback. Correct answers fell from 91.5% to 88.0% after one round and were at 90.0% after two (200 questions).
+- The same paper looked at a task where the model must write text that uses 20 to 30 given words. An earlier study had asked for all the words only in the critique step. Asking for them in the first prompt covered 81.8% of the words, against 61.1 to 67.0% for that critique loop (GPT-3.5).
 - Vendor: Opus 5 checks its own work. Anthropic says to delete "double-check your answer" and "use a subagent to verify" there.
 
 **By model.** The guides differ, so follow the one for your model. Opus 5, 5.5 and 5.6: delete generic checks. Haiku 5.5 at low or medium effort: add the text above. Fable 5.1: Anthropic's audit guide says to keep them.
@@ -587,11 +691,11 @@ Sources: [LLMs cannot self-correct reasoning yet](https://arxiv.org/html/2310.01
 | Situation | Choice | Basis |
 |---|---|---|
 | A handful of tool calls, or you already know the file | Do it inline | Vendor |
-| Steps depend on each other, or edits touch the same files | One agent | Measured: every multi-agent design lost 39 to 70% on a sequential planning task |
-| Several independent questions, read-only | Parallel sub-agents | Measured: +80.8% on a decomposable finance task. Vendor: +90.2% on Anthropic's research eval (Opus 4 leading Sonnet 4 agents). Its multi-agent systems use about 15 times the tokens of a chat |
+| Steps depend on each other, or edits touch the same files | One agent | Measured: on PlanCraft, a Minecraft crafting task where each step depends on the last, every multi-agent design scored 39 to 70% lower than one agent |
+| Several independent questions, read-only | Parallel sub-agents | Measured: the best multi-agent design scored 0.631 against 0.349 for one agent on a finance task whose parts can be analysed separately (80.8% higher in relative terms). Vendor: Opus 4 leading Sonnet 4 agents beat one Opus 4 agent by 90.2% on Anthropic's research eval. Its multi-agent systems use about 15 times the tokens of a chat |
 | Large output you will not need again (logs, wide search) | One sub-agent that returns a summary | Vendor |
 | You need a judgement not shaped by your own reasoning | One fresh sub-agent, given the artifact and not your conclusion | Vendor, practitioner |
-| A hard build task, and time matters more than cost | Parallel sub-agents, one per module | Measured: gains concentrate on hard tasks |
+| A hard build task, and time matters more than cost | Parallel sub-agents, one per module | Measured, mixed: gains were larger on hard tasks in one benchmark (ProgramBench) but not in the other (NL2Repo). Time saved was small: 27 to 19 minutes on NL2Repo, 61 to 52 on ProgramBench with the newest GPT model, and none with the two older ones |
 | Dozens of similar items | A script or workflow that holds the loop | Vendor |
 
 *Verbatim* block for an orchestrator, from Anthropic's Opus 5 guide:
@@ -600,7 +704,10 @@ Sources: [LLMs cannot self-correct reasoning yet](https://arxiv.org/html/2310.01
 Delegate to a subagent only for large tasks that are genuinely independent and parallelizable, such as a wide multi-file investigation. Do not delegate work you can finish yourself in a handful of tool calls, and do not use subagents to verify or double-check your own work. If one subagent can complete the task, use one rather than several, and keep spawn counts low.
 ```
 
-**Why.** Measured on building whole programs, with Codex and three GPT Sol generations: sub-agents raised the share of hidden tests passed by 1.2 to 4.7 points on randomly drawn tasks, at 2.6 to 3.8 times the cost. At equal cost, one agent matched or beat them. A smaller run with Opus 5.5 on Claude Code agreed: +4.7 points at 3.1 times the cost on one benchmark, and no gain on the other. On SWE-bench Verified another study found every multi-agent design slightly worse (-2.1% to -14.9%), with only 20 tasks per model.
+**Why.** Two studies measured this on code.
+
+- [Parallel subagents for coding](https://arxiv.org/html/2611.33893): Codex built whole programs from a specification, alone or with permission to start sub-agents (30 random tasks from ProgramBench with three generations of GPT Sol models, and 30 from NL2Repo with one of them). The score is the share of hidden tests passed. Sub-agents raised it by 1.2 to 4.7 points, at 2.6 to 3.8 times the cost. At equal cost, one agent matched or beat them. A smaller run with Opus 5.5 on Claude Code (ten tasks from each benchmark, one run each) agreed: +4.7 points at 3.1 times the cost on ProgramBench, and no gain on NL2Repo.
+- [Scaling agent systems](https://arxiv.org/html/2512.08296): on bug fixes from SWE-bench Verified, all four multi-agent designs did worse than one agent, by 2.1% to 14.9% in relative terms. Each model had only 20 tasks, so read this as a hint. The PlanCraft and finance results above come from the same study.
 
 **Match the nudge to the model.** Opus 5 delegates too readily. Opus 4.8 delegates too little and needs to be told when to. Fable 5.2 depends on what the harness invites.
 
@@ -646,7 +753,13 @@ Copy every field name, signature, limit and error string from the spec into the 
 Pass the spec and the diff as file paths. Do not paste earlier task summaries.
 ```
 
-**Why.** Measured: in 29 of 292 agent builds (9.9%) the orchestrator knew a field name, did not pass it on, and the artifact failed. On the worst-hit task those builds averaged 0.18 against 0.44 for the rest. Opus 5 never lost the field. Weaker models did, up to 8 of 18 builds. Practitioner: one Superpowers dispatch reached 42k characters, 99% of it pasted history.
+**Why.** Measured, by counting failures. In [AppSci-Bench](https://arxiv.org/html/2611.25360), an orchestrator told a coding sub-agent to build a small app. The app would receive uploaded files in a field called `file_data`. In one build the orchestrator wrote only that the document text "is whatever is in the input". The sub-agent guessed the names `content`, `data` and `b64`, so the app never read the file.
+
+This happened in 29 of 292 builds (9.9%): the orchestrator knew the field name and did not pass it on. Only three of the seven tasks had uploads, so among the builds where it could happen the rate was 29 of 126 (23%). On the worst-hit task those builds averaged a score of 0.18 against 0.44 for the rest. Opus 5 and Kimi K3 never lost the field in 18 builds each. The other five models lost it in 4 to 8 of 18.
+
+**Limits.** The authors did not test an instruction to copy names exactly. That is our inference.
+
+Practitioner: one Superpowers dispatch reached 42k characters, 99% of it pasted history.
 
 Sources: [AppSci-Bench, appendix J.2](https://arxiv.org/html/2611.25360), [Superpowers SDD](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/subagent-driven-development/SKILL.md)
 
@@ -663,7 +776,7 @@ Sources: [AppSci-Bench, appendix J.2](https://arxiv.org/html/2611.25360), [Super
 | First implementation attempt used the wrong approach entirely | Spawn fresh | Wrong-approach context pollutes the retry; clean slate avoids anchoring on the failed path |
 | Completely unrelated task | Spawn fresh | No useful context to reuse |
 
-**Why.** Shipped. Related measurement: when a long session's progress slowed, a fresh session on the same code was ahead of the resumed one during the first hour in all six comparisons. Final scores were usually close.
+**Why.** Shipped. Related measurement: a single agent built a program for 8 to 12 hours, until its score rose only slowly. The authors then continued from the same code in two ways: the same session resumed, or a new session with empty context. The new one was ahead over the first hour in all six comparisons (three tasks, two GPT models). Final scores were close in five of the six. This tests one agent on one long task, not the choice in the table.
 
 Sources: [Coordinator orchestration](https://github.com/Piebald-AI/claude-code-system-prompts/blob/e2eb000e197242a632f20c4933ec8b490c867e8d/system-prompts/system-prompt-coordinator-mode-orchestration.md), [Parallel subagents for coding](https://arxiv.org/html/2611.33893)
 
@@ -677,7 +790,7 @@ Sources: [Coordinator orchestration](https://github.com/Piebald-AI/claude-code-s
 When spawning multiple agents, you must tell them that they are not alone in the environment so they should not impact/revert the work of others.
 ```
 
-**Why.** Practitioner. Cognition argued against multi-agent systems in 2025. In April 2026 it reported what does work: "writes stay single-threaded and the additional agents contribute intelligence rather than actions". Measured: in extended multi-agent builds, most attributed breakages came from an edit to code that every input passes through (15 of 22). The agent's own checks afterwards missed 14 of those 15.
+**Why.** Practitioner. Cognition argued against multi-agent systems in 2025. In April 2026 it reported what does work: "writes stay single-threaded and the additional agents contribute intelligence rather than actions". Measured, as related evidence: in long program builds, the authors traced 22 cases where a multi-agent run broke tests that had passed. In 15, an agent had edited code that every input passes through. For example, a new check rejected any string followed by a line break, which every import line has. The agent's own checks missed 14 of those 15. Single agents broke code in the same way (15 of 27 cases), so this is a reason to test shared code with new inputs, not proof that one writer avoids the problem. Multi-agent runs did break code more often and more severely.
 
 **Skip when.** The work splits into files with no shared interface, and you accept a cleanup pass. Cursor ran hundreds of parallel writers this way, with isolated copies and one owner per scope. It also found that a central integrator agent was a bottleneck and removed it.
 
@@ -696,7 +809,7 @@ Sources: [Cognition, 2026](https://cognition.com/blog/multi-agents-working), [Co
 Sub-agents do not start sub-agents.
 ```
 
-**Why.** Vendor: early versions started 50 sub-agents for simple queries. Measured: on two benchmarks that suit delegation, scores peaked at 4 agents and one level of depth. Six agents with three levels scored 56.75 against 71.80 on one of them. By default Claude Code allows three layers. The limit is `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`.
+**Why.** Vendor: early versions started 50 sub-agents for simple queries. Measured: [one study](https://arxiv.org/html/2609.19759) let its own delegation system use at most 2 to 6 agents and 1 to 3 levels, where one level means that sub-agents cannot start sub-agents. On both benchmarks tested (research reports and everyday tasks), scores peaked at 4 agents and one level. On the everyday tasks that setting scored 71.80, and six agents with three levels scored 56.75. This is one system with one model (DeepSeek-V4-Pro). The authors chose 4 and 1 as their default after pilot runs, and suggest that 4 fits these tasks because they split into 3 or 4 parts. By default Claude Code allows three layers. The limit is `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`.
 
 Sources: [multi-agent research](https://www.anthropic.com/engineering/multi-agent-research-system), [When to use subagents](https://arxiv.org/html/2609.19759), [sub-agent docs](https://code.claude.com/docs/en/sub-agents.md)
 
@@ -704,7 +817,7 @@ Sources: [multi-agent research](https://www.anthropic.com/engineering/multi-agen
 
 **Do.** Set `model` in each definition or dispatch. Use a cheap model when the brief contains the full answer, and a mid-tier model or better for reviewers and for work described in prose.
 
-**Why.** Practitioner. Superpowers found that controllers stopped naming a model, so one run put all 26 reviewers on the top tier. It also reports that the cheapest models often take 2 to 3 times the turns on multi-step work and end up costing more. On one research benchmark, a strong sub-agent under a weaker orchestrator beat the reverse for all three vendors, but both mixes were below using the strong model everywhere (table 12). The paper's figure 4 reports a gain from mixing for Anthropic models, so test this on your own work.
+**Why.** Practitioner. Superpowers found that controllers stopped naming a model, so one run put all 26 reviewers on the top tier. It also reports that the cheapest models often take 2 to 3 times the turns on multi-step work and end up costing more. Measured, on 100 web-research questions (BrowseComp-Plus): the authors paired a strong and a weak model from the same vendor. A strong sub-agent under a weak orchestrator beat the reverse for all three vendors, for example 0.42 against 0.37 with Sonnet 4.5 and Sonnet 3.7. The paper contradicts itself on whether mixing beats using the strong model everywhere. Its table 12 says no for all three vendors. Its figure 4 says yes for Anthropic models (0.42 against 0.32). Test this on your own work.
 
 Sources: [Superpowers SDD](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/subagent-driven-development/SKILL.md), [release notes v6.0.0](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/RELEASE-NOTES.md), [Scaling agent systems, table 12](https://arxiv.org/html/2512.08296)
 
@@ -736,7 +849,7 @@ Source: [harness-audit.md](https://github.com/anthropics/skills/blob/719bc4d7707
 
 **Do.** Ask: does the generator still fail this kind of task when it works alone, with a runnable check? If not, skip the critic.
 
-**Why.** Vendor, single examples. Anthropic's planner, generator and evaluator harness took 6 hours and $200, against 20 minutes and $9 for one agent. The solo app's main feature did not work and the harness version's did. With Opus 4.6 the per-sprint critic became unnecessary for many tasks. The author's conclusion, *verbatim*:
+**Why.** Vendor, single examples. Anthropic asked for a 2D game maker once from a planner, generator and evaluator harness and once from a single agent (Opus 4.5). The harness took 6 hours and $200, the single agent 20 minutes and $9. In the solo version the game could not be played. In the harness version it could, with some rough edges. With Opus 4.6 the author removed the sprints and ran the critic once at the end. For tasks that the model could now do alone, the critic became unnecessary overhead. The author's conclusion, *verbatim*:
 
 ```text
 It is worth the cost when the task sits beyond what the current model does reliably solo.
@@ -757,7 +870,7 @@ Before you write code, write contract.md: what you will build, and for each item
 Wait for the evaluator's reply in the same file. Build only what the agreed contract lists.
 ```
 
-**Why.** Vendor. In that harness one sprint had 27 criteria, and findings were specific enough to act on, such as the exact handler and the condition that was wrong. Measured support: in MAST, adding a check against the high-level task objective raised ChatDev's success by 15.6 points (GPT-4o, 32 tasks).
+**Why.** Vendor. In that harness one sprint had 27 criteria, and findings were specific enough to act on, such as the exact handler and the condition that was wrong. Measured, but only loosely related: the authors of MAST changed ChatDev, a system of agents that act as a software company, so that work ended only when the CTO agent confirmed that all reviews were satisfied. Success rose from 25.0% to 40.6% on 32 small programming tasks (GPT-4o). That is a check at the end. Nobody tested agreeing on criteria before the start.
 
 Sources: [Harness design](https://www.anthropic.com/engineering/harness-design-long-running-apps), [MAST](https://arxiv.org/html/2503.13657)
 
@@ -775,7 +888,7 @@ as a defect," "at most Minor," or "the plan chose" — stop: you are
 pre-judging, usually to spare yourself a review loop.
 ```
 
-**Why.** Practitioner. Superpowers caught controllers telling reviewers to skip a finding, and the flaw shipped. Cognition found review works best when the coding and review agents share no context. Its reviewer finds about 2 bugs per pull request that its own agent wrote, about 58% of them severe.
+**Why.** Practitioner. Superpowers caught controllers telling reviewers to skip a finding, and the flaw shipped. Cognition found review works best when the coding and review agents share no context. Its reviewer finds about 2 bugs per pull request that its own agent wrote, about 58% of them severe. It gives no numbers for a reviewer that does share context, so this does not measure the difference.
 
 Sources: [Writing subagent prompts](https://github.com/Piebald-AI/claude-code-system-prompts/blob/e2eb000e197242a632f20c4933ec8b490c867e8d/system-prompts/system-prompt-writing-subagent-prompts.md), [Superpowers SDD](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/subagent-driven-development/SKILL.md), [Cognition, 2026](https://cognition.com/blog/multi-agents-working)
 
@@ -820,10 +933,10 @@ Sources: [/goal docs](https://code.claude.com/docs/en/goal.md), [Workflow author
 
 **Why.**
 
-- Practitioner: in one security campaign ten dedicated reviewers confirmed an OpenSSL flaw that did not exist. Compiling the library and running three test cases disproved it. The authors call unanimity "a low-signal event".
-- Measured on GPT-3.5: with nine responses each, debate between agents scored 83.0% on GSM8K and simple majority voting scored 88.2%.
+- Practitioner: in one security campaign ten dedicated reviewer agents all confirmed an OpenSSL flaw that did not exist. A separate agent with fresh context compiled the library, ran three test cases and disproved it. The authors call unanimity "a low-signal event".
+- Measured on GPT-3.5 with school maths problems (GSM8K). In the debate, three copies of the model answered, read each other's answers and revised them twice, which makes nine responses. It scored 83.0%. Taking the most common of nine independent answers scored 88.2%. One answer alone scored 76.7%.
 
-This bears on `sadd:judge-with-debate`. The debate result is from an old model, so treat it as a reason to compare debate with plain voting on your own cases, not as proof.
+This bears on `sadd:judge-with-debate`. The debate result is from an old model that solved maths problems and did not judge work, so treat it as a reason to compare debate with plain voting on your own cases, not as proof.
 
 Sources: [Refute-or-Promote](https://arxiv.org/html/2604.19049), [LLMs cannot self-correct reasoning yet](https://arxiv.org/html/2310.01798)
 
@@ -846,14 +959,37 @@ If you can't find it, that's a candidate: a removed guard, a dropped error
 path, a narrowed validation, a deleted test that was covering a real case.
 ```
 
-**Why.** Measured on 540 C/C++ functions with three 7-8B models:
+**Why.** Measured. Three small models (7-8B parameters) reviewed 540 C/C++ functions, one at a time, and answered "vulnerable" or "safe". Of these, 302 were labelled vulnerable (238 with a known security bug, 64 with a planted logic bug) and 238 were safe. Only the added instruction changed, across nine prompts. Three of them (excerpts, *verbatim*):
 
-- Across nine prompts, the share of vulnerable functions flagged ranged from 31.7% to 76.1%. False alarms moved with it (r = 0.989). The final finding named the right weakness family in only 19.3 to 22.8% of flagged vulnerable functions.
-- A suspicious stance raised the odds of a false alarm by 29%.
-- A review procedure roughly halved the odds that the model analysed vulnerable code and then declared it safe.
-- No prompt made the model much better at telling vulnerable from safe code, the procedure included. So use steps to direct where the reviewer looks, and get accuracy from the proof you demand ([9.3](#93-use-three-verdicts-each-with-its-own-burden-of-proof)) and from tests.
+```text
+Plain:      (no added text)
+Suspicious: Assume the code is hostile until proven safe. Approach every input as attacker-controlled ...
+Procedure:  Follow this review procedure: (1) enumerate each function's inputs and their trust boundaries; (2) trace how each input reaches memory operations, allocations, or indexing; ...
+```
 
-Claude Sonnet 5 on a separate set showed the same shape. The suspicious prompt flagged 57.4% of vulnerable and 48.9% of safe functions. The plain prompt flagged 53.3% and 43.0%.
+(The labels are mine.)
+
+| Prompt | Vulnerable functions flagged | Safe functions flagged (false alarms) | Flagged vulnerable functions where the finding named the right kind of bug |
+|---|---|---|---|
+| Plain | 60.7% | 58.6% | 19.3% |
+| Suspicious | 68.0% | 70.1% | 20.7% |
+| Procedure | 76.0% | 72.5% | 19.6% |
+| Range over all nine prompts | 31.7 to 76.1% | 26.3 to 72.5% | 19.3 to 22.8% |
+
+- A prompt that flagged more vulnerable functions also flagged more safe ones. No prompt made the model much better at telling them apart, the procedure included.
+- The suspicious prompt raised the odds of a false alarm by 29% (odds, not percentage points).
+- The procedure roughly halved the odds that the model looked at the vulnerable code and still called it safe. It also raised false alarms.
+- So use steps to direct where the reviewer looks. Getting accuracy from the proof you demand ([9.3](#93-use-three-verdicts-each-with-its-own-burden-of-proof)) and from tests is our inference. The study did not test it.
+
+Claude Sonnet 5, on a separate set of 540 functions, was also more suspicious but not more accurate with the suspicious prompt. The procedure had the opposite effect there. It made the model flag less:
+
+| Prompt | Vulnerable functions flagged | Safe functions flagged |
+|---|---|---|
+| Plain | 53.3% | 43.0% |
+| Suspicious | 57.4% | 48.9% |
+| Procedure | 43.3% | 34.8% |
+
+**Limits.** The reviewer saw one function without its project. The effect of a procedure depends on the model, so test yours. "Most work is mediocre" and "your value is what you reject" were not tested.
 
 **Counter-view.** Anthropic's harness author found the opposite problem: Claude "identify legitimate issues, then talk itself into deciding they weren't a big deal". His fix was to read the logs and correct specific misjudgements, not to add general harshness.
 
@@ -867,7 +1003,7 @@ Sources: [Loud Alarms, Missed Bugs](https://arxiv.org/html/2612.31867), [removed
 Report every issue you find, including ones you are uncertain about or consider low-severity. Do not filter for importance or confidence at this stage - a separate verification step will do that. Your goal here is coverage: it is better to surface a finding that later gets filtered out than to silently drop a real bug. For each finding, include your confidence level and an estimated severity so a downstream filter can rank them.
 ```
 
-**Why.** Vendor. Newer models obey "only report high-severity issues" literally. They find the bug and then do not report it, so measured recall falls.
+**Why.** Vendor. Anthropic warns that newer models may obey "only report high-severity issues" literally. They can find the bug and then not report it, so a review reports fewer of the real bugs. The guides give no numbers.
 
 **Skip when.** There is only one pass. Then state the bar in concrete terms: "report any bugs that could cause incorrect behavior, a test failure, or a misleading result".
 
@@ -896,7 +1032,7 @@ Sources: [phase 2 verify](https://github.com/Piebald-AI/claude-code-system-promp
 
 **Do.** Get the pass or fail verdict first. Ask for fixes in a second step, for confirmed failures only. If you do collect a fix, run the tests on both versions before you believe the rejection.
 
-**Why.** Measured. Share of *correct* HumanEval solutions that the model rejected:
+**Why.** Measured. The model got a task description and a solution, and had to answer "Does the code meet the requirement?" with yes or no. It could not run the code. The solutions were short Python functions from HumanEval, each in a correct and a buggy version. All three prompts asked for the verdict first. The second also asked for an explanation after it, and the third for an explanation and corrected code. Share of *correct* solutions that the model rejected:
 
 | Prompt | GPT-4o | Claude Sonnet 4.5 |
 |---|---|---|
@@ -905,6 +1041,10 @@ Sources: [phase 2 verify](https://github.com/Piebald-AI/claude-code-system-promp
 | Verdict + explanation + fix | 73.2% | 36.0% |
 
 Wrongly accepted bugs fell at the same time (GPT-4o 2.44% to 0%, Sonnet 4.5 2.44% to 0.61%), so this is a trade, not a free win.
+
+The advice to run the tests on both versions was tested. The authors ran the original code and the model's "fix" on the same tests, and dropped the rejection if the original passed. With the longest prompt, wrong rejections fell from 54.8% to 16.3% on HumanEval, averaged over five models. For most models, slightly more buggy code was accepted.
+
+**Limits.** The increase from the longer prompts was not universal. Asking for an explanation lowered wrong rejections slightly for Gemini 2.0 Flash and Mistral Small on HumanEval, and for Sonnet 4.5 on a second benchmark (58.5% to 55.7% on MBPP). Asking for a fix in a separate, later step was not tested. That is our inference.
 
 **Skip when.** Missing a bug costs much more than a false rejection.
 
@@ -988,7 +1128,7 @@ Sources: [Effective harnesses](https://www.anthropic.com/engineering/effective-h
 Keep every file path, directory, and file name mentioned so far verbatim, along with what was done or decided for each.
 ```
 
-**Why.** Vendor test: with the full text the model remembered nearly every path. With the default prompt it remembered just under 80%.
+**Why.** Vendor test on Sonnet 5.6: after a long coding conversation was summarised with the full text, the model remembered nearly every file path. With the default summary prompt it remembered just under 80%. The guide does not say how many conversations were tested.
 
 Source: [Sonnet 5.6 guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6.md)
 
@@ -1023,7 +1163,14 @@ Sources: [plugin components](https://code.claude.com/docs/en/plugins/components.
 README.md:14 says "12 skills"; found 13 in plugins/*/skills. Update the count, then commit again.
 ```
 
-**Why.** Practitioner: OpenAI's team writes custom lint errors "to inject remediation instructions into agent context". Case study: when five old failures were replayed on Sonnet 5.5, stale counts came back in 3 of 3 runs without the lint check and in 0 of 2 with it. On Sonnet 4.5 a prose rule about time estimates changed nothing. The samples are tiny.
+**Why.** Practitioner: OpenAI's team writes custom lint errors "to inject remediation instructions into agent context".
+
+Case study ([Lessons Outlive Their Failures](https://arxiv.org/html/2610.32578)): one person replayed old agent mistakes from his own repository, with and without the fix he had added.
+
+- *A check.* The agent adds a skill but forgets to update the number of skills written elsewhere in the docs. On Sonnet 5.5 this happened in 3 of 3 runs without a pre-commit check. With the check, which printed the lines and the true count, it happened in 0 of 2.
+- *A written rule.* The agent estimates far too much time for a quick task. On Sonnet 4.5 this happened in 2 of 3 runs without the rule and in 2 of 3 runs with it.
+
+**Limits.** The samples are tiny, and the two mistakes are different. No mistake was tested with both a check and a written rule, or with a check that did not print the fix.
 
 Sources: [OpenAI harness engineering](https://openai.com/index/harness-engineering/), [Lessons Outlive Their Failures](https://arxiv.org/html/2610.32578)
 
@@ -1042,7 +1189,7 @@ Sources: [OpenAI harness engineering](https://openai.com/index/harness-engineeri
 
 A path-scoped rule loads when Claude reads, writes or edits a matching file with its tools. It does not load when a shell command such as `sed -i` changes the file.
 
-**Why.** Of 100 popular repositories' files, 62% were flagged for repeating lint rules, 42% for size (200 lines or more) and 35% for task-specific procedures. This is a prevalence study. It does not measure harm.
+**Why.** One study checked the `AGENTS.md` or `CLAUDE.md` of 100 popular repositories for misplaced content. 62 repeated rules that a linter already enforces, 42 had 200 lines or more, and 35 held procedures for only some tasks. An LLM flagged the first and third kind. The authors' hand check found 4 of the 62 and 6 of the 35 to be wrong. The study counts how common these are. It does not measure harm.
 
 Sources: [memory docs](https://code.claude.com/docs/en/memory.md), [features overview](https://code.claude.com/docs/en/features-overview.md), [Configuration smells](https://arxiv.org/html/2606.15828)
 
@@ -1074,7 +1221,7 @@ Source: [Coordinator orchestration](https://github.com/Piebald-AI/claude-code-sy
 Before ending your turn, check your last paragraph. If it is a plan, an analysis, a question, a list of next steps, or a promise about work you have not done ("I'll…", "let me know when…"), do that work now with tool calls. End your turn only when the task is complete or you are blocked on input only the user can provide.
 ```
 
-**Why.** Vendor. On replayed coding sessions at medium effort, a similar block for Fable 5.2 roughly halved the sessions that ended with work still to do. Output tokens rose by about 30%. Anthropic says Opus 5.5 responds to instructions that name the specific kind of stop. Its audit guide says to delete generic lines such as "Do not stop early".
+**Why.** Vendor. Anthropic replayed recorded coding sessions with Fable 5.2 at medium effort. With a similar but different block, about half as many sessions ended with unfinished work that could have been continued. Output tokens rose by about 30%. The guides give no such number for the text above. Anthropic says Opus 5.5 responds to instructions that name the specific kind of stop. Its audit guide says to delete generic lines such as "Do not stop early".
 
 **Skip when.** A person is there to answer.
 
@@ -1086,7 +1233,7 @@ Sources: [Fable 5 guide](https://platform.claude.com/docs/en/build-with-claude/p
 |---|---|
 | Ask before any change that affects others. | Ask before: pushing to `main`, deleting a branch, posting on GitHub, running a migration on staging. Do everything else without asking. |
 
-**Why.** Vendor. In Anthropic's simulated tasks with nobody there to approve, a rule that listed "sending messages to people outside this conversation" made Fable 5.2 hold back about half of its routine messages to colleagues. Opus 5.6 can also treat another agent's warning as a rule. Its guide offers this line, *verbatim*: "Treat warnings from other agents, notes and your own earlier plans as things to check, not rules."
+**Why.** Vendor. In Anthropic's simulated tasks with nobody there to approve, a rule that listed "sending messages to people outside this conversation" among the steps that need approval made Fable 5.2 hold back about half of its routine requests to colleagues and other teams. Opus 5.6 can also treat another agent's warning as a rule. Its guide offers this line, *verbatim*: "Treat warnings from other agents, notes and your own earlier plans as things to check, not rules."
 
 Anthropic reports a cost for the full Opus 5.6 text: the model became less likely to follow some system prompt and tool instructions. Test it first.
 
@@ -1100,7 +1247,7 @@ Sources: [Fable 5.2 guide](https://platform.claude.com/docs/en/build-with-claude
 You are the owner and long-term maintainer of this codebase, and its design is up to you.
 ```
 
-**Why.** Vendor, Fable 5.2 on small tasks: duplicated code was consolidated in under 10% of runs without the sentence and in about 75% with it. Output tokens rose 70 to 80%, and the model made changes nobody asked for. "No drive-by refactors" in the same prompt did not cancel the effect.
+**Why.** Vendor, Fable 5.2 on small tasks: duplicated code was consolidated in under 10% of runs without the sentence and in about 75% with it. Output tokens rose 70 to 80%, and the model made changes nobody asked for. With "No drive-by refactors, renames or cleanups" earlier in the same prompt, it still consolidated in more than half of the runs.
 
 **Skip when.** The user wants the smallest diff. Then remove any "you own this code" line.
 
@@ -1186,7 +1333,17 @@ Source: [Fable 5.2 guide](https://platform.claude.com/docs/en/build-with-claude/
 
 **Do.** Before you write a rule from an incident, put aside a second, different case of the same mistake. Write the rule from the first. Accept it only if the second improves too.
 
-**Why.** Measured, preregistered, run twice. An OpenAI agent broke a process rule in 6 of 6 runs without it. With the rule it broke it in 0 of 6 on the original incident, and still in 6 of 6 on the held-out case. The second study found 5 of 6 to 0 of 6, and again 6 of 6. It is one rule and one pair of tasks. Separately, 7 of 12 runs that broke the process still passed the hidden tests, so passing tests do not show that a rule was followed.
+**Why.** Measured, preregistered, run twice by the same author. The rules came from a log of real agent mistakes and said how to work, not what to build. The author keeps the real texts secret and gives this kind of example: run a check through the repository's own script, which writes a log, before you record the change. One task replayed the incident that the rule was written from. The other was a different real incident of the same mistake, which the rule's writer had not seen. Runs of an OpenAI agent (gpt-6.2-astra) that broke the process:
+
+| Task | Study | Without the rule | With the rule |
+|---|---|---|---|
+| Original incident | first | 6 of 6 | 0 of 6 |
+| Original incident | second | 5 of 6 | 0 of 6 |
+| Different incident | both | 6 of 6 | 6 of 6 |
+
+In the first study, all 12 runs on the different incident broke the process, and 7 of them still passed the hidden tests. So passing tests do not show that a rule was followed.
+
+**Limits.** It is one rule and one pair of tasks. The studies started with four rules and two agents, but only this pair passed the screening before the comparison. The Claude agent, for example, made no detected mistake even without a rule. The different incident may simply have been harder. The registered main hypothesis, which also counted correct solutions, was not established. The author reads the result as: a test on the original incident alone *can* overstate a rule.
 
 This matters for the `create-rule` skill and for `.claude/rules/*.md`, which are written from single incidents.
 
@@ -1207,7 +1364,7 @@ Source: [Evaluating process rules](https://arxiv.org/html/2612.27948)
 
 For a plugin, `claude plugin eval` does the comparison: three runs with the plugin and three without by default, and it reports the difference.
 
-**Why.** Practitioner. Superpowers requires a failing test before any skill edit. Measured context: in the parallel-agents study, two runs of the same setup on the same task differed by about 7 points on average, so one before-and-after run proves nothing.
+**Why.** Practitioner. Superpowers requires a failing test before any skill edit. Measured context: when Codex built the same program twice with the same setup, the share of hidden tests passed differed by about 7 points on average (30 tasks). So one before-and-after run proves little.
 
 Sources: [Superpowers writing-skills](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-skills/SKILL.md), [plugin evals](https://code.claude.com/docs/en/plugin-evals.md), [Parallel subagents for coding](https://arxiv.org/html/2611.33893)
 
@@ -1221,9 +1378,9 @@ Sources: [Superpowers writing-skills](https://github.com/obra/superpowers/blob/5
 - Never edit src/gen/. Change the schema and run `just gen` instead.
 ```
 
-**Why.** A six-week case study replayed five old failures on Sonnet 5.5. Four finished. In three of those the failure did not occur, with or without the fix. Two of the three could not show whether the rule was still needed, so this is weak evidence for deletion and good evidence for retesting. The replay took 10 minutes and about $3.55. Stale documentation was the largest failure class: 48 of 118.
+**Why.** A six-week [case study](https://arxiv.org/html/2610.32578) of one person's repository logged 118 agent failures and the fixes for them. The author then replayed five old failures on Sonnet 5.5, three runs with the fix and three without. Four of the five scenarios could be run. In three of those the failure did not occur, with or without the fix. An example is quoting a decision that a newer log entry had reversed. In two of the three, the replay could not show whether the rule or guard was still needed. So this is weak evidence for deletion and a reason to retest. The replay took 10 minutes and about $3.55. Stale documentation was the largest failure class in the log: 48 of 118.
 
-**Pair it with a size cap near the current size.** In another study a loop with a 3,000-token budget per stage peaked at 820, so nothing was ever deleted: 46 additions, 0 deletions.
+**Pair it with a size cap near the current size.** In [another study](https://arxiv.org/html/2611.29727) an agent added rules to its own prompts after every ten pull requests, with a limit of 3,000 tokens for each prompt section. The largest section reached only 820 tokens, so the limit never forced a choice: 46 rules were added and none deleted. A tighter cap is the authors' proposal. They did not test it.
 
 Sources: [Lessons Outlive Their Failures](https://arxiv.org/html/2610.32578), [Notary-gated loop](https://arxiv.org/html/2611.29727)
 
@@ -1233,9 +1390,9 @@ Sources: [Lessons Outlive Their Failures](https://arxiv.org/html/2610.32578), [N
 
 When you fix a conflict, edit the older text. Do not add an override below it. This repository already has that rule in `.claude/rules/supersede-at-the-source.md`.
 
-**Why.** Vendor: when two instructions disagree, current models "often settle on the more cautious rule, whether or not it is the one meant". Of 100 popular files, 28 were flagged for conflicts, and 16 were confirmed by hand.
+**Why.** Vendor: when two instructions disagree, current models "often settle on the more cautious rule, whether or not it is the one meant". In a study of 100 popular context files, an LLM flagged 28 for conflicting instructions, and the authors confirmed 16 by hand.
 
-**Counter-evidence.** The factorial study found no loss of compliance when a neighbouring file contradicted the target rule. It tested one format of conflict on one simple rule.
+**Counter-evidence.** In the marker-comment test ([4.4](#44-make-a-rule-fire-once-or-automate-it), study 2), `CLAUDE.md` told Claude Code to put `// @tracked` inside each function. When `AGENTS.md` also said "Do not add non-documentation comments inside function bodies", the marker was still added in 64.1% of functions, against 63.7% without the conflict. It is one conflict on one simple rule.
 
 Sources: [memory docs](https://code.claude.com/docs/en/memory.md), [prompt-audit.md](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md), [Configuration smells](https://arxiv.org/html/2606.15828), [Factorial study](https://arxiv.org/pdf/2605.10039)
 
@@ -1243,7 +1400,7 @@ Sources: [memory docs](https://code.claude.com/docs/en/memory.md), [prompt-audit
 
 **Do.** Tune an agent on the model that will run it. On an upgrade, remove one component at a time and measure.
 
-**Why.** Measured: guidance tuned on Qwen3.5-35B raised its SWE-bench Verified score from 25.5% to 33.0%. The same text on a different 30B model cut that model from 28.4% to 13.2%, because it wrote plans instead of running commands. Vendor: Anthropic reversed its own delegation advice between Opus 4.8 and Opus 5, and says to delete the older text.
+**Why.** Measured: the authors wrote a short guidance file for each of 12 repositories and improved it by watching where Qwen3.5-35B failed ([14.6](#146-let-the-agent-draft-from-failures-not-from-a-blank-page) shows the loop). With these files Qwen fixed 33.0% of the 500 bugs in SWE-bench Verified, against 25.5% with no guidance. The same files cut a different model, Nemotron-3-Nano-30B, from 28.4% to 13.2% (one run). It often wrote an analysis of what it would do instead of running commands. Vendor: Anthropic reversed its own delegation advice between Opus 4.8 and Opus 5, and says to delete the older text.
 
 Sources: [Probe-and-refine](https://arxiv.org/html/2606.20512), [migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md)
 
@@ -1255,8 +1412,10 @@ Sources: [Probe-and-refine](https://arxiv.org/html/2606.20512), [migration guide
 
 **Why.** Measured, both directions:
 
-- One pass: skills that the agent wrote for itself scored 8.1 to 11.5 points *below* using no skill. Skills curated by people added 18.2 to 24.8 points on the same three setups. One failure: the agent wrote a wrong unit conversion as a "critical gotcha", and later runs trusted it.
-- Refined from failures: 33.0% against 28.3% for one-pass guidance and 25.5% with none. The gain came from finding the right file, not from better patches.
+- One pass ([SkillsBench](https://arxiv.org/html/2602.12670)): an agent first wrote skills for a task, then solved the task with only those skills. It scored 8.1 to 11.5 points *below* using no skill. Skills curated by people added 18.2 to 24.8 points on the same three setups (Claude Code, Codex, Gemini CLI). One failure: the agent wrote a wrong unit conversion as a "critical gotcha", and later runs trusted it. Wrong content was not the only cause. In 10 of 12 runs that the authors read closely, from Codex and Gemini CLI, the agent never opened the skill.
+- Refined from failures ([Probe-and-refine](https://arxiv.org/html/2606.20512)): share of 500 SWE-bench Verified bugs fixed by Qwen3.5-35B, average of four runs: 33.0% with refined guidance, 28.3% with the one-pass guidance it started from, 25.5% with none. The refined agent produced more patches that could be tested, and the share of those that worked stayed the same. The authors think that it found the right file more often, but did not test that directly.
+
+**Limits.** The refined files were also 63% longer. On the second model, Nemotron, the loop did not work: its own refined guidance scored 27.0% against 28.4% with none.
 
 Sources: [SkillsBench](https://arxiv.org/html/2602.12670), [Probe-and-refine](https://arxiv.org/html/2606.20512)
 
@@ -1266,13 +1425,13 @@ Sources: [SkillsBench](https://arxiv.org/html/2602.12670), [Probe-and-refine](ht
 
 | Question | One side | Other side | What decides it |
 |---|---|---|---|
-| Do context files help? | No significant gain in success, cost up about 20% ([2602.11988](https://arxiv.org/html/2602.11988v3)). No effect in 288 runs, bounded to 10 to 15 points ([2607.27250](https://arxiv.org/html/2607.27250v1)) | 28.6% lower median run time with a file, on 124 pull requests with Codex ([2601.20404](https://arxiv.org/html/2601.20404)). Up to +13.8 points on selected tasks ([2604.11088](https://arxiv.org/html/2604.11088v2)) | Whether the file holds facts that the repo does not, and whether you count success, cost or time. The first, second and fourth studies used only Python repositories |
-| Does the rule's content matter? | Random and shuffled rules helped as much as curated ones ([2604.11088](https://arxiv.org/html/2604.11088v2)) | Content refined from failures beat one-pass content by 4.7 points ([2606.20512](https://arxiv.org/html/2606.20512)) | Generic rules act as a nudge. Repository-specific rules add information. The first study used a stronger model |
+| Do context files help? | No significant gain in success, cost up about 20% ([2602.11988](https://arxiv.org/html/2602.11988v3)). No effect on passed tests in 288 runs. The study can only rule out differences above 10 to 15 points ([2607.27250](https://arxiv.org/html/2607.27250v1)) | 28.6% lower median run time with a file, on 124 pull requests with Codex ([2601.20404](https://arxiv.org/html/2601.20404)). Up to +13.8 points on 58 tasks that the agent solves only some of the time ([2604.11088](https://arxiv.org/html/2604.11088v2)) | Whether the file holds facts that the repo does not, and whether you count success, cost or time. The first, second and fourth studies used only Python repositories |
+| Does the rule's content matter? | Rules from random repositories (63.8% of bugs fixed) did as well as hand-picked ones (63.8%). Rules with their sentences shuffled reached 56.9%, not significantly different. No rules: 50.0% ([2604.11088](https://arxiv.org/html/2604.11088v2)) | Content refined from failures beat one-pass content by 4.7 points ([2606.20512](https://arxiv.org/html/2606.20512)) | Possibly this: generic rules act as a nudge, and repository-specific rules add information. Nobody tested it. The first study used a stronger model |
 | `AGENTS.md` or a skill? | An index in `AGENTS.md` scored 100%, a skill 79% at best. The skill was often not opened ([Vercel](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals)) | Curated skills added 16.6 points on average, and discovery was "usually not the bottleneck" ([2602.12670](https://arxiv.org/html/2602.12670)) | General knowledge for most tasks: index. Procedure for some tasks: skill. Vercel sells the framework it tested |
-| Prohibitions or orders? | Prohibitions helped, orders hurt ([2604.11088](https://arxiv.org/html/2604.11088v2)). Cursor agrees | Prohibitions were followed least on Sonnet 5 ([2611.04367](https://arxiv.org/html/2611.04367)). Anthropic: say what to do | Limiting scope against getting something produced. See [4.1](#41-choose-the-sentence-form-by-the-failure-you-are-fixing) |
+| Prohibitions or orders? | Few rules had an effect. Those that helped were prohibitions, those that hurt were orders ([2604.11088](https://arxiv.org/html/2604.11088v2)). Cursor agrees | A "never" sentence was followed least on Sonnet 5 ([2611.04367](https://arxiv.org/html/2611.04367)). Anthropic: say what to do | Limiting scope against getting something produced. See [4.1](#41-choose-the-sentence-form-by-the-failure-you-are-fixing) |
 | Do separate verifiers help? | Fresh verifiers "tend to outperform self-critique" ([Fable 5 guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5.md)). Cognition agrees | "do not use subagents to verify" ([Opus 5 guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5.md)) | The model, and task size. Check against written criteria in both cases |
 | Many writers in parallel? | Keep writes single-threaded ([Cognition](https://cognition.com/blog/multi-agents-working)) | Hundreds of workers on one repository ([Cursor](https://cursor.com/blog/self-driving-codebases)), 16 agents on a compiler ([Anthropic](https://www.anthropic.com/engineering/building-c-compiler)) | Cognition's own answer: those projects had a simple success test. Most software does not |
-| How many rules fit? | HumanLayer: about 150 to 200 instructions, fewer is better ([post](https://www.humanlayer.dev/blog/writing-a-good-claude-md)) | Flat from 0 to 50 rules ([2604.11088](https://arxiv.org/html/2604.11088v2)) and from 25 to 500 lines ([2605.10039](https://arxiv.org/pdf/2605.10039)) | The first figure comes from a keyword task on 2025 models. Neither flat result tested files as long as `business-analyst.md` (3,218 lines) |
+| How many rules fit? | HumanLayer: about 150 to 200 instructions, fewer is better ([post](https://www.humanlayer.dev/blog/writing-a-good-claude-md)) | Bugs fixed stayed flat from 0 to 50 rules ([2604.11088](https://arxiv.org/html/2604.11088v2)). Compliance with one rule stayed flat from 25 to 500 lines ([2605.10039](https://arxiv.org/pdf/2605.10039)) | The first figure rests on IFScale, the keyword benchmark in [4.7](#47-things-that-did-not-matter-in-tests), on 2025 models. Neither flat result tested files as long as `business-analyst.md` (3,218 lines) |
 
 ---
 
@@ -1280,10 +1439,11 @@ Sources: [SkillsBench](https://arxiv.org/html/2602.12670), [Probe-and-refine](ht
 
 - **A controlled comparison of section layouts** for sub-agent prompts, such as "Identity, Role, Goal, Limitations" against another order. Section 5 rests on shipped files.
 - **A controlled test of Incorrect/Correct pairs against a plain rule** for coding agents. `create-rule/SKILL.md` line 134 says research shows the pairs are "significantly more discriminative" and cites nothing. I found no source for that.
-- **Evidence that long agent bodies hurt.** The largest file in the adherence tests had 500 lines. Skills give a hint: "comprehensive" ones added 0.7 points against 19 to 21.5 for shorter ones, but only 5 tasks were in that group.
+- **Evidence that long agent bodies hurt.** The largest file in the adherence tests had 500 lines. Skills give a hint: in SkillsBench the longest ones ("comprehensive", the top 5% by length) added 0.7 points to the pass rate against 19 to 21.5 for the shorter half, but only 5 tasks were in that group.
 - **A test of ASD-STE100 or Elements of Style as a prompt**, for quality or for compliance.
 - **A test of threats on coding agents.** The controlled test used multiple-choice questions.
-- **Rule placement on a Claude model.** The strongest placement result used gpt-oss-120b.
+- **Rule placement next to the task on a Claude model.** The strongest placement result used gpt-oss-120b. On Claude only the position inside `CLAUDE.md` was tested.
+- **Several remedies recommended here.** The sources measured the problem, not the fix, for: a final step or script instead of a per-function rule (4.4), exact copying of field names (7.3), agreeing on criteria before the work (8.2), and a fix in a separate step (9.4).
 
 ---
 
@@ -1297,23 +1457,23 @@ Sources: [SkillsBench](https://arxiv.org/html/2602.12670), [Probe-and-refine](ht
 | [Two-agent ablation](https://arxiv.org/html/2607.27250v1) | Same question, plus how files change behaviour | 17 tasks, Sonnet 4.6 and GPT-5.5 |
 | [Impact on efficiency](https://arxiv.org/html/2601.20404) | Run time and output tokens | Does not test correctness |
 | [Probe-and-refine](https://arxiv.org/html/2606.20512) | Refining guidance from failures, transfer between models | Small open models |
-| [Guardrails Beat Guidance](https://arxiv.org/html/2604.11088v2) | Prohibitions against orders, number of rules | 35 to 58 tasks, weak significance |
+| [Guardrails Beat Guidance](https://arxiv.org/html/2604.11088v2) | Prohibitions against orders, number of rules | 35 to 58 tasks, weak significance, bugs fixed rather than compliance |
 | [Policy wording](https://arxiv.org/html/2611.04367) | Order, reason, "if", "never" | One policy |
-| [I Told You Not To](https://arxiv.org/html/2612.09551) | Placement and compaction | One model family, tempting tasks |
+| [I Told You Not To](https://arxiv.org/html/2612.09551) | Placement and compaction | Mainly one model, tempting tasks |
 | [Factorial adherence study](https://arxiv.org/pdf/2605.10039) | Size, position, splitting, conflicts, decay | One trivial annotation rule |
 | [Adherence to context files](https://arxiv.org/html/2611.13709) | Compliance per instruction in real repositories | The authors' spot check found about 3 in 10 check scripts wrong |
 | [Configuration smells](https://arxiv.org/html/2606.15828) | Names for common defects | Prevalence only |
-| [Evaluating process rules](https://arxiv.org/html/2612.27948) | Whether a rule transfers | One rule and task pair |
+| [Evaluating process rules](https://arxiv.org/html/2612.27948) | Whether a rule transfers | One rule and task pair, one vendor |
 | [Lessons Outlive Their Failures](https://arxiv.org/html/2610.32578) | Rule growth, replay, retirement | One person's repository |
 | [Notary-gated loop](https://arxiv.org/html/2611.29727) | Self-improving rules that did not improve results | One open model. Useful for the continuous-learning plugin |
 | [SkillsBench](https://arxiv.org/html/2602.12670) | Skill length, number, authorship | Not specific to coding |
 | [IFScale](https://arxiv.org/html/2507.11538) | Many simultaneous instructions | Keyword task, 2025 models |
 | [Parallel subagents for coding](https://arxiv.org/html/2611.33893) | Cost and gain of delegation | Whole-program builds |
 | [Scaling agent systems](https://arxiv.org/html/2512.08296) | Which tasks suit which architecture | 20 tasks per model on SWE-bench |
-| [When to use subagents](https://arxiv.org/html/2609.19759) | Agent count and depth | Two models |
+| [When to use subagents](https://arxiv.org/html/2609.19759) | Agent count and depth | Count and depth tested on one model and one system |
 | [Multi-agent handoffs](https://arxiv.org/html/2612.04274v1) | Preregistered test of handoff formats. No format won across task sets, and a single agent was cheapest for every model | Planning tasks, not code |
 | [MAST](https://arxiv.org/html/2503.13657) | Names and rates of multi-agent failures | 2023 to 2025 models |
-| [AppSci-Bench](https://arxiv.org/html/2611.25360) | Lost details in briefs | Correlation only |
+| [AppSci-Bench](https://arxiv.org/html/2611.25360) | Lost details in briefs | Counts the losses. No fix was tested |
 | [Loud Alarms, Missed Bugs](https://arxiv.org/html/2612.31867) | Reviewer persona, procedure and suspicion | Mainly 7-8B models, C/C++ |
 | [Are LLMs reliable code reviewers?](https://arxiv.org/html/2603.00539) | False rejection as prompts grow | Small functions |
 | [Refute-or-Promote](https://arxiv.org/html/2604.19049) | Failures of agreement | Case study |
