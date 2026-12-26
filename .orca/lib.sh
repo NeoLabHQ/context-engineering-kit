@@ -18,9 +18,12 @@ config_rel() {
 ID_LABEL="orca.vm.instance"
 REMOTE_USER="vscode"
 ORCA_SERVER_DIR="/home/${REMOTE_USER}/.local/orca-server"
+ORCA_SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The image runs this file on every container start (see on-start.sh there).
+ON_START_HOOK="/home/${REMOTE_USER}/.config/sandbox/on-start.sh"
+# Written by container-serve.sh.
 RECIPE_FILE="/tmp/orca-recipe.json"
 SERVE_LOG="/tmp/orca-serve.log"
-SERVE_PID="/tmp/orca-serve.pid"
 
 # Orca shows a recipe's stderr live as the new workspace's provisioning log
 # (stdout is hidden because it carries the pairing code), so all progress goes
@@ -163,47 +166,29 @@ link_workspace_dir() {
   " >&2
 }
 
-# Start `orca-ide serve` in the container and print the recipe JSON.
-# While waiting, new lines from the server's log are forwarded to stderr.
+# Start `orca-ide serve` in the container and print the recipe JSON. The script is
+# installed as the container's on-start hook, so later the server also comes back
+# after a plain `docker start`. Without that, Orca runs the resume recipe only
+# after several minutes of failed connections (images without the hook still do).
 start_orca_serve() {
-  local cid="$1" repo="$2" port="$3" json="" shown=0 total waited=0 limit=180
-  log "starting orca serve on 127.0.0.1:$port"
-  dexec "$cid" "[ -f '$SERVE_PID' ] && kill \$(cat '$SERVE_PID') 2>/dev/null; sleep 1; rm -f '$RECIPE_FILE' '$SERVE_PID' '$SERVE_LOG'; true"
-  docker exec -d -u "$REMOTE_USER" "$cid" bash -lc "
-    cd '$repo'
-    echo \$\$ >'$SERVE_PID'
-    exec '$ORCA_SERVER_DIR/bin/orca-ide' serve \
-      --port '$port' \
-      --project-root '$repo' \
-      --pairing-address 127.0.0.1 \
-      --recipe-json >'$RECIPE_FILE' 2>'$SERVE_LOG'"
-  while [ "$waited" -lt "$limit" ]; do
-    total="$(dexec "$cid" "wc -l <'$SERVE_LOG' 2>/dev/null || echo 0" | tr -d ' ')"
-    if [ "${total:-0}" -gt "$shown" ]; then
-      dexec "$cid" "sed -n '$((shown + 1)),${total}p' '$SERVE_LOG'" | sed 's/^/  [orca serve] /' >&2 || true
-      shown="$total"
-    fi
-    json="$(dexec "$cid" "cat '$RECIPE_FILE' 2>/dev/null" || true)"
-    if [ -n "$json" ] && node -e 'JSON.parse(process.argv[1])' "$json" 2>/dev/null; then
-      log "orca serve is ready; Orca will pair with it now"
-      node -e '
-        const r=JSON.parse(process.argv[1]);
-        r.userData={provider:"devcontainer",resourceId:process.argv[2],port:Number(process.argv[3])};
-        process.stdout.write(JSON.stringify(r)+"\n")' "$json" "$cid" "$port"
-      return 0
-    fi
-    if ! dexec "$cid" "kill -0 \$(cat '$SERVE_PID' 2>/dev/null || echo 0) 2>/dev/null"; then
-      log "orca serve exited before it was ready; full log:"
-      dexec "$cid" "cat '$SERVE_LOG'" >&2 || true
-      return 1
-    fi
-    sleep 1
-    waited=$((waited + 1))
-    [ $((waited % 15)) -eq 0 ] && log "still waiting for orca serve (${waited}s)"
-  done
-  log "timed out after ${limit}s waiting for orca serve; full log:"
-  dexec "$cid" "cat '$SERVE_LOG'" >&2 || true
-  return 1
+  local cid="$1" port="$2" json status=0
+  log "starting orca serve on 127.0.0.1:$port (up to a minute)"
+  docker exec -i -u "$REMOTE_USER" "$cid" bash -c "
+    mkdir -p \"\$(dirname '$ON_START_HOOK')\"
+    cat >'$ON_START_HOOK.new' && chmod 755 '$ON_START_HOOK.new' && mv '$ON_START_HOOK.new' '$ON_START_HOOK'
+  " <"$ORCA_SCRIPTS_DIR/container-serve.sh"
+  dexec "$cid" "'$ON_START_HOOK'" >&2 || status=$?
+  dexec "$cid" "cat '$SERVE_LOG' 2>/dev/null" | sed 's/^/  [orca serve] /' >&2 || true
+  json="$(dexec "$cid" "cat '$RECIPE_FILE' 2>/dev/null" || true)"
+  if [ "$status" -ne 0 ] || [ -z "$json" ]; then
+    log "orca serve did not start (exit code $status)"
+    return 1
+  fi
+  log "orca serve is ready; Orca will pair with it now"
+  node -e '
+    const r=JSON.parse(process.argv[1]);
+    r.userData={provider:"devcontainer",resourceId:process.argv[2],port:Number(process.argv[3])};
+    process.stdout.write(JSON.stringify(r)+"\n")' "$json" "$cid" "$port"
 }
 
 payload_resource_id() { json_get "$1" recipeResult.userData.resourceId; }

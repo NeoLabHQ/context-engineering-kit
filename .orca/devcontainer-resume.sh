@@ -18,4 +18,4 @@ wt_dir="$(dexec "$cid" 'printf %s "$ORCA_WORKTREES_DIR"')"
 
 prepare_container "$cid" "$repo"
 link_workspace_dir "$cid" "$wt_dir"
-start_orca_serve "$cid" "$repo" "$port"
+start_orca_serve "$cid" "$port"
