@@ -33,4 +33,4 @@ trap 'log "create failed; removing $cid"; docker rm -f "$cid" >/dev/null 2>&1 ||
 ensure_orca_server "$cid"
 prepare_container "$cid" "$repo"
 link_workspace_dir "$cid" "$ORCA_WORKTREES_DIR"
-start_orca_serve "$cid" "$repo" "$ORCA_SERVE_PORT"
+start_orca_serve "$cid" "$ORCA_SERVE_PORT"
