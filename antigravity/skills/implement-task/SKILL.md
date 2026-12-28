@@ -705,7 +705,9 @@ When complete, report:
 1. What files were created/modified (paths)
 2. Confirmation that the sub-task's success criteria are met
 3. Self-critique summary
-4. Any issues encountered
+4. Code you wrote instead of using a library, and why
+5. How the user can try what you built: the command or steps, and the result to expect
+6. Any issues encountered
 ```
 
 **Do NOT** paste the step's goal, expected output, success criteria or subtasks into the prompt. The agent reads its sub-task file. Passing the path is the contract; pasting the content is context bloat and drift.
@@ -832,6 +834,8 @@ When complete, report:
 1. Files changed (paths)
 2. Per-issue resolution status (Fixed / Partially Fixed / Skipped with justification)
 3. Any new concerns introduced by the fix
+4. Code you wrote instead of using a library, and why
+5. How the user can try what you built after the fix: the command or steps, and the result to expect
 ```
 
 After every re-dispatched step reports completion, dispatch the code-reviewer again for the SAME phase with the SAME 4 inputs (the artifact list may have grown — pass the union). Iterate until PASS or `MAX_ITERATIONS` is reached.
@@ -951,6 +955,8 @@ Return:
 - What was fixed
 - Confirmation the item now passes
 - Any related changes made
+- Code you wrote instead of using a library, and why
+- How the user can try what you built after the fix: the command or steps, and the result to expect
 ```
 
 **2. Re-verify After Fixes:**
@@ -994,6 +1000,16 @@ After all implementation phases complete and DoD verification passes:
 
 ```markdown
 ## Implementation Summary
+
+### What was built
+
+[Write this section for the user, who has not seen the work. Use plain words, and say what each file or feature you name is. Take the facts from the task file's `# Description` and from the reports of your sub-agents.]
+
+**What you can do now:** [what the user can do with the result, in one to three sentences]
+
+**How to try it:** [the command to run or the steps to follow, and the result to expect. Take them from the task file or the reports of your sub-agents. For a result that none of them covers, write "No report names a way to try it"]
+
+**Still open:** [what does not work yet, what was not checked, and what the user has to do or decide. Use words the user knows. Include each problem that stays without a fix, accepted ones too. Include each part that may not work as asked. Write "Nothing" for work with no open point]
 
 ### Task Status
 - Task Status: `done` ✅
@@ -1080,6 +1096,7 @@ After all implementation phases complete and DoD verification passes:
 
 1. [Any follow-up actions]
 2. [Suggested improvements]
+3. [Code written instead of using a library, and why. Leave this line out for work without such code]
 ```
 
 ---
@@ -1262,6 +1279,12 @@ Workflow Phase 4: Moving task to done...
 
 Workflow Phase 5: Final Report
 Implementation complete.
+
+What was built
+- What you can do now: check in your code whether an email address or a phone number is valid.
+- How to try it: pass `name@` to the email check, and it answers that the address is not valid. Pass `name@example.com`, and it accepts the address.
+- Still open: nothing.
+
 - 4/4 steps completed, 2/2 phases reviewed
 - All passed first review
 - Definition of Done: 4/4 PASS
@@ -1564,7 +1587,7 @@ Before completing implementation:
 - [ ] Blast-radius reasoning written out BEFORE choosing each fix model, fix scope and re-review model
 - [ ] Only affected steps re-dispatched — sound steps left untouched
 - [ ] Failed reviews iterated using the reviewer's `issues` (attributed per step) as feedback until orchestrator-level PASS
-- [ ] Final report generated with phase review results and fix decisions
+- [ ] Final report opens with `### What was built`, and includes phase review results and fix decisions
 
 ### Human-in-the-Loop (if enabled)
 

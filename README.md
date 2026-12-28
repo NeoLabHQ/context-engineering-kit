@@ -264,10 +264,11 @@ To view all available plugins:
 - [Domain-Driven Development](https://neolab.gitbook.io/cek/plugins/ddd) - Commands to update CLAUDE.md with best practices for domain-driven development, focused on code quality, and includes Clean Architecture, SOLID principles, and other design patterns.
 - [FPF - First Principles Framework](https://neolab.gitbook.io/cek/plugins/fpf) - Structured reasoning using ADI cycle (Abduction-Deduction-Induction) with knowledge layer progression. Uses workflow command pattern with fpf-agent for hypothesis generation, verification, and auditable decision-making.
 - [Kaizen](https://neolab.gitbook.io/cek/plugins/kaizen) - Inspired by Japanese continuous improvement philosophy, Agile and Lean development practices. Commands for analysis of root causes of issues and problems, including 5 Whys, Cause and Effect Analysis, and other techniques.
-- [Customaize Agent](https://neolab.gitbook.io/cek/plugins/customaize-agent) - Commands and skills for writing and refining commands, hooks, and skills for Claude Code. Includes Anthropic Best Practices and [Agent Persuasion Principles](https://arxiv.org/abs/2508.00614) that can be useful for sub-agent workflows.
+- [Customaize Agent](https://neolab.gitbook.io/cek/plugins/customaize-agent) - Commands and skills for writing and refining commands, hooks, and skills for Claude Code. Includes Anthropic Best Practices and [Agent Persuasion Principles](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179) that can be useful for sub-agent workflows.
 - [Docs](https://neolab.gitbook.io/cek/plugins/docs) - Commands for analyzing projects, writing and refining documentation.
 - [Tech Stack](https://neolab.gitbook.io/cek/plugins/tech-stack) - Rules for language-specific best practices, automatically applied when working on matching file types.
 - [MCP](https://neolab.gitbook.io/cek/plugins/mcp) - Commands for setting up well-known MCP server integrations when needed and updating the CLAUDE.md file with requirements to use MCP servers in the current project.
+- [Respond Concisely](https://neolab.gitbook.io/cek/plugins/respond-concisely) - Output style for replies you can follow without having seen the work behind them: the answer comes first, terms are explained and side facts are left out.
 
 ## Works Great With
 
@@ -478,7 +479,7 @@ Additional commands useful before creating a task:
 
 | Agent | Description | Used By |
 |-------|-------------|---------|
-| `researcher` | Technology research, dependency analysis, best practices; creates a reusable skill file | `/plan-task` (Phase 2a) |
+| `researcher` | Researches technologies, dependencies and best practices. Writes a report for you in `.specs/research/` by default. On request, writes a skill (instructions for agents) instead, or both. `/plan-task` asks for a skill | `/plan-task` (Phase 2a) |
 | `code-explorer` | Codebase analysis, pattern identification, architecture mapping | `/plan-task` (Phase 2b) |
 | `business-analyst` | Requirements discovery, scope and user scenarios, and the whole `## Acceptance Criteria` section — checklist, regular checks, rubric, score definitions, test strategy and definition of done | `/plan-task` (Phase 2c) |
 | `software-architect` | Architecture design, component design, solution strategy and expected changes | `/plan-task` (Phase 3) |
@@ -683,6 +684,20 @@ Commands for integrating Model Context Protocol servers with your project. Each 
 - [/setup-codemap-cli](https://neolab.gitbook.io/cek/plugins/mcp/setup-codemap-cli) - Guide for setting up Codemap CLI for intelligent codebase visualization and navigation
 - [/setup-arxiv-mcp](https://neolab.gitbook.io/cek/plugins/mcp/setup-arxiv-mcp) - Guide for setting up arXiv/Paper Search MCP server via Docker MCP for academic paper search and retrieval from multiple sources
 - [/build-mcp](https://neolab.gitbook.io/cek/plugins/mcp/build-mcp) - Guide for creating high-quality MCP servers that enable LLMs to interact with external services
+
+### [Respond Concisely](https://neolab.gitbook.io/cek/plugins/respond-concisely)
+
+Output style for replies you can follow without having seen the work behind them: the answer comes first, terms are explained and side facts are left out.
+
+**How to install**
+
+```bash
+/plugin install respond-concisely@context-engineering-kit
+```
+
+**Output styles**
+
+- Respond Concisely - Turns on while the plugin is enabled and replaces the output style you chose before. It changes the replies in your main conversation, not the replies of subagents.
 
 ## Theoretical Foundation
 

@@ -43,8 +43,8 @@ Optional skill name (e.g., "image-editor", "pdf-processing", "code-review").
    - Resource directories as needed
    - Proper naming conventions (gerund form: "Processing PDFs")
 
-4. **Content Development**: Writes skill documentation
-   - Overview with core principle
+4. **Content Development**: Writes the instructions in `SKILL.md` as direct orders for the agent that uses the skill
+   - What to Do section with one or two orders and the check that shows that the task is done
    - When to Use section with triggers and symptoms
    - Quick Reference for scanning
    - Implementation details

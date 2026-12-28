@@ -49,7 +49,10 @@ Optional agent name (kebab-case) and description of the agent's purpose.
    - Analysis/work process (step-by-step)
    - Quality standards (measurable criteria)
    - Output format (specific structure)
-   - Edge cases handling
+   - Edge cases, as a table that names each case and the action
+   - Limits, each with its reason
+   - A Bad and Good example of the most important rule
+   - The check that shows that the task is done
 
 4. **Validate & Test**: Ensures agent quality
    - Structural validation (frontmatter, name, description)

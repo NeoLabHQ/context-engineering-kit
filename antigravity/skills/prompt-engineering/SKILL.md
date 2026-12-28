@@ -16,7 +16,7 @@ Teach the model by showing examples instead of explaining rules. Include 2-5 inp
 **Example:**
 
 ```markdown
-Extract key information from support tickets:
+Extract the issue, the error code and the priority from each support ticket.
 
 Input: "My login doesn't work and I keep getting error 403"
 Output: {"issue": "authentication", "error_code": "403", "priority": "high"}
@@ -34,14 +34,16 @@ Request step-by-step reasoning before the final answer. Add "Let's think step by
 **Example:**
 
 ```markdown
-Analyze this bug report and determine root cause.
+Find the most likely root cause of the bug below.
 
 Think step by step:
-1. What is the expected behavior?
-2. What is the actual behavior?
-3. What changed recently that could cause this?
-4. What components are involved?
-5. What is the most likely root cause?
+1. Write down the expected behavior.
+2. Write down the actual behavior.
+3. List the recent changes that could cause the difference.
+4. List the components that these changes touch.
+5. Name the most likely root cause, with the evidence for it.
+
+The task is done when the root cause explains the actual behavior.
 
 Bug: "Users can't save drafts after the cache update deployed yesterday"
 ```
@@ -59,7 +61,7 @@ Version 1 (Simple): "Summarize this article"
 Version 2 (Add constraints): "Summarize in 3 bullet points"
 → Result: Better structure, but still misses nuance
 
-Version 3 (Add reasoning): "Identify the 3 main findings, then summarize each"
+Version 3 (Add reasoning): "Identify the 3 main findings. Summarize each finding in one sentence."
 → Result: Consistent, accurate, captures key information
 ```
 
@@ -77,8 +79,12 @@ Review this {language} code for {focus_area}.
 Code:
 {code_block}
 
-Provide feedback on:
+Check the code for each problem in this list:
 {checklist}
+
+Give the line number and a fix for each problem. Write "None found" next to a problem that the code does not have.
+
+The review is done when every problem in the list has an answer.
 """
 
 # Usage
@@ -86,7 +92,7 @@ prompt = template.format(
     language="Python",
     focus_area="security vulnerabilities",
     code_block=user_code,
-    checklist="1. SQL injection\n2. XSS risks\n3. Authentication"
+    checklist="1. SQL injection\n2. XSS risks\n3. Missing authentication checks"
 )
 ```
 
@@ -100,17 +106,22 @@ Set global behavior and constraints that persist across the conversation. Define
 System: You are a senior backend engineer specializing in API design.
 
 Rules:
-- Always consider scalability and performance
-- Suggest RESTful patterns by default
-- Flag security concerns immediately
-- Provide code examples in Python
-- Use early return pattern
+- Name the part of the design that gets slow first under more load
+- Design each endpoint as a REST resource
+- Start the analysis with the security problems
+- Write code examples in Python
+- Use early returns in the code examples
+
+Bad: "This may not scale."
+Good: "The search gets slow first, because the query reads every row."
 
 Format responses as:
 1. Analysis
 2. Recommendation
 3. Code example
 4. Trade-offs
+
+The response is done when it has all four parts.
 ```
 
 ## Key Patterns
@@ -126,7 +137,7 @@ Start with simple prompts, add complexity only when needed:
    - "Summarize this article in 3 bullet points, focusing on key findings"
 
 3. **Level 3**: Add reasoning
-   - "Read this article, identify the main findings, then summarize in 3 bullet points"
+   - "Read this article. Identify the 3 main findings. Summarize each finding in one bullet point."
 
 4. **Level 4**: Add examples
    - Include 2-3 example summaries with input-output pairs
@@ -177,7 +188,7 @@ prompt = f"""Given the following context:
 
 Question: {user_question}
 
-Provide a detailed answer based solely on the context above. If the context doesn't contain enough information, explicitly state what's missing."""
+Answer the question with facts from the context above only. End with a line that starts with "Missing:". Name in that line each fact that the question needs and the context does not have. Write "none" in that line for a context that has all these facts."""
 ```
 
 ### With Validation
@@ -186,13 +197,13 @@ Provide a detailed answer based solely on the context above. If the context does
 # Add self-verification step
 prompt = f"""{main_task_prompt}
 
-After generating your response, verify it meets these criteria:
-1. Answers the question directly
-2. Uses only information from provided context
-3. Cites specific sources
-4. Acknowledges any uncertainty
+Check your response against these points before you send it:
+1. The first sentence answers the question
+2. Every fact comes from the provided context
+3. Every fact names its source
+4. Every uncertain claim is marked as uncertain
 
-If verification fails, revise your response."""
+Correct each point that fails. The response is done when all four points pass."""
 ```
 
 ## Performance Optimization
@@ -239,15 +250,15 @@ The context window is a public good. Your prompt, command, skill shares the cont
 - Other commands, skills, hooks, metadata
 - Your actual request
 
-**Default assumption**: Claude is already very smart
+**Default assumption**: Claude is already very smart. This assumption applies only to text for agents, such as prompts, commands and skills. Give a human reader the context that Claude already has, because the human may not have it.
 
-Only add context Claude doesn't already have. Challenge each piece of information:
+In text for agents, add only the context that Claude does not have. Challenge each piece of information:
 
 - "Does Claude really need this explanation?"
 - "Can I assume Claude knows this?"
 - "Does this paragraph justify its token cost?"
 
-**Good example: Concise** (approximately 50 tokens):
+**Good example: Concise** (approximately 65 tokens):
 
 ````markdown  theme={null}
 ## Extract PDF text
@@ -260,6 +271,8 @@ import pdfplumber
 with pdfplumber.open("file.pdf") as pdf:
     text = pdf.pages[0].extract_text()
 ```
+
+The task is done when `text` contains the text of the first page.
 ````
 
 **Bad example: Too verbose** (approximately 150 tokens):
@@ -293,10 +306,12 @@ Example:
 ```markdown  theme={null}
 ## Code review process
 
-1. Analyze the code structure and organization
-2. Check for potential bugs or edge cases
-3. Suggest improvements for readability and maintainability
-4. Verify adherence to project conventions
+1. Find bugs and edge cases that the code does not handle
+2. Find names that hide their meaning, and functions with several tasks
+3. Find code that breaks the conventions in `CLAUDE.md`
+4. Give the file, the line and a fix for each problem
+
+Choose your own way to search. The review is done when you have read every changed file.
 ```
 
 **Medium freedom** (pseudocode or scripts with parameters):
@@ -312,7 +327,7 @@ Example:
 ````markdown  theme={null}
 ## Generate report
 
-Use this template and customize as needed:
+Start from this template. Set `format` and `include_charts` to what the request asks for. Change the body to fit the data:
 
 ```python
 def generate_report(data, format="markdown", include_charts=True):
@@ -320,6 +335,8 @@ def generate_report(data, format="markdown", include_charts=True):
     # Generate output in specified format
     # Optionally include visualizations
 ```
+
+The report is done when it covers every entry in `data`.
 ````
 
 **Low freedom** (specific scripts, few or no parameters):
@@ -341,7 +358,9 @@ Run exactly this script:
 python scripts/migrate.py --verify --backup
 ```
 
-Do not modify the command or add additional flags.
+Do not change the command or its flags, because `--backup` saves the data that a failed migration can destroy.
+
+The migration is done when the script ends with exit code 0.
 ````
 
 **Analogy**: Think of Claude as a robot exploring a path:
@@ -355,9 +374,7 @@ Usefull for writing prompts, including but not limited to: commands, hooks, skil
 
 ## Overview
 
-LLMs respond to the same persuasion principles as humans. Understanding this psychology helps you design more effective skills - not to manipulate, but to ensure critical practices are followed even under pressure.
-
-**Research foundation:** Meincke et al. (2025) tested 7 persuasion principles with N=28,000 AI conversations. Persuasion techniques more than doubled compliance rates (33% → 72%, p < .001).
+Use these principles to choose what a rule says. Word the rule itself as a direct order in normal letter case. Follow [Ethical Use](#ethical-use) for the limits.
 
 ## The Seven Principles
 
@@ -367,8 +384,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 **How it works in prompts:**
 
-- Imperative language: "YOU MUST", "Never", "Always"
-- Non-negotiable framing: "No exceptions"
+- Direct orders in normal letter case: "Write the test before the code"
+- Firm wording: leave out "consider" and "when feasible"
 - Eliminates decision fatigue and rationalization
 
 **When to use:**
@@ -380,7 +397,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ Write code before test? Delete it. Start over. No exceptions.
+✅ Write the test before the code. Delete code that you wrote before its test.
 ❌ Consider writing tests first when feasible.
 ```
 
@@ -403,7 +420,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ When you find a skill, you MUST announce: "I'm using [Skill Name]"
+✅ Announce each skill before you use it: "I'm using [Skill Name]"
 ❌ Consider letting your partner know which skill you're using.
 ```
 
@@ -426,7 +443,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ After completing a task, IMMEDIATELY request code review before proceeding.
+✅ Request a code review right after each task, before you start the next task.
 ❌ You can review code when convenient.
 ```
 
@@ -436,8 +453,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 **How it works in prompts:**
 
-- Universal patterns: "Every time", "Always"
-- Failure modes: "X without Y = failure"
+- Universal patterns: "Track every checklist"
+- Failure modes: "Do Y, because X fails without Y"
 - Establishes norms
 
 **When to use:**
@@ -449,7 +466,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ Checklists without TodoWrite tracking = steps get skipped. Every time.
+✅ Track every checklist with TodoWrite, because steps without a todo get skipped.
 ❌ Some people find TodoWrite helpful for checklists.
 ```
 
@@ -471,7 +488,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ We're colleagues working together. I need your honest technical judgment.
+✅ We maintain this design together. Name every mistake in the design.
 ❌ You should probably tell me if I'm wrong.
 ```
 
@@ -515,14 +532,14 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 **Bright-line rules reduce rationalization:**
 
-- "YOU MUST" removes decision fatigue
-- Absolute language eliminates "is this an exception?" questions
+- A direct order in normal letter case, such as "Write the test before the code", leaves no decision open
+- A table that names each special case answers "is this an exception?" questions
 - Explicit anti-rationalization counters close specific loopholes
 
 **Implementation intentions create automatic behavior:**
 
 - Clear triggers + required actions = automatic execution
-- "When X, do Y" more effective than "generally do Y"
+- Name the case and the action in a table row, instead of "generally do Y"
 - Reduces cognitive load on compliance
 
 **LLMs are parahuman:**

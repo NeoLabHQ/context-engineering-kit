@@ -10,12 +10,22 @@ CEK builds upon and integrates ideas from these open-source projects:
 - **[anthropics/claude-code](https://github.com/anthropics/claude-code/tree/main/plugins)** - Official plugin examples and templates from Anthropic, providing baseline plugin architecture and patterns
 - **[eyaltoledano/claude-task-master](https://github.com/eyaltoledano/claude-task-master)** - Task management system with structured workflows and progress tracking
 - **[wshobson/agents](https://github.com/wshobson/agents)** - Multi-agent orchestration framework for coordinating specialized agents
-- **[anthropics/skills](https://github.com/anthropics/skills)** - Official collection of example skills demonstrating Claude's capabilities
+- **[anthropics/skills](https://github.com/anthropics/skills)** - Official collection of example skills demonstrating Claude's capabilities. Its [prompt audit file](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/prompt-audit.md) gave rules to `create-skill` and `create-agent`, such as giving each "do not" a reason. The file also supports complete sentences in replies, documentation and research reports.
 - **[ruvnet/claude-flow](https://github.com/ruvnet/claude-flow)** - Workflow orchestration system with visual design and state management
 - **[obra/superpowers](https://github.com/obra/superpowers)** - Collection of productivity-enhancing plugins and commands
 - **[ComposioHQ/awesome-claude-skills](https://github.com/ComposioHQ/awesome-claude-skills)** - Curated list of community Claude skills and resources
 - **[steveyegge/beads](https://github.com/steveyegge/beads)** - Modular system for composing AI capabilities into workflows
 - **[obra/the-elements-of-style](https://github.com/obra/the-elements-of-style)** - William Strunk Jr.'s *The Elements of Style* (1918) in markdown format for AI agents.
+- **[EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin)** - Plugin with skills for planning, review and writing. Its [`ce-noslop` writing skill](https://github.com/EveryInc/compound-engineering-plugin/tree/58772c33a194cf357392147c3718b82d54e2f812/skills/ce-noslop) lists weak writing patterns. It gave these rules:
+  - Mark what you did not check (replies).
+  - Say what each recommendation is based on (research reports).
+  - Replace figures of speech with a description (replies, documentation and research reports).
+  - Say what happens, not how good it is (replies).
+  - Leave out the story of how you searched (research reports).
+  - Delete sentences that could stand in the docs of another project (documentation).
+  - Give a concrete reason (code comments).
+  - Name the check that shows that the task is done (skills and agent files).
+  - Write complete sentences and keep lists for separate items (replies, documentation and research reports).
 
 ---
 

@@ -1,6 +1,6 @@
 # /update-docs - Documentation Update
 
-Comprehensive documentation update command that analyzes your project, identifies documentation needs, and creates or updates documentation following best practices.
+Documentation update command that finds what a reader needs to know about your code changes. It creates or updates documentation that answers the reader's question.
 
 - Purpose - Maintain accurate, useful project documentation
 - Output - Updated README files, API docs, JSDoc comments, and guides

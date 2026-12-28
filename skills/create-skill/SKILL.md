@@ -24,16 +24,14 @@ You write test cases (pressure scenarios with subagents), watch them fail (basel
 
 ## About Skills
 
-Skills are modular, self-contained packages that extend Claude's capabilities by providing
-specialized knowledge, workflows, and tools. Think of them as "onboarding guides" for specific
-domains or tasks—they transform Claude from a general-purpose agent into a specialized agent
-equipped with procedural knowledge that no model can fully possess.
+Each skill is one folder. The file `SKILL.md` in that folder holds the instructions. The folder
+can also hold scripts, reference files and templates that the instructions use.
 
 ## What is a Skill?
 
-A **skill** is a reference guide for proven techniques, patterns, or tools. Skills help future Claude instances find and apply effective approaches.
+A **skill** is a set of instructions that an agent carries out, with the facts and examples needed for them. Write the skill as orders for that agent, not as background reading for a human.
 
-**Skills are:** Reusable techniques, patterns, tools, reference guides
+**Skills are:** Reusable instructions for a technique, a pattern or a tool
 
 **Skills are NOT:** Narratives about how you solved a problem once
 
@@ -95,7 +93,7 @@ API docs, syntax guides, tool documentation (office docs)
 ```
 skills/
   skill-name/
-    SKILL.md              # Main reference (required)
+    SKILL.md              # Main instructions (required)
     supporting-file.*     # Only if needed
 ```
 
@@ -148,19 +146,19 @@ skill-name/
 ```markdown
 ---
 name: Skill-Name-With-Hyphens
-description: Use when [specific triggering conditions and symptoms] - [what the skill does and how it helps, written in third person]
+description: Use when [specific triggering conditions and symptoms] - [what the skill does, written in third person]
 ---
 
 # Skill Name
 
-## Overview
-What is this? Core principle in 1-2 sentences.
+## What to Do
+[1-2 direct orders in normal letter case, such as "Write the rollback script before the migration". Then the check that shows that the task is done.]
 
 ## When to Use
-[Small inline flowchart IF decision non-obvious]
+[Small inline flowchart for a decision that is easy to get wrong]
 
-Bullet list with SYMPTOMS and use cases
-When NOT to use
+Bullet list with symptoms and use cases
+Cases where the skill does not apply
 
 ## Core Pattern (for techniques/patterns)
 Before/after code comparison
@@ -174,9 +172,6 @@ Link to file for heavy reference or reusable tools
 
 ## Common Mistakes
 What goes wrong + fixes
-
-## Real-World Impact (optional)
-Concrete results
 ```
 
 #### Bundled Resources (optional)
@@ -301,7 +296,7 @@ When searching, dispatch subagent with template...
 [20 lines of repeated instructions]
 
 # ✅ GOOD: Reference other skill
-Always use subagents (50-100x context savings). REQUIRED: Use [other-skill-name] for workflow.
+Send every search to a subagent. Follow [other-skill-name] for the steps.
 ```
 
 **Compress examples:**
@@ -348,10 +343,10 @@ wc -w skills/path/SKILL.md
 
 **When writing documentation that references other skills:**
 
-Use skill name only, with explicit requirement markers:
+Write the reference as a direct order. Use only the name of the skill. Say when to use that skill:
 
-- ✅ Good: `**REQUIRED SUB-SKILL:** Use superpowers:test-driven-development`
-- ✅ Good: `**REQUIRED BACKGROUND:** You MUST understand superpowers:systematic-debugging`
+- ✅ Good: `Follow superpowers:test-driven-development for every code change.`
+- ✅ Good: `Load superpowers:systematic-debugging before you look for the cause of a bug.`
 - ❌ Bad: `See skills/testing/test-driven-development` (unclear if required)
 - ❌ Bad: `@skills/testing/test-driven-development/SKILL.md` (force-loads, burns context)
 
@@ -428,7 +423,7 @@ When: All content fits, no heavy reference needed
 
 ```
 condition-based-waiting/
-  SKILL.md    # Overview + patterns
+  SKILL.md    # Orders + patterns
   example.ts  # Working helpers to adapt
 ```
 
@@ -438,7 +433,7 @@ When: Tool is reusable code, not just narrative
 
 ```
 pptx/
-  SKILL.md       # Overview + workflows
+  SKILL.md       # Orders + workflows
   pptxgenjs.md   # 600 lines API reference
   ooxml.md       # 500 lines XML structure
   scripts/       # Executable tools
@@ -505,8 +500,6 @@ Different skill types need different test approaches:
 
 Skills that enforce discipline (like TDD) need to resist rationalization. Agents are smart and will find loopholes when under pressure.
 
-**Psychology note:** Understanding WHY persuasion techniques work helps you apply them systematically. See persuasion-principles.md for research foundation (Cialdini, 2021; Meincke et al., 2025) on authority, commitment, scarcity, social proof, and unity principles.
-
 ### Close Every Loophole Explicitly
 
 Don't just state the rule - forbid specific workarounds:
@@ -519,14 +512,11 @@ Write code before test? Delete it.
 
 <Good>
 ```markdown
-Write code before test? Delete it. Start over.
+Write the test before the code. Delete code that you wrote before its test. Start again with the test.
 
-**No exceptions:**
-
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
+- Do not keep the deleted code as "reference", because you will copy that code instead of writing what the test asks for.
+- Do not "adapt" the deleted code while you write the test, because the test will then repeat what that code does.
+- Do not look at the deleted code, because the old design will then shape the test.
 
 ```
 </Good>
@@ -536,7 +526,7 @@ Write code before test? Delete it. Start over.
 Add foundational principle early:
 
 ```markdown
-**Violating the letter of the rules is violating the spirit of the rules.**
+Follow each rule as it is written, also where another way seems to reach the same goal.
 ```
 
 This cuts off entire class of "I'm following the spirit" rationalizations.
@@ -546,11 +536,11 @@ This cuts off entire class of "I'm following the spirit" rationalizations.
 Capture rationalizations from baseline testing (see Testing section below). Every excuse agents make goes in the table:
 
 ```markdown
-| Excuse | Reality |
-|--------|---------|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-| "I'll test after" | Tests passing immediately prove nothing. |
-| "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |
+| Excuse | What to do |
+|--------|------------|
+| "Too simple to test" | Write the test. Simple code breaks too. |
+| "I'll test after" | Write the test first. A test that passes at once may be a test that cannot fail. |
+| "Tests after achieve same goals" | Write the test first. A test written first checks what the code should do. A test written later checks what the code already does. |
 ```
 
 ### Create Red Flags List
@@ -558,15 +548,15 @@ Capture rationalizations from baseline testing (see Testing section below). Ever
 Make it easy for agents to self-check when rationalizing:
 
 ```markdown
-## Red Flags - STOP and Start Over
+## Red flags
+
+Delete the code at the first of these signs. Start again with a failing test.
 
 - Code before test
 - "I already manually tested it"
 - "Tests after achieve the same purpose"
 - "It's about spirit not ritual"
 - "This is different because..."
-
-**All of these mean: Delete code. Start over with TDD.**
 ```
 
 ### Update CSO for Violation Symptoms
@@ -665,10 +655,11 @@ Deploying untested skills = deploying untested code. It's a violation of quality
 - [ ] Description starts with "Use when..." and includes specific triggers/symptoms
 - [ ] Description written in third person
 - [ ] Keywords throughout for search (errors, symptoms, tools)
-- [ ] Clear overview with core principle
+- [ ] The first section says what the agent has to do
+- [ ] The text passes the writing style checklist in Step 4
 - [ ] Address specific baseline failures identified in RED
 - [ ] Code inline OR link to separate file
-- [ ] One excellent example (not multi-language)
+- [ ] One excellent code example, in one language
 - [ ] Run scenarios WITH skill - verify agents now comply
 
 **REFACTOR Phase - Close Loopholes:**
@@ -698,7 +689,7 @@ How future Claude finds your skill:
 
 1. **Encounters problem** ("tests are flaky")
 3. **Finds SKILL** (description matches)
-4. **Scans overview** (is this relevant?)
+4. **Reads what to do** (is this relevant?)
 5. **Reads patterns** (quick reference table)
 6. **Loads example** (only when implementing)
 
@@ -776,17 +767,17 @@ description: Use when [triggering conditions] - [what the skill does]
 
 # Skill Name
 
-## Critical Guidlines
-[Core principle in 1-2 sentences. Each start wit "You MUST ..."]
+## What to Do
+[1-2 direct orders in normal letter case, such as "Write the rollback script before the migration". Then the check that shows that the task is done.]
 
-## How to Use
-[Think in steps, use problem decomposition, etc.]
+## Steps
+[Numbered steps in the order of the work, with one order in each step]
 
 ## Guide
-[Procedures, patterns]
+[Facts and patterns that the steps need]
 
 ## Examples
-[Examples of how to use the skill, include agent input and output]
+[A Good/Bad example for each rule that matters most, with the input and the output of the agent]
 
 ## Troubleshooting
 [Common mistakes and how to avoid them]
@@ -812,11 +803,31 @@ Remove any resource subdirectories not needed for the skill. Most skills need on
 
 #### Update SKILL.md
 
-**Writing Style:** Write the entire skill using **imperative/infinitive form** (verb-first instructions), not second person. Use objective, instructional language (e.g., "To accomplish X, do Y" rather than "You should do X" or "If you need to do X"). This maintains consistency and clarity for AI consumption.
+**Writing style.** The reader is an agent that has to do the task now. It does not read the skill to learn about the topic.
+
+- [ ] Every line is an order, a fact needed to carry out an order, or an example.
+- [ ] Every rule is a direct order. Special cases go into a table that names the case and the action.
+- [ ] Make every order specific enough to check: "Test an empty file and a missing file", not "Test thoroughly".
+- [ ] Write one instruction or one fact in each sentence. An instruction and its short reason can share a sentence.
+- [ ] "Do not" only limits what the agent does.
+- [ ] Give each "do not" a short reason, such as "because the build overwrites this folder".
+- [ ] The text uses normal letter case, without MUST or CRITICAL.
+- [ ] The rules that matter most have a Good/Bad example. Every Good example obeys all the rules in the file.
+- [ ] Name the check that shows that the task is done, such as a command and its expected output.
+- [ ] Write for an agent that has not seen this chat, your notes or the files you read.
+- [ ] Give each thing one name. Repeat that name where "it" or "this" could mean two things.
+- [ ] Delete the old rule that a new rule replaces, so that no two rules contradict each other.
+- [ ] Background, history and the value of the skill go into the human docs.
+
+Bad, background for a human: "Database migrations are a critical part of every release. This skill explains the main concepts and why a rollback plan matters."
+
+Good, orders for an agent: "Write the rollback script before the migration. Run both on a copy of the database. Report the row counts before the migration and after the rollback. The task is done when both counts are the same."
+
+Good, human docs for the same skill: "Use this skill before you change the database schema. The skill writes a script that can undo the change. The skill then tests the change and the script on a copy of the database. At the end, the skill shows you the row counts, so you can see whether data was lost."
 
 To complete SKILL.md, answer the following questions:
 
-1. What is the purpose of the skill, in a few sentences?
+1. What does the agent have to do, and what shows that it is done?
 2. When should the skill be used?
 3. In practice, how should Claude use the skill? All reusable skill contents developed above should be referenced so that Claude knows how to use them.
 

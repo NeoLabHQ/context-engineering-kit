@@ -1,6 +1,6 @@
 # prompt-engineering
 
-Advanced prompt engineering techniques including Anthropic's official best practices and research-backed persuasion principles.
+Advanced prompt engineering techniques including Anthropic's official best practices and persuasion principles.
 
 **Includes:**
 
@@ -10,14 +10,16 @@ Advanced prompt engineering techniques including Anthropic's official best pract
 - **Template Systems** - Reusable prompt structures
 - **System Prompt Design** - Global behavior and constraints
 
-**Persuasion Principles (from [Prompting Science Report 3](https://arxiv.org/abs/2508.00614)):**
+**Persuasion Principles (from [a study of persuading AI models](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179)):**
+
+Use a principle to choose what a rule says. Word the rule itself as a direct order in normal letter case.
 
 | Principle | Use For | Example |
 |-----------|---------|---------|
-| **Authority** | Discipline enforcement | "YOU MUST", "No exceptions" |
+| **Authority** | Discipline enforcement | "Write the test before the code" |
 | **Commitment** | Accountability | "Announce skill usage", "Choose A, B, or C" |
-| **Scarcity** | Preventing procrastination | "IMMEDIATELY", "Before proceeding" |
-| **Social Proof** | Establishing norms | "Every time", "X without Y = failure" |
+| **Scarcity** | Preventing procrastination | "Request a code review before you start the next task" |
+| **Social Proof** | Establishing norms | "Track every checklist, because steps without a todo get skipped" |
 | **Unity** | Collaboration | "our codebase", "we both want quality" |
 
 **Key Concepts:**

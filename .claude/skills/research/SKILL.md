@@ -54,13 +54,27 @@ Agent should focus and prefer high quality research papers, books, articles, blo
 
 Agent should follow rules that applied to .specs/research/* files. For example: @.claude/rules/use-examples-and-citations-in-research.md
 
+### Report structure
+
+Tell the writing agent to read the section `### Report Structure` in `plugins/sdd/agents/researcher.md` before it writes. Tell it to follow the template, the checklist and the examples in that section, and to skip the rest of that file. Give each report one question to answer.
+
+Tell the agent where the content that this skill asks for goes:
+
+| Content | Place in the report |
+|---|---|
+| Candidates for this kit, compared with what the plugins already do | `## What to do`, as recommendations |
+| Trade-offs and weak spots | `**Limits:**` of the recommendation they belong to |
+| Workflows, prompts, folder structures and useful concepts | `## What to do`. Write a recommendation for each one that helps to answer the question. Say when to use it, and put its full text there as the example |
+| Links to projects, blogs and papers | Next to the claim they support, and in `## Sources` |
+| Conclusions of the agent itself | Next to the evidence they come from, labelled as the agent's own conclusion |
+
 ### Adoption
 
 Each report covers trade-offs, weak spots and concrete candidates for this kit, compared with what your plugins already do, if it applicable.
 
 ### Workflows/Prompts/Structures examples
 
-If research topic sources include workflows, agent prompts, some folder/specs structure, include it all, and any usefull/interesting concepts from it in research.
+Look in the sources for workflows, agent prompts, folder or specs structures, and other useful or interesting concepts. Copy each one that helps to answer the question into the report in full, so the reader can use it without opening the source. Leave the others out.
 
 ### Avoid marketing slop
 

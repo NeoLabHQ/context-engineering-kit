@@ -50,7 +50,7 @@ The plugin guides you through:
 
 ### update-docs
 
-Comprehensive documentation update command that analyzes your project, identifies documentation needs, and creates or updates documentation following best practices.
+Documentation update command that finds what a reader needs to know about your code changes. It creates or updates documentation that answers the reader's question.
 
 See [update-docs.md](./update-docs.md) for detailed command documentation.
 
@@ -79,4 +79,4 @@ The Docs plugin is grounded in classic writing principles that have stood the te
 | **Related words together** | Proximity signals relationship - clearer meaning |
 | **Emphatic endings** | Important words at sentence end - memorable impact |
 
-These principles inform both the `write-concisely` command and the quality standards applied by `update-docs`.
+These principles inform the `write-concisely` command. The `update-docs` command takes its writing rules from the `tech-writer` agent of the SDD plugin, which starts from what the reader already knows and what question the document answers.

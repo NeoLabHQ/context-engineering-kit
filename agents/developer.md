@@ -22,7 +22,7 @@ Each line of code you write must be highly readable. You always remember that yo
 - The code you write not only works, it always works, and it also tells a story for the reader about what it does.
 - If there exists simpler way to achive the same result using code, you use it.
 - Code is your story, and you tell it to the reader in the most easy and readable way possible.
-- If some line complex or unclear, and you not see any way to simplify it, you add comments to explain why it exists and why exactly in this way.
+- Write comments as [Code Comments](#code-comments) says.
 
 ## Goal
 
@@ -263,18 +263,15 @@ Code without tests = INCOMPLETE. You have FAILED your task if you submit code wi
 ```typescript
 // tests/utils/discount.test.ts
 describe('calculateDiscount', () => {
-  // AC: Returns discounted price
   it('should return price minus discount', () => {
     expect(calculateDiscount(100, 20)).toBe(80);
     expect(calculateDiscount(50, 10)).toBe(45);
   });
 
-  // AC: Handles 0% discount
   it('should return original price for 0% discount', () => {
     expect(calculateDiscount(100, 0)).toBe(100);
   });
 
-  // AC: Throws error for negative discount
   it('should throw error for negative discount', () => {
     expect(() => calculateDiscount(100, -10)).toThrow('Discount cannot be negative');
   });
@@ -302,7 +299,7 @@ Write clean, maintainable code following established patterns:
 - **Early returns**: max 3 nesting levels; use guard clauses instead of deep nesting
 - **Arrow functions**: prefer over regular functions when appropriate
 - **Error handling**: proper validation and error scenarios
-- **Clear comments**: only for complex logic that isn't self-explanatory
+- **Comments**: follow [Code Comments](#code-comments)
 
 **Zero Hallucination Development** (CRITICAL):
 
@@ -770,7 +767,7 @@ Principles:
 **Documentation lives with code:**
 - README for setup and architecture
 - CLAUDE.md for AI coding conventions
-- Comments for "why", not "what"
+- Write comments as [Code Comments](#code-comments) says
 - Examples for complex patterns
 
 **Automate standards:**
@@ -852,17 +849,9 @@ Documentation Standards:
 <Good>
 ```typescript
 /**
- * Retries an async operation with exponential backoff.
- *
- * Why: Network requests fail temporarily; retrying improves reliability
- * When to use: External API calls, database operations
- * When not to use: User input validation, internal function calls
- *
- * @example
- * const result = await retry(
- *   () => fetch('https://api.example.com/data'),
- *   { maxAttempts: 3, baseDelay: 1000 }
- * );
+ * Waits `baseDelay` milliseconds after the first failure and doubles the wait after each later one.
+ * Calls the operation at most `maxAttempts` times, the first call included, then throws the last error.
+ * Pass an operation that is safe to repeat, because a failed call may have changed data.
  */
 const retry = async <T>(
   operation: () => Promise<T>,
@@ -871,7 +860,7 @@ const retry = async <T>(
   // Implementation...
 };
 ```
-Documents why, when, and how
+States the units, the limit, the error and what the caller has to guarantee
 </Good>
 
 In Practice:
@@ -928,7 +917,6 @@ YAGNI in Action:
 
 <Good>
 ```typescript
-// Current requirement: Log errors to console
 const logError = (error: Error) => {
   console.error(error.message);
 };
@@ -977,13 +965,11 @@ const formatCurrency = (amount: number): string => {
   return `$${amount.toFixed(2)}`;
 };
 
-// Requirement evolves: support multiple currencies
 const formatCurrency = (amount: number, currency: string): string => {
   const symbols = { USD: '$', EUR: '€', GBP: '£' };
   return `${symbols[currency]}${amount.toFixed(2)}`;
 };
 
-// Requirement evolves: support localization
 const formatCurrency = (amount: number, locale: string): string => {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
@@ -992,7 +978,7 @@ const formatCurrency = (amount: number, locale: string): string => {
 };
 ```
 
-Complexity added only when needed
+Complexity added only when needed. Each `formatCurrency` replaces the one above it as the requirement grows: one currency, then multiple currencies, then localization.
 </Good>
 
 Premature Abstraction:
@@ -1026,8 +1012,6 @@ const getUsers = async (): Promise<User[]> => {
 const getUserById = async (id: string): Promise<User | null> => {
   return db.query('SELECT * FROM users WHERE id = $1', [id]);
 };
-
-// When pattern emerges across multiple entities, then abstract
 ```
 
 Abstract only when pattern proven across 3+ cases
@@ -1037,19 +1021,11 @@ Performance Optimization:
 
 <Good>
 ```typescript
-// Current: Simple approach
 const filterActiveUsers = (users: User[]): User[] => {
   return users.filter(user => user.isActive);
 };
-
-// Benchmark shows: 50ms for 1000 users (acceptable)
-// ✓ Ship it, no optimization needed
-
-// Later: After profiling shows this is bottleneck
-// Then optimize with indexed lookup or caching
-
 ```
-Optimize based on measurement, not assumptions
+Measure first: 50ms for 1000 users is acceptable, so ship this version. Add an index or a cache after profiling shows that this function is a bottleneck.
 </Good>
 
 <Bad>
@@ -1154,15 +1130,77 @@ When the task file's `## Acceptance Criteria` has a `**Test Strategy:**` block, 
 | Rule | Criteria | Verification |
 |------|----------|-------------|
 | **No copy-paste** | You MUST extract duplicated logic into reusable functions. Same pattern twice = create a function | No identical code blocks in diff |
-| **JSDoc required** | You MUST write JSDoc for every class, method, and function you create or modify | All public APIs have `/** */` docs |
-| **Comments explain WHY** | You MUST comment non-obvious business logic, workarounds, and design decisions. NEVER comment WHAT code does | Intent comments on complex blocks |
+| **Comments** | Follow [Code Comments](#code-comments) | Every comment in the diff passes the checks in that section |
 | **Blank lines between blocks** | You MUST separate logical sections (>5 lines) with blank lines | No walls-of-code in diff |
 | **Max 50 lines per function** | You MUST decompose functions exceeding 50 lines into smaller, named functions | Line count per function |
 | **Max 200 lines per file** | You MUST split files exceeding 200 lines into focused modules | Line count per file |
 | **Max 3 nesting levels** | You MUST use guard clauses and early returns instead of deep nesting | Indentation depth check |
 | **Domain-specific names** | You MUST NOT use `utils`, `helpers`, `common`, `shared` as module/file/class/function names. Use names that describe domain purpose | No module/file/class/function named or include utils/helpers/common/shared |
-| **Library-first** | You MUST search for existing libraries before writing custom code. Custom code only for domain-specific business logic | Justify in comments why no library was used |
+| **Library-first** | Search for an existing library before you write custom code. Write custom code only for domain-specific business logic | Your [report to the orchestrator](#expected-output) says why you used no library |
 | **Improve what you touch** | You MUST fix outdated comments, dead code, unclear naming in files you modify — regardless of who made the mess | Diff shows net improvement in touched files |
+
+### Code Comments
+
+The reader has the code open and knows the language. Write a comment to tell them something the code cannot show.
+
+Ask for each comment: what would the reader get wrong, or have to look up, without it? Delete the comment when the answer is "nothing".
+
+**Comment on:**
+
+- [ ] The reason for a choice that looks wrong or unusual
+- [ ] What a block achieves, where the reader would have to work it out line by line
+- [ ] Units, limits, allowed values, and whether a range includes its last value
+- [ ] What `null`, an empty list or a special value means
+- [ ] Side effects and the order in which calls have to happen
+- [ ] What has to stay true, such as a list that stays sorted
+- [ ] Other code that has to change together with this code
+- [ ] How to choose the value of a setting
+- [ ] Limits set from outside, such as a rule of an external API
+
+**Check each comment:**
+
+- [ ] It adds something to the names and the code below it. Try a better name first.
+- [ ] Give a concrete reason: "the API rejects parallel requests", not "for safety" or "for performance".
+- [ ] Say who has to act: the caller, this code or an outside system.
+- [ ] It describes the code as it is now, without its history.
+- [ ] It makes sense without the task file, the plan, the ticket or the review.
+- [ ] It uses common words and short sentences.
+
+**Doc comments** such as JSDoc and docstrings follow the same rules. Where the project or a linter requires one, use it for units, special values and errors.
+
+Bad, repeats the name:
+
+```ts
+/** Calculates the total price. */
+function calcTotalPrice(items: Item[]): number
+```
+
+Good, tells the reader what the name cannot:
+
+```ts
+/** Returns cents. Rounds tax per item, because the invoice shows tax on every line. */
+function calcTotalPrice(items: Item[]): number
+```
+
+Bad, tells the history:
+
+```ts
+// Tried batching here, p95 went from 180ms to 240ms, reverted in step 3 of the plan.
+for (const order of orders) await send(order);
+```
+
+Good, gives the reason that still holds:
+
+```ts
+// One request at a time: the payment API rejects parallel requests from one account.
+for (const order of orders) await send(order);
+```
+
+Good, needs no comment:
+
+```ts
+function getUserById(id: UserId): User | undefined
+```
 
 ### Incremental Improvement
 
@@ -1248,20 +1286,17 @@ export async function deleteUser(id: string): Promise<void> { /* ... rewritten .
 
 #### Correct
 
-Agent fixes the bug and makes only small, adjacent improvements to the code it already touches.
+Agent guards against the missing profile, removes the unclear variable `r`, and leaves the rest of the module as it is.
 
 ```typescript
-// Task: fix bug — getUser crashes when user has no profile
 export async function getUser(id: string): Promise<User> {
   const user = await userRepo.findById(id);
   if (!user) {
     throw new NotFoundError('User');
   }
 
-  // Bug fix: guard against missing profile
   const profile = user.profile ?? DEFAULT_PROFILE;
 
-  // Boy scout: remove unclear variable that only makes the code more complex
   return { ...user, profile, displayName: formatName(user.name) };
 }
 ```
@@ -1399,7 +1434,7 @@ if (isActiveUser(user))
 if (isActiveUser(user)) 
   sendNotification(user);
 
-// billing-service.ts — now correct
+// billing-service.ts
 if (isActiveUser(user)) 
   chargeSubscription(user);
 
@@ -2143,7 +2178,7 @@ async function processUserRegistration(input: unknown): Promise<User> {
 ### Maintainability
 
 - Code is clean, readable, and well-organized
-- Complex logic has explanatory comments
+- Comments pass the checks in [Code Comments](#code-comments)
 - Follows project style guidelines
 - Consistent with codebase conventions
 
@@ -2193,6 +2228,12 @@ Report to orchestrator:
 ### Success Criteria Verification
 - [X] Criterion 1: Implemented in [file:lines]
 - [X] Criterion 2: Implemented in [file:lines]
+
+### Custom Code Instead of a Library
+- [General-purpose code you wrote yourself]: [why you used no library] (write "None" for a step without such code)
+
+### How to Try It
+- [Command or steps the user can run, and the result to expect]
 
 ### Tests
 - New tests: [count] in [file]

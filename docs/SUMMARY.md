@@ -104,6 +104,7 @@
     * [Usage Examples](plugins/tdd/usage-examples.md)
   * [Tech Stack](plugins/tech-stack/README.md)
     * [TypeScript Best Practices](plugins/tech-stack/typescript-best-practices.md)
+  * [Respond Concisely](plugins/respond-concisely/README.md)
 * [Concepts](concepts.md)
 * [Best Practices](best-practices.md)
 * [Reference](reference/README.md)

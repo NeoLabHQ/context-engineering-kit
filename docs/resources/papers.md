@@ -97,7 +97,17 @@ Comprehensive documentation of all academic papers that inform the Context Engin
 
 - [Prompting Science Report 3](https://arxiv.org/abs/2508.00614) - Evidence-based prompt engineering
 
-**Note**: The plugin also references Meincke et al.'s persuasion principles research (2025a, published on SSRN), which demonstrates that classic persuasion principles (authority, commitment, unity, etc.) can increase AI compliance rates from 33% to 72%.
+**Note**: The `prompt-engineering` skill takes its seven persuasion principles, such as authority and commitment, from a [study by Meincke et al.](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179) (2025, published on SSRN). The study measured whether the model GPT-4o mini gives in to requests that it should refuse, such as a request to insult the user. It did so for 33% of the requests without a persuasion principle and for 72% with one. The study did not test whether agents follow project rules.
+
+### Writing Rules (Respond Concisely, SDD and Customaize Agent Plugins)
+
+These sources inform the rules on how agents write. [Writing and Documentation](#writing-and-documentation) says what each source gave. None of the sources tested writing rules like these on coding agents.
+
+- [Do Coding Agents Follow AGENTS.md?](https://arxiv.org/abs/2611.04367) - How to word a rule
+- [Anthropic's Claude Fable 5.2 guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2) - Replies, reports, documentation and skill rules
+- [ASD-STE100](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) - Sentences and names
+- [The Science of Scientific Writing](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf) - Order of information
+- [Why Academics Stink at Writing](https://davidlabaree.com/2021/07/08/pinker-why-academics-stink-at-writing/) - Terms and examples
 
 ### Docs Plugin
 
@@ -1243,11 +1253,38 @@ Part of the "Prompting Science" research series that informs evidence-based prom
 - Findings suggest that benchmark performance may not capture all aspects of prompt effectiveness
 - Individual question-level variation remains an open research question
 
-**Note**: This paper references related work by the same authors on persuasion principles and AI compliance (Meincke et al. 2025a), which found that classic persuasion principles (authority, commitment, unity, etc.) can increase AI compliance rates from 33% to 72%. That work is published separately and informed the prompt engineering techniques discussed in the Customaize Agent plugin.
+**Note**: The same research group published a separate [study of persuasion principles](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179) (Meincke et al. 2025), which the authors' lab also [summarizes](https://gail.wharton.upenn.edu/research-and-insights/persuading-llms-initial-study/). It measured whether the model GPT-4o mini gives in to requests that it should refuse, such as a request to explain how to make a regulated drug. The model gave in to 33% of the requests without a principle and to 72% with one. The study did not test whether agents follow project rules. The `prompt-engineering` skill uses its seven principles.
+
+---
+
+### [Do Coding Agents Follow AGENTS.md? The Effect of Policy Wording on Instruction Compliance](https://arxiv.org/abs/2611.04367)
+
+**Citation**: Tsuchida et al. (2026). "Do Coding Agents Follow AGENTS.md? The Effect of Policy Wording on Instruction Compliance." arXiv 2611.04367.
+
+The study added one rule to the instruction file of 86 programming tasks: put the comment `# @tracked` in every Python function that you change. The authors worded the rule in different ways, such as a direct order ("Add the comment...") and an "if" sentence ("If you add or modify..., add..."). The table shows the share of sessions in which every changed function had the comment.
+
+| Model | Direct order | Order with a reason | "If" sentence | "Never ... without ..." |
+|-------|--------------|---------------------|---------------|-------------------------|
+| Claude Sonnet 5 | 71.6% | 49.4% | 35.6% | 17.3% |
+| Claude Opus 5 | 78.0% | 77.2% | 64.2% | 70.7% |
+
+The study tested a marker comment, not writing style. It did not test a reason after a "do not".
+
+**What it gave**:
+
+- The new rules are orders or checks.
+- An "if" sentence becomes an order, or a table row that names the case and the action.
+- Skill rules ask for a short reason after each "do not". They do not ask for a reason after every order, because a reason after an order did not help in this study.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer`, `researcher` and `developer` agents), Customaize Agent (`create-skill`, `create-agent`, `prompt-engineering`)
 
 ---
 
 ## Writing and Documentation
+
+The entries below include research articles, standards, guides and course notes. "Reports" means the research reports of the `researcher` agent. "Skill rules" means the rules for skills and agent files in the Customaize Agent plugin.
 
 ### [The Elements of Style](https://en.wikisource.org/wiki/The_Elements_of_Style)
 
@@ -1276,7 +1313,8 @@ Directly informs the `/write-concisely` command. The skill applies Strunk's rule
 
 **Used By Plugins**:
 
-- Docs (`/write-concisely`, `/update-docs`)
+- Docs (`/write-concisely`)
+- Writing rules of Respond Concisely and SDD. Rules 8 and 9 gave "one topic for each paragraph, named in the first sentence" to research reports. Rule 10, on the active voice, gave "name who does each action" to documentation and code comments. Rule 12 gave "say what happens, not how good it is" to replies. Rule 18 gave "end a sentence with the new fact" to research reports.
 
 **Technical Notes**:
 
@@ -1285,6 +1323,236 @@ Directly informs the `/write-concisely` command. The skill applies Strunk's rule
 - Focus on English prose; some rules are language-specific
 - Principles complement rather than contradict modern style guides
 - Original text available on Wikisource for reference
+
+---
+
+### [Claude Fable 5.2 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)
+
+**Citation**: Anthropic. "Prompting Claude Fable 5.2."
+
+**What it gave**:
+
+- The first paragraph of the reply rules, copied word for word.
+- Replies keep apart what was done, what is left and what the reader has to do.
+- Replies, reports and documentation use complete sentences, and words in place of arrows.
+- They explain connected ideas in paragraphs and keep lists for separate items.
+- Reports and skill rules give each sentence one idea.
+- Reports replace labels that the agent made up.
+- Skill rules ask for a reason for each "do not".
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD, Customaize Agent
+
+---
+
+### [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+
+**Citation**: Anthropic. "Prompting best practices."
+
+**What it gave**:
+
+- Skill rules ask for orders that are specific enough to check.
+- Skill rules ask the writer to write for an agent that has not seen the chat, the notes or the files.
+
+**Used By Plugins**:
+
+- Customaize Agent
+
+---
+
+### [Prompt audit](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/prompt-audit.md)
+
+**Citation**: Anthropic. "Prompt audit", a file of the Claude API skill.
+
+**What it gave**:
+
+- Skill rules ask for specific orders, a reason for each "do not", and a check that shows that the task is done.
+- Skill rules ask for Good examples that obey every rule of the file.
+- Skill rules delete an old rule that a new rule replaces.
+- Replies, reports and documentation use complete sentences.
+- The rules do not apply one simplified English standard to all writing.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD, Customaize Agent
+
+---
+
+### [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/)
+
+**Citation**: Hallie, Lydia (2026). "Rethinking Claude Code best practices."
+
+**What it gave**:
+
+- Rules use normal letter case. The article says that Claude applies rules with IMPORTANT and MUST in capital letters too widely.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD, Customaize Agent
+
+---
+
+### [ASD-STE100 Simplified Technical English, Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf)
+
+**Citation**: ASD. A standard for simple English in aircraft manuals.
+
+**What it gave**:
+
+- One name for each thing, repeated where "it" could mean two things.
+- One idea in each sentence, and at most three nouns in a row.
+- Complete sentences, with words such as "because" between connected ideas.
+- One topic for each paragraph of a report.
+- A requirement or warning stands before the step it applies to.
+- A concrete reason in a code comment.
+- Documentation names who does each action.
+- Skill rules ask for orders that are specific enough to check.
+- Skill rules ask for a short reason for each "do not".
+- The rules borrow these habits only. They do not name the standard or use its word limits.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD, Customaize Agent
+
+---
+
+### [The Science of Scientific Writing](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf)
+
+**Citation**: Gopen, George D. and Judith A. Swan (1990). American Scientist.
+
+**What it gave**:
+
+- Reports start each sentence with something the reader already knows and end with the new fact.
+
+**Used By Plugins**:
+
+- SDD (`researcher`)
+
+---
+
+### [Why Academics Stink at Writing](https://davidlabaree.com/2021/07/08/pinker-why-academics-stink-at-writing/)
+
+**Citation**: Pinker, Steven (2014). The Chronicle of Higher Education. The link is a reprint.
+
+**What it gave**:
+
+- Explain a term in a few words.
+- Give an example for an abstract term.
+- Say what each tool, product and benchmark is.
+- Write out the steps that the reader does not know yet.
+- Mark what was not checked.
+- Show what a study tested.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer`, `researcher`)
+
+---
+
+### [Plain language guidelines](https://github.com/GSA/plainlanguage.gov/tree/main/_pages/guidelines)
+
+**Citation**: US General Services Administration. The guidelines of plainlanguage.gov.
+
+**What it gave**:
+
+- Start with the main answer.
+- Replace a term before you define it.
+- Word each heading of a document as a task or a question.
+- Repeat a name where "it" or "this" could mean two things.
+- Name who does each action.
+- Give an example for each rule or feature.
+- Connect ideas with words such as "because".
+- Name the topic of a paragraph in its first sentence.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD, Customaize Agent
+
+---
+
+### [Diátaxis](https://diataxis.fr/)
+
+**Citation**: Procida, Daniele. A guide to the structure of documentation, with pages on [how-to guides](https://diataxis.fr/how-to-guides/), [reference](https://diataxis.fr/reference/) and the [four kinds of document](https://diataxis.fr/compass/).
+
+**What it gave**:
+
+- Link to side material instead of including it.
+- Keep steps, facts to look up and background in separate sections.
+- Word headings as tasks.
+- Say when to change a setting.
+
+**Used By Plugins**:
+
+- SDD (`tech-writer`)
+
+---
+
+### [Google Technical Writing One](https://developers.google.com/tech-writing/one)
+
+**Citation**: Google. A course, with lessons on [audience](https://developers.google.com/tech-writing/one/audience), [documents](https://developers.google.com/tech-writing/one/documents), [words](https://developers.google.com/tech-writing/one/words), [paragraphs](https://developers.google.com/tech-writing/one/paragraphs) and [active voice](https://developers.google.com/tech-writing/one/active-voice).
+
+**What it gave**:
+
+- Write what the reader needs, minus what the reader knows.
+- Say what the document does not cover.
+- Put a requirement before the step that needs it.
+- Repeat a name where a pronoun could mean two things.
+- Write out the steps that the reader does not know yet.
+- Name who does each action.
+- Give each paragraph of a report one topic.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD, Customaize Agent
+
+---
+
+### [Google developer documentation style guide: Timeless documentation](https://developers.google.com/style/timeless-documentation)
+
+**Citation**: Google.
+
+**What it gave**:
+
+- Documentation describes how the project works now, and leaves what changed to the release notes.
+
+**Used By Plugins**:
+
+- SDD (`tech-writer`)
+
+---
+
+### [Lecture notes on comments](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=comments)
+
+**Citation**: Ousterhout, John (2018). Stanford course CS 190.
+
+**What it gave**:
+
+- Comment on what the code does not show.
+- Say what a long block achieves, whether a range includes its last value, what has to stay true, and which other code has to change too.
+- Say how to choose the value of a setting, in comments and in documentation.
+- Say who has to act.
+
+**Used By Plugins**:
+
+- SDD (`developer`, `tech-writer`)
+
+---
+
+### [Google Python Style Guide and C++ Style Guide](https://google.github.io/styleguide/pyguide.html)
+
+**Citation**: Google. The [Python guide](https://google.github.io/styleguide/pyguide.html) and the [C++ guide](https://google.github.io/styleguide/cppguide.html).
+
+**What it gave**:
+
+- The reader of a comment knows the programming language.
+- Comment on what a long block achieves.
+- Comment on what has to stay true.
+- Give a concrete reason.
+- Say who has to act.
+
+**Used By Plugins**:
+
+- SDD (`developer`)
 
 ---
 

@@ -34,7 +34,7 @@ After implementing new features or refactoring existing code, documentation must
 
 ## Goal
 
-Ensure all code changes are properly documented with clear, maintainable documentation that helps users accomplish real tasks.
+Document the code changes that a reader needs to know about. Write clear, maintainable documentation that answers the reader's question and helps users accomplish real tasks.
 
 ## Important Constraints
 
@@ -156,7 +156,7 @@ If there are multiple changed files or significant documentation needs, use spec
      - **Documentation tasks**: List from analysis agent
      - **Guidance**: Read Tech Writer Agent @/plugins/sdd/agents/tech-writer.md for best practices
      - **Resources**: Existing documentation for style reference
-     - **Goal**: Create/update comprehensive documentation
+     - **Goal**: Create/update documentation that answers the reader's question
      - **Constraints**:
        - Follow existing documentation patterns
        - Include working code examples
@@ -167,7 +167,7 @@ If there are multiple changed files or significant documentation needs, use spec
    - Launch `sdd:tech-writer` agents again for quality review
    - Provide:
      - **Context**: Original changes + new documentation created
-     - **Goal**: Verify documentation quality and completeness
+     - **Goal**: Verify that the documentation is accurate and answers the reader's question
      - **Review criteria**:
        - All user-facing changes are documented
        - Code examples are accurate and work
@@ -290,7 +290,7 @@ Your task:
 4. Verify no conflicts with existing documentation
 
 Output:
-- PASS: Documentation is complete and high quality ✅
+- PASS: Documentation is accurate and answers the reader's question ✅
 - ISSUES: List specific problems that need to be fixed
 ```
 
