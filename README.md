@@ -29,16 +29,6 @@ The marketplace is based on prompts our company's developers have used daily for
 - **Scientifically proven** - Plugins are based on proven techniques and patterns validated by reputable benchmarks and studies.
 - **Open-Standards** - Skills are based on [agentskills.io](https://agentskills.io) specification. The [SDD](https://neolab.gitbook.io/cek/plugins/sdd) plugin is based on the **Arc42** specification standard for software development documentation.
 
-## News
-
-Updates from key releases:
-
-- **v3.1.0:** Improved [Spec-Driven Development plugin](https://neolab.gitbook.io/cek/plugins/sdd) generated code quality by embedding DDD/SOLID rules in the developer agent and adding a dedicated code-reviewer agent that applies functional and OOP best-practices rules together with Muda waste analysis to reduce code complexity and duplication.
-- **v3.0.0:** Added support for AMP and Hermes agents. [Tech Stack plugin](https://neolab.gitbook.io/cek/plugins/tech-stack) now automatically injects typescript best practices when agent reads or writes TypeScript files.
-- **v2.2.0:** [Subagent-Driven Development plugin](https://neolab.gitbook.io/cek/plugins/sadd) now works as a distilled version of [SDD plugin](https://neolab.gitbook.io/cek/plugins/sdd) using meta-judge and judge sub-agents for specification generation on the fly and in parallel to implementation. [DDD plugin](https://neolab.gitbook.io/cek/plugins/ddd) now includes Clean Architecture, DDD, SOLID, Functional Programming, and other pattern examples as rules that are automatically added to the context during code writing.
-- **v2.1.0:** [Spec-Driven Development plugin](https://neolab.gitbook.io/cek/plugins/sdd) agents include high-level code quality guidelines from [DDD plugin](https://neolab.gitbook.io/cek/plugins/ddd).
-- **v2.0.0:** [Spec-Driven Development plugin](https://neolab.gitbook.io/cek/plugins/sdd) was rewritten from scratch. It is now able to produce working code in 99% of cases on real-life production projects!
-
 ## Quick Start
 
 ### Step 1: Install Marketplace and Plugins

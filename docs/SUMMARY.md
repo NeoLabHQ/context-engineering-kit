@@ -114,5 +114,4 @@
 * [Resources](resources/README.md)
   * [Research Papers](resources/papers.md)
   * [Related Projects](resources/related-projects.md)
-  * [Third-Party Notices](resources/third-party-notices.md)
 * [GitHub](https://github.com/NeoLabHQ/context-engineering-kit)
