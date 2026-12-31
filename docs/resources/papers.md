@@ -104,16 +104,22 @@ Comprehensive documentation of all academic papers that inform the Context Engin
 These sources inform the rules on how agents write. [Writing and Documentation](#writing-and-documentation) says what each source gave. None of the sources tested writing rules like these on coding agents.
 
 - [Do Coding Agents Follow AGENTS.md?](https://arxiv.org/abs/2611.04367) - How to word a rule
-- [Anthropic's Claude Fable 5.2 guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2) - Replies, reports, documentation and skill rules
-- [ASD-STE100](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) - Sentences and names
+- Anthropic's [Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Fable 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5) and [Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) guides - Replies, reports, documentation and the final report
+- [ASD-STE100](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) - Sentences, names and limits
+- [The Elements of Style](https://www.gutenberg.org/ebooks/37134) - Paragraphs and wording
+- [Plain language guidelines](https://github.com/GSA/plainlanguage.gov/tree/main/_pages/guidelines) - Reader, order, words and format
 - [The Science of Scientific Writing](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf) - Order of information
 - [Why Academics Stink at Writing](https://davidlabaree.com/2021/07/08/pinker-why-academics-stink-at-writing/) - Terms and examples
+- [Diátaxis](https://diataxis.fr/), Google's [course](https://developers.google.com/tech-writing/one) and [style guide](https://developers.google.com/style), and [How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/) - Documentation and reports
+- [Lecture notes on comments](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=comments), Google's [Python](https://google.github.io/styleguide/pyguide.html) and [C++](https://google.github.io/styleguide/cppguide.html) guides and the [Linux kernel coding style](https://docs.kernel.org/process/coding-style.html) - Code comments
+
+The skills and plugins whose text the kit copied or adapted, such as `ce-noslop` and Matt Pocock's skills, are credited in [Related Projects](./related-projects.md).
 
 ### Docs Plugin
 
 **Primary References**:
 
-- [The Elements of Style](https://en.wikisource.org/wiki/The_Elements_of_Style) - Classic writing manual for concise prose
+- [The Elements of Style](https://www.gutenberg.org/ebooks/37134) - Classic writing manual for concise prose
 
 ---
 
@@ -1286,11 +1292,13 @@ The study tested a marker comment, not writing style. It did not test a reason a
 
 The entries below include research articles, standards, guides and course notes. "Reports" means the research reports of the `researcher` agent. "Skill rules" means the rules for skills and agent files in the Customaize Agent plugin.
 
-### [The Elements of Style](https://en.wikisource.org/wiki/The_Elements_of_Style)
+### [The Elements of Style](https://www.gutenberg.org/ebooks/37134)
 
-**Citation**: Strunk, William Jr. (1918). "The Elements of Style." Ithaca, NY: W.P. Humphrey. (Revised by E.B. White, 1959)
+**Citation**: Strunk, William Jr. (1920). "The Elements of Style." New York: Harcourt, Brace and Company. (Later revised by E.B. White, 1959; the kit does not use the revision.)
 
-The Elements of Style is the foundational reference for clear, concise English prose. Originally written by William Strunk Jr. as a brief guide for his Cornell University English students, the book distills effective writing into essential principles that eliminate wordiness and strengthen expression.
+**License**: Public domain in the USA.
+
+The Elements of Style is a short guide to clear, concise English prose. William Strunk Jr. wrote it for his students at Cornell University.
 
 Core principles:
 
@@ -1301,6 +1309,8 @@ Core principles:
 5. **Keep related words together** - Proximity signals relationship
 6. **Place emphatic words at end** - Sentence endings carry weight
 
+**What it gave**: The rules for replies, documentation and research reports on paragraphs, active voice, positive and concrete statements, needless words, word order and often misused words, with examples.
+
 **Key Results**:
 
 - Remained in continuous print for over 100 years
@@ -1309,20 +1319,20 @@ Core principles:
 - Adopted by universities, publishers, and style guides worldwide
 
 **Relevance to CEK**:
-Directly informs the `/write-concisely` command. The skill applies Strunk's rules to automatically improve documentation clarity and reduce word count while maintaining meaning.
+The `/write-concisely` command holds the text of the book and applies its rules to documentation.
 
 **Used By Plugins**:
 
 - Docs (`/write-concisely`)
-- Writing rules of Respond Concisely and SDD. Rules 8 and 9 gave "one topic for each paragraph, named in the first sentence" to research reports. Rule 10, on the active voice, gave "name who does each action" to documentation and code comments. Rule 12 gave "say what happens, not how good it is" to replies. Rule 18 gave "end a sentence with the new fact" to research reports.
+- Writing rules of Respond Concisely and SDD
 
 **Technical Notes**:
 
-- Public domain text (1918 edition)
+- Public domain text (1920 edition)
 - Rules are prescriptive but widely accepted
 - Focus on English prose; some rules are language-specific
 - Principles complement rather than contradict modern style guides
-- Original text available on Wikisource for reference
+- Original text available on Project Gutenberg for reference
 
 ---
 
@@ -1330,19 +1340,41 @@ Directly informs the `/write-concisely` command. The skill applies Strunk's rule
 
 **Citation**: Anthropic. "Prompting Claude Fable 5.2."
 
-**What it gave**:
+**License**: The page names no license. The kit copied two whole paragraphs and some short quotes from it. The copied paragraphs also stand in the [model migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md), which is under Apache 2.0 (see [Third-Party Notices](./third-party-notices.md)).
 
-- The first paragraph of the reply rules, copied word for word.
-- Replies keep apart what was done, what is left and what the reader has to do.
-- Replies, reports and documentation use complete sentences, and words in place of arrows.
-- They explain connected ideas in paragraphs and keep lists for separate items.
-- Reports and skill rules give each sentence one idea.
-- Reports replace labels that the agent made up.
-- Skill rules ask for a reason for each "do not".
+**What it gave**: The first two paragraphs of the reply rules, and rules on self-contained text, key points first, invented labels and rigid style limits. The rules for skills, agent files and prompts took one short quote, the example on when to use "never", through the report [how-to-write-system-prompts.md](https://github.com/NeoLabHQ/context-engineering-kit/blob/2487d2f/.specs/resources/how-to-write-system-prompts.md).
 
 **Used By Plugins**:
 
-- Respond Concisely, SDD, Customaize Agent
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents), Customaize Agent
+
+---
+
+### [Claude Fable 5 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5)
+
+**Citation**: Anthropic. "Prompting Claude Fable 5."
+
+**License**: The page names no license. The kit copied every sentence of two paragraphs, on leading with the outcome and on the final message after long work, and placed them in several files. It also copied other single sentences. The copied text also stands in the [model migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md), which is under Apache 2.0 (see [Third-Party Notices](./third-party-notices.md)).
+
+**What it gave**: Rules for the final message after long work: the outcome first, only proven claims, one recommendation and short text through selection.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents), `/implement-task`
+
+---
+
+### [Claude Opus 5.6 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
+
+**Citation**: Anthropic. "Prompting Claude Opus 5.6."
+
+**License**: The page names no license. The kit copied a whole paragraph of two sentences, on updates during the work, most of the paragraph on length limits, and other sentences. The copied text also stands in the [model migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md), which is under Apache 2.0 (see [Third-Party Notices](./third-party-notices.md)).
+
+**What it gave**: Rules on updates during the work, length limits, quotes and code in lists, and time estimates.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents)
 
 ---
 
@@ -1361,17 +1393,13 @@ Directly informs the `/write-concisely` command. The skill applies Strunk's rule
 
 ---
 
-### [Prompt audit](https://github.com/anthropics/skills/blob/main/skills/claude-api/shared/prompt-audit.md)
+### [Prompt audit](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md)
 
 **Citation**: Anthropic. "Prompt audit", a file of the Claude API skill.
 
-**What it gave**:
+**License**: Apache 2.0, Copyright 2026 Anthropic, PBC. The kit changed the text. See [Third-Party Notices](./third-party-notices.md).
 
-- Skill rules ask for specific orders, a reason for each "do not", and a check that shows that the task is done.
-- Skill rules ask for Good examples that obey every rule of the file.
-- Skill rules delete an old rule that a new rule replaces.
-- Replies, reports and documentation use complete sentences.
-- The rules do not apply one simplified English standard to all writing.
+**What it gave**: Rules that remove outdated, vague, contradicting and too strong instructions from skills, agent files and prompts.
 
 **Used By Plugins**:
 
@@ -1395,91 +1423,67 @@ Directly informs the `/write-concisely` command. The skill applies Strunk's rule
 
 ### [ASD-STE100 Simplified Technical English, Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf)
 
-**Citation**: ASD. A standard for simple English in aircraft manuals.
+**Citation**: AeroSpace, Security and Defence Industries Association of Europe (ASD). A standard for simple English in aircraft manuals.
 
-**What it gave**:
+**License**: Copyright ASD. Copying needs written authority, so the kit used it only through its own words and one short quote.
 
-- One name for each thing, repeated where "it" could mean two things.
-- One idea in each sentence, and at most three nouns in a row.
-- Complete sentences, with words such as "because" between connected ideas.
-- One topic for each paragraph of a report.
-- A requirement or warning stands before the step it applies to.
-- A concrete reason in a code comment.
-- Documentation names who does each action.
-- Skill rules ask for orders that are specific enough to check.
-- Skill rules ask for a short reason for each "do not".
-- The rules borrow these habits only. They do not name the standard or use its word limits.
+**What it gave**: Rules on one name for each thing, verbs, sentences, warnings and lists, and the preferred limits for sentences, paragraphs and groups of nouns. The kit does not use its approved word list.
 
 **Used By Plugins**:
 
-- Respond Concisely, SDD, Customaize Agent
+- Respond Concisely, SDD (`tech-writer`, `researcher` and `developer` agents), Customaize Agent
 
 ---
 
 ### [The Science of Scientific Writing](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf)
 
-**Citation**: Gopen, George D. and Judith A. Swan (1990). American Scientist.
+**Citation**: Gopen, George D. and Judith A. Swan (1990). "The Science of Scientific Writing." American Scientist.
 
-**What it gave**:
+**License**: Copyright Sigma Xi. The kit used it only through its own words and short quotes.
 
-- Reports start each sentence with something the reader already knows and end with the new fact.
+**What it gave**: Rules on the order of a sentence: context and known information first, the new fact at the end, and the subject close to its verb.
 
 **Used By Plugins**:
 
-- SDD (`researcher`)
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents)
 
 ---
 
 ### [Why Academics Stink at Writing](https://davidlabaree.com/2021/07/08/pinker-why-academics-stink-at-writing/)
 
-**Citation**: Pinker, Steven (2014). The Chronicle of Higher Education. The link is a reprint.
+**Citation**: Pinker, Steven (2014). "Why Academics Stink at Writing." The Chronicle of Higher Education. The link is a reprint.
 
-**What it gave**:
+**License**: The reprint names no license. The kit used it only through its own words and short quotes.
 
-- Explain a term in a few words.
-- Give an example for an abstract term.
-- Say what each tool, product and benchmark is.
-- Write out the steps that the reader does not know yet.
-- Mark what was not checked.
-- Show what a study tested.
+**What it gave**: Rules on what a reader does not know: terms, abbreviations, private shorthand, examples, hedges and text about the text.
 
 **Used By Plugins**:
 
-- Respond Concisely, SDD (`tech-writer`, `researcher`)
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents)
 
 ---
 
-### [Plain language guidelines](https://github.com/GSA/plainlanguage.gov/tree/main/_pages/guidelines)
+### [Plain language guidelines and word list](https://github.com/GSA/plainlanguage.gov/tree/main/_pages/guidelines)
 
-**Citation**: US General Services Administration. The guidelines of plainlanguage.gov.
+**Citation**: US General Services Administration. The guidelines of plainlanguage.gov, with the [word list](https://github.com/GSA/plainlanguage.gov/blob/main/_pages/guidelines/words/use-simple-words-phrases.md) "Use simple words and phrases."
 
-**What it gave**:
+**License**: Public domain in the USA, and CC0 1.0 elsewhere. The kit changed some of the text. Neither the US government nor its agencies endorse this kit.
 
-- Start with the main answer.
-- Replace a term before you define it.
-- Word each heading of a document as a task or a question.
-- Repeat a name where "it" or "this" could mean two things.
-- Name who does each action.
-- Give an example for each rule or feature.
-- Connect ideas with words such as "because".
-- Name the topic of a paragraph in its first sentence.
+**What it gave**: Rules on the reader, the order, the words and the format of a text, and a table of preferred words.
 
 **Used By Plugins**:
 
-- Respond Concisely, SDD, Customaize Agent
+- Respond Concisely, SDD (`tech-writer`, `researcher` and `developer` agents), Customaize Agent
 
 ---
 
 ### [Diátaxis](https://diataxis.fr/)
 
-**Citation**: Procida, Daniele. A guide to the structure of documentation, with pages on [how-to guides](https://diataxis.fr/how-to-guides/), [reference](https://diataxis.fr/reference/) and the [four kinds of document](https://diataxis.fr/compass/).
+**Citation**: Procida, Daniele. "Diátaxis", a guide to the structure of documentation, with pages on [how-to guides](https://diataxis.fr/how-to-guides/), [tutorials](https://diataxis.fr/tutorials/), [reference](https://diataxis.fr/reference/), [explanation](https://diataxis.fr/explanation/) and [how to choose](https://diataxis.fr/compass/).
 
-**What it gave**:
+**License**: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The kit used it only through its own words and short quotes.
 
-- Link to side material instead of including it.
-- Keep steps, facts to look up and background in separate sections.
-- Word headings as tasks.
-- Say when to change a setting.
+**What it gave**: The four kinds of document, how to write each one, and what does not belong in it.
 
 **Used By Plugins**:
 
@@ -1489,31 +1493,25 @@ Directly informs the `/write-concisely` command. The skill applies Strunk's rule
 
 ### [Google Technical Writing One](https://developers.google.com/tech-writing/one)
 
-**Citation**: Google. A course, with lessons on [audience](https://developers.google.com/tech-writing/one/audience), [documents](https://developers.google.com/tech-writing/one/documents), [words](https://developers.google.com/tech-writing/one/words), [paragraphs](https://developers.google.com/tech-writing/one/paragraphs) and [active voice](https://developers.google.com/tech-writing/one/active-voice).
+**Citation**: Google. "Technical Writing One", a course.
 
-**What it gave**:
+**License**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The kit changed the text.
 
-- Write what the reader needs, minus what the reader knows.
-- Say what the document does not cover.
-- Put a requirement before the step that needs it.
-- Repeat a name where a pronoun could mean two things.
-- Write out the steps that the reader does not know yet.
-- Name who does each action.
-- Give each paragraph of a report one topic.
+**What it gave**: Rules on the audience, the scope, new terms, active voice, short sentences, lists, tables and paragraphs.
 
 **Used By Plugins**:
 
-- Respond Concisely, SDD, Customaize Agent
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents), Customaize Agent
 
 ---
 
-### [Google developer documentation style guide: Timeless documentation](https://developers.google.com/style/timeless-documentation)
+### [Google developer documentation style guide](https://developers.google.com/style)
 
-**Citation**: Google.
+**Citation**: Google. "Google developer documentation style guide."
 
-**What it gave**:
+**License**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The kit changed the text.
 
-- Documentation describes how the project works now, and leaves what changed to the release notes.
+**What it gave**: Rules on text that stays true over time, steps, headings, links, examples and the format of technical text.
 
 **Used By Plugins**:
 
@@ -1521,38 +1519,73 @@ Directly informs the `/write-concisely` command. The skill applies Strunk's rule
 
 ---
 
-### [Lecture notes on comments](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=comments)
+### [How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/)
 
-**Citation**: Ousterhout, John (2018). Stanford course CS 190.
+**Citation**: Nielsen, Jakob (1997). "How Users Read on the Web." Nielsen Norman Group.
 
-**What it gave**:
+**License**: Copyright Nielsen Norman Group. The kit used it only through its own words and two numbers from the article.
 
-- Comment on what the code does not show.
-- Say what a long block achieves, whether a range includes its last value, what has to stay true, and which other code has to change too.
-- Say how to choose the value of a setting, in comments and in documentation.
-- Say who has to act.
+**What it gave**: Rules for readers who scan a page: highlighted words, meaningful headings, one idea in a paragraph and the conclusion first.
 
 **Used By Plugins**:
 
-- SDD (`developer`, `tech-writer`)
+- SDD (`tech-writer` and `researcher` agents)
+
+---
+
+### [Lecture notes on comments](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=comments)
+
+**Citation**: Ousterhout, John (2018). Lecture notes on comments, Stanford course CS 190.
+
+**License**: The page states no license. The kit used it only through its own words and short quotes.
+
+**What it gave**: Rules on comments that repeat the code or miss what is not obvious, the level of detail, and where a comment belongs.
+
+**Used By Plugins**:
+
+- SDD (`developer` and `tech-writer` agents)
 
 ---
 
 ### [Google Python Style Guide and C++ Style Guide](https://google.github.io/styleguide/pyguide.html)
 
-**Citation**: Google. The [Python guide](https://google.github.io/styleguide/pyguide.html) and the [C++ guide](https://google.github.io/styleguide/cppguide.html).
+**Citation**: Google. The [Python Style Guide](https://google.github.io/styleguide/pyguide.html) and the [C++ Style Guide](https://google.github.io/styleguide/cppguide.html).
 
-**What it gave**:
+**License**: [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), code samples Apache 2.0. The kit changed some of the text. See [Third-Party Notices](./third-party-notices.md).
 
-- The reader of a comment knows the programming language.
-- Comment on what a long block achieves.
-- Comment on what has to stay true.
-- Give a concrete reason.
-- Say who has to act.
+**What it gave**: Rules and examples for comments on files, classes, functions, variables and tricky code.
 
 **Used By Plugins**:
 
 - SDD (`developer`)
+
+---
+
+### [Linux kernel coding style](https://docs.kernel.org/process/coding-style.html)
+
+**Citation**: The Linux kernel developers. "Linux kernel coding style", section "Commenting".
+
+**License**: GPL-2.0 only. The kit used it only through its own words and one short quote.
+
+**What it gave**: Rules on saying what a function does rather than how, and on too many comments.
+
+**Used By Plugins**:
+
+- SDD (`developer`)
+
+---
+
+### [How to write agent files and system prompts](https://github.com/NeoLabHQ/context-engineering-kit/blob/2487d2f/.specs/resources/how-to-write-agent.md)
+
+**Citation**: Context Engineering Kit. Two research reports, [how-to-write-agent.md](https://github.com/NeoLabHQ/context-engineering-kit/blob/2487d2f/.specs/resources/how-to-write-agent.md) and [how-to-write-system-prompts.md](https://github.com/NeoLabHQ/context-engineering-kit/blob/2487d2f/.specs/resources/how-to-write-system-prompts.md).
+
+**License**: GPL-3.0, the license of this repository, for their own words. Their quotes keep the license of their origin.
+
+**What it gave**: Rules on how to word an order so that an agent follows it, and how to brief a sub-agent.
+
+**Used By Plugins**:
+
+- Customaize Agent, SDD (`researcher`)
 
 ---
 

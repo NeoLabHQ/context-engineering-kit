@@ -440,7 +440,7 @@ All baseline failures resolved.
 
 ```bash
 # Spec-driven skill development workflow
-> /sdd:02-spec  # Define skill requirements
+> /add-task "skill for spec-driven work"  # Define skill requirements
 
 # Spec output defines:
 # - Skill purpose and triggers
@@ -455,7 +455,7 @@ All baseline failures resolved.
 
 # Testing verifies against spec requirements
 
-> /sdd:05-document
+> /update-docs
 ```
 
 ---

@@ -10,6 +10,8 @@ This plugin makes Claude Code write replies that you can follow without having w
 - Claude marks what it did not check, such as a fix that it did not test.
 - Claude leaves out side facts, which are facts that do not change what you understand, decide or do. An unrelated detail that Claude noticed in another file is one example.
 - Claude keeps the explanations, such as why an error happened.
+- Claude prefers short sentences and common words, such as "use" for "utilize".
+- When Claude asks you to decide, it says what each choice changes for you.
 
 For example, a reply about a fixed login bug changes like this.
 
@@ -66,6 +68,8 @@ Concise is an output style built into Claude Code. It makes replies shorter: Cla
 This plugin aims at replies that are easy to follow. It removes side facts and keeps the explanations, so a reply can be longer than a Concise one. To use Concise instead, disable this plugin and run `/output-style concise`.
 
 ## Use it without the plugin
+
+The style is long, about 13,500 words, and your agent reads all of it in every session. Codex reads at most 32 KiB of `AGENTS.md` files by default, which is less than half of the style. In Codex, set [`project_doc_max_bytes`](https://github.com/openai/codex/blob/main/codex-rs/config/src/config_toml.rs) to at least `131072` first.
 
 Give your agent this prompt:
 

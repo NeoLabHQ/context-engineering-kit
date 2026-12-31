@@ -56,7 +56,9 @@ Agent should follow rules that applied to .specs/research/* files. For example: 
 
 ### Report structure
 
-Tell the writing agent to read the section `### Report Structure` in `plugins/sdd/agents/researcher.md` before it writes. Tell it to follow the template, the checklist and the examples in that section, and to skip the rest of that file. Give each report one question to answer.
+Tell the writing agent to read the section `### Report Structure` in `plugins/sdd/agents/researcher.md` before it writes. Tell it to follow the template and every rule in that section: the checklists, the paragraphs, the tables and the examples under all of its headings. Tell it to skip the rest of that file. Where the section asks for a scratchpad, the agent uses a file in `.specs/scratchpad/`. Give each report one question to answer.
+
+Give the judge of the report the same section as its standard, and ask it to check the report against every rule there.
 
 Tell the agent where the content that this skill asks for goes:
 

@@ -108,7 +108,7 @@ Refine a draft task specification into a fully planned, implementation-ready tas
 
 Three analysis agents run **in parallel**, each at the run's baseline model tier and each with its own judge validation:
 
-- **Phase 2a: Research** (`researcher` agent) — Gathers relevant resources, documentation, and libraries. Creates or updates a reusable skill file in `.claude/skills/`.
+- **Phase 2a: Research** (`researcher` agent) — Gathers relevant resources, documentation, and libraries. Creates or updates a reusable skill file in `.claude/skills/`, written by the agent's rules for skills.
 - **Phase 2b: Codebase Impact Analysis** (`code-explorer` agent) — Identifies affected files, interfaces, and integration points. Produces an analysis file in `.specs/analysis/`.
 - **Phase 2c: Business Analysis** (`business-analyst` agent) — Refines the task description (scope, user scenarios) and writes the single `## Acceptance Criteria` section.
 
@@ -164,6 +164,8 @@ Each of the five phases is followed by one LLM-as-Judge validation, run by the s
 | Judge 2c | Description, criteria quality, scenarios, scope, rubric quality, coverage completeness, test strategy coverage | 7 |
 | Judge 3 | Solution strategy, reference integration, section relevance, expected changes | 4 |
 | Judge 4 | Step quality, success-criteria testability, risk coverage, completeness, dependency accuracy, parallelization, agent/model selection, phase design | 8 |
+
+Judge 2a also checks the skill file against the writing rules that the researcher had to follow. A broken rule lowers the score of the rubric dimension that it affects.
 
 Verdicts:
 

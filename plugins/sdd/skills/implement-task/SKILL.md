@@ -997,20 +997,60 @@ git mv .specs/tasks/in-progress/$TASK_FILENAME .specs/tasks/done/
 
 ### Final Report
 
-After all implementation phases complete and DoD verification passes:
+After all implementation phases complete and DoD verification passes, write the report in the format below.
+
+#### How to write `### What was built`
+
+The user reads this section first, and often reads only this one. Your final summary is for a reader who didn't see any of the work. Write it as a re-grounding, not a continuation of your working thread: the outcome first, then the one or two things you need from them, each explained as if new.
+
+- **Leave your working vocabulary behind.** The vocabulary you built up while working is yours, not theirs; leave it behind unless you re-introduce it. Phase numbers, step names, labels you made up earlier, scores, model names and iterations belong in the tables further down.
+- **Cover the whole task.** Take the outcome from all phases, not from the last one or from the request that started the task. When the task has several results of equal weight, name all of them. If the task is one part of a larger piece of work that the task file names, say what this part adds and what is left. Never invent either. When nothing uses the result yet, say so.
+- **Leave out what the diff shows.** The user can open the diff, the list of the changed lines. The report exists to explain what the diff cannot show: what was impossible before and is now possible, what was broken and is now fixed, what shape changed. Cut any sentence a reader could reconstruct from the diff itself, unless it names a change that the user did not ask for.
+- **Describe a problem by its consequence.** Say what goes wrong, for whom, if the problem is not fixed. The first sentence the user reads about any finding states the consequence and contains no opaque identifier. An identifier is opaque when the reader would have to open the document, the issue tracker, or the code to understand it. Then say in at most two sentences how the problem arises, and use at most two identifiers that need explanation. Say what the code does in place of a symbol, and keep the exact symbol only when the decision depends on it.
+- **Describe a decision by its effect.** Name each decision by its effect on what the user gets, not by its mechanism ("a rerun can't charge an invoice twice", not "idempotency keys"). A technical detail stays when it is itself what the user gets, such as a guarantee of an API. Name what differs between the options, and recommend one.
+- **Keep reports and questions apart.** Make it clear whether you are reporting a completed change, requesting approval, or asking the user to choose. Never imply a proposed fix has already been applied.
+- **Write complete sentences.** Use plain words. Spell out terms instead of abbreviating them. Don't use arrow chains or hyphen-stacked compounds - the reader doesn't have the context to decode them.
+- **Explain each name.** When you mention files, features, commits, flags, or other identifiers, give each one its own plain-language clause saying what it is or what changed - never pack several into one parenthesized run or slash-separated list. If a report of a sub-agent gives you only a bare identifier, look it up before you pass it on: in the task file, or by asking the sub-agent. Do not open implementation files yourself.
+- **Be complete about what matters.** Mention everything important that you assumed, and each change in the reports of your sub-agents that the user did not ask for. Leave out routine steps.
+- **Report only what you can prove.** Audit each claim against a report of your sub-agents. Report outcomes faithfully: if tests or anything else important failed, say so with the output; if a step was skipped, or something important was not read or tested, say that; when something is done and verified, state it plainly without hedging. If a check could not run, say which one and why instead of reporting the change as done. If a part could not be finished, state plainly what's missing and why. Say what a test showed, not only "tests passed".
+- **Stay short by selection.** Drop details that don't change what the reader would do next. If you have to choose between short and clear, choose clear. Size the text by what the user still has to work out, not by the number of changed lines.
+
+**Bad:**
+
+> **What you can do now:** Phase 2 passed at 3.6/5 after an opus re-dispatch. `reset.ts`/`mailer.ts` done, token TTL → 1h.
+>
+> **Still open:** One finding accepted under the discretion rule.
+
+**Good:**
+
+> **What you can do now:** Users who forgot their password can get an email with a link and choose a new password. The link works for one hour.
+>
+> **How to try it:** Start the app with `npm run dev`, open the login page and select "Forgot password". The email appears in the test inbox at `http://localhost:8025`, which catches every email the app sends on your computer.
+>
+> **Still open:** The message for an expired link does not say how to get a new one. Nobody tested what happens when the email server is down. Please choose the address that the emails come from. Until then, the app uses `test@example.com`.
+
+Each pair shows one point of a report. The right side adds the effect that the left side leaves out:
+
+| Instead of | Write |
+|---|---|
+| Added `limits.ts`, changed `login.ts` to call it, and updated two test files. | The login now locks an account for ten minutes after five wrong passwords. |
+| `syncStock()` in `stock.ts:46` has no lock. | The shop can sell more items than it has, because two orders at the same moment overwrite each other's item count. |
+| Please decide about idempotency keys for the charge call. | When the app sends a failed payment again, the customer can pay twice. I suggest a change that prevents this. Should I make it? |
+
+#### Report format
 
 ```markdown
 ## Implementation Summary
 
 ### What was built
 
-[Write this section for the user, who has not seen the work. Use plain words, and say what each file or feature you name is. Take the facts from the task file's `# Description` and from the reports of your sub-agents.]
+[Follow "How to write `### What was built`" above. Take the facts from the task file's `# Description` and from the reports of your sub-agents.]
 
-**What you can do now:** [what the user can do with the result, in one to three sentences]
+**What you can do now:** [what the user can do with the result, in one to three sentences. Then name each change that the user did not ask for]
 
 **How to try it:** [the command to run or the steps to follow, and the result to expect. Take them from the task file or the reports of your sub-agents. For a result that none of them covers, write "No report names a way to try it"]
 
-**Still open:** [what does not work yet, what was not checked, and what the user has to do or decide. Use words the user knows. Include each problem that stays without a fix, accepted ones too. Include each part that may not work as asked. Write "Nothing" for work with no open point]
+**Still open:** [each gap that "Report only what you can prove" tells you to name, and what the user has to do or decide. Use words the user knows. Include each problem that stays without a fix, accepted ones too. Include each part that may not work as asked. Write "Nothing" for work with no open point]
 
 ### Task Status
 - Task Status: `done` ✅
@@ -1046,7 +1086,7 @@ After all implementation phases complete and DoD verification passes:
 
 **Legend:**
 - ✅ PASS - `combined_score >= THRESHOLD`
-- ☑️ ACCEPTED - Score in discretion band `3.0 <= combined_score < THRESHOLD` accepted per the [Iteration Discretion Rule](#iteration-discretion-rule) (outstanding nitpicks listed under Recommendations)
+- ☑️ ACCEPTED - Score in discretion band `3.0 <= combined_score < THRESHOLD` accepted per the [Iteration Discretion Rule](#iteration-discretion-rule) (outstanding nitpicks listed under "Still open")
 - ⚠️ MAX_ITER - Did not pass but MAX_ITERATIONS reached, proceeded anyway
 - ⏭️ SKIPPED - Review skipped (`--skip-reviews`, continue or refine mode); the phase heading carries `[REVIEWED-SKIPPED]`, not `[REVIEWED]`
 
@@ -1061,7 +1101,7 @@ After all implementation phases complete and DoD verification passes:
 - Total implementation phases: X
 - Phases reviewed: Y
 - Passed on first review: Z
-- Accepted below target per Iteration Discretion Rule: U (outstanding nitpicks listed under Recommendations)
+- Accepted below target per Iteration Discretion Rule: U (outstanding nitpicks listed under "Still open")
 - Required fix iterations: W
 - Total iterations across all phases: V
 - Final pass rate: 100%

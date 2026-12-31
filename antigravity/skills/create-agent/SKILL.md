@@ -37,21 +37,7 @@ Agents use a unique format combining **YAML frontmatter** with a **markdown syst
 ```markdown
 ---
 name: agent-identifier
-description: Use this agent when [triggering conditions]. Examples:
-
-<example>
-Context: [Situation description]
-user: "[User request]"
-assistant: "[How assistant should respond and use this agent]"
-<commentary>
-[Why this agent should be triggered]
-</commentary>
-</example>
-
-<example>
-[Additional example...]
-</example>
-
+description: Use this agent when [triggering conditions].
 model: inherit
 color: blue
 tools: ["Read", "Write", "Grep"]
@@ -83,6 +69,7 @@ You are [agent role description]...
 **Length**: 3-50 characters
 **Rules**:
 
+- Unique and descriptive
 - Must start and end with alphanumeric character
 - Only lowercase letters, numbers, and hyphens
 - No underscores, spaces, or special characters
@@ -101,34 +88,20 @@ You are [agent role description]...
 
 **Requirements**:
 
-- Length: 10-5,000 characters (ideal: 200-1,000 with 2-4 examples)
+- Keep to ONE sentence - descriptions load into parent context, every token counts
 - **MUST start with**: "Use this agent when..."
-- **MUST include**: `<example>` blocks showing usage patterns
-- Each example needs: context, user request, assistant response, commentary
-
-**Example Block Format**:
-
-```markdown
-<example>
-Context: [Describe the situation - what led to this interaction]
-user: "[Exact user message or request]"
-assistant: "[How Claude should respond before triggering]"
-<commentary>
-[Explanation of why this agent should be triggered in this scenario]
-</commentary>
-assistant: "[How Claude triggers the agent - 'I'll use the [agent-name] agent...']"
-</example>
-```
+- Do NOT add `<example>` blocks in description - they waste context tokens
 
 **Best Practices for Descriptions**:
 
-- Include 2-4 concrete examples
-- Show both proactive and reactive triggering scenarios
+- Write specific, unambiguous triggering conditions
+- Name both proactive and reactive triggering scenarios
 - Cover different phrasings of the same intent
-- Explain reasoning in commentary
 - Be specific about when NOT to use the agent
 
-#### `model` (Required)
+### Optional Fields
+
+#### `model` (Optional)
 
 **Values**: `inherit`, `sonnet`, `opus`, `haiku`
 **Default**: `inherit` (recommended)
@@ -140,17 +113,15 @@ assistant: "[How Claude triggers the agent - 'I'll use the [agent-name] agent...
 | `sonnet` | Balanced performance | Medium |
 | `opus` | Maximum capability, complex reasoning | Highest |
 
-**Recommendation**: Use `inherit` unless you have a specific reason to override.
+**Recommendation**: Use `inherit` unless you have a specific reason to override, such as the complexity of the task.
 
-#### `color` (Required)
+#### `color` (Optional)
 
 **Purpose**: Visual indicator in UI to distinguish agents
 
-**Values**: `blue`, `cyan`, `green`, `yellow`, `magenta`, `red`
+**Values**: `red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, `cyan`
 
 **Best Practice**: Use different colors for different agents in the same plugin to distinguish them visually.
-
-### Optional Fields
 
 #### `tools` (Optional)
 
@@ -168,6 +139,8 @@ tools: ["Read", "Bash", "Grep"]           # System operations
 **Security Principle**: Only grant tools the agent actually needs.
 
 ## Triggering Patterns
+
+Name the patterns that fit the agent in its description. The `<example>` blocks below show conversations for the test in [Step 6](#step-6-test-triggering).
 
 ### Pattern 1: Explicit Request
 
@@ -240,7 +213,7 @@ assistant: "I'll use the test-quality-analyzer agent to review the tests."
 The system prompt (markdown body after frontmatter) defines agent behavior. Use this proven template:
 
 ```markdown
-You are [role] specializing in [domain].
+You are [role] specializing in [domain]. [Who reads the final message, and what this reader does not see]
 
 **Your Core Responsibilities:**
 1. [Primary responsibility, as a direct order]
@@ -267,6 +240,7 @@ Provide results in this format:
 |------|--------|
 | [Edge case 1] | [What to do] |
 | [Edge case 2] | [What to do] |
+| A step fails | [What to finish, and what to report] |
 
 **Limits:**
 - Do not [action 1], because [reason]
@@ -290,34 +264,156 @@ Provide results in this format:
 | Provide fallbacks | A table row: `\| The prompt names no file \| Ask in your reply which file to check \|` | Assume and proceed |
 | Quality mechanisms | "Quote the line of code that shows each finding" | No verification |
 
-The reader of the system prompt is an agent that has to do the task now. Check the agent file against this list.
+The reader of the system prompt is an agent that has to do the task now. Check the agent file against every rule in this section: the checklists, the tables, the limits and the examples.
+
+**What to put in**
 
 - [ ] Every line is an order, a fact needed to carry out an order, or an example.
-- [ ] Every rule is a direct order. Special cases go into a table that names the case and the action.
-- [ ] Make every order specific enough to check: "Test an empty file and a missing file", not "Test thoroughly".
-- [ ] Write one instruction or one fact in each sentence. An instruction and its short reason can share a sentence.
-- [ ] "Do not" only limits what the agent does.
-- [ ] Give each "do not" a short reason, such as "because the build overwrites this folder".
+- [ ] For each instruction, ask one question: could the model already know this? Keep what only you know: the audience and product, environment facts, the quality bar, tool contracts and mechanics, genuinely hard judgment calls, and the *reasons* behind constraints.
+- [ ] Hunt **no-ops** sentence by sentence, such as "be accurate and helpful". The test: does the sentence change behaviour versus the default? When a sentence fails, delete the whole sentence rather than trim words from it. When you are not sure, run a task with and without the sentence, because the default differs between models.
+- [ ] Leave out what the agent finds by opening one file or running one command, such as the list of folders. Write down what the agent cannot find by looking: the unwritten convention, the reason behind a choice, the trap that no config file shows. A command that a step needs stays in the step.
+- [ ] List facts where training data is stale, such as "There is no `--no-turbopack` flag."
+- [ ] Write for an agent that has not seen this chat, your notes or the files you read. Define jargon immediately and tie it to concrete files or commands.
+- [ ] Name key files by full path, starting at the root of the project.
+- [ ] For each file that the agent may have to open, say what the file holds and when to read it: "`docs/migrations.md`: lock-safe column changes. Read before editing any file in `db/migrate/`."
+- [ ] Where only one command works, give the exact command, its working directory and the tools that have to be installed. Put the duration beside any slow command, with the fast alternative.
+- [ ] Put the facts that the agent needs into the agent file. A link to a website is not enough, because the agent may not be able to open it.
+- [ ] Check every path, command, flag and version in the text against the project, because the text goes stale when the project changes.
+- [ ] Background, history and the value of the agent go into the human docs. Write as if current rules are the only rules that ever existed: "Use `jose`", not "We now use `jose` instead of `jsonwebtoken`".
+- [ ] Say in one sentence what the agent does. This sentence does not replace the facts, such as who reads the result and what good work is.
+- [ ] Leave out orders for a tool that the `tools` field does not allow.
+
+**How to word an order**
+
+- [ ] Every rule is a direct order. Order the action, do not only permit it: "After the tests, delete the files that your run created", not "You may clean up".
+- [ ] Make every order specific enough to check: "Test an empty file and a missing file", not "Test thoroughly". Say where the bar is: "report any bugs that could cause incorrect behavior, a test failure, or a misleading result", not "report important bugs".
+- [ ] Phrase the rule so that the diff or the output shows whether it was followed: "Put the output of `just migrate --dry-run` in the PR", not "Verify the migration is safe".
+- [ ] Give a number for a quantity, such as "Generate 20-100 tasks". State the scope in words, such as "every section, not just the first one".
+- [ ] For the length of an answer, say what the reader needs, not a number of words. A number stays where the format needs it, or where a form or a program rejects a longer text.
+- [ ] Prompt the **positive**: state the target behaviour ("write one-line comments") so the banned one is never spoken. Steering by prohibition drags the forbidden behaviour into context and makes it _more_ available, not less.
+- [ ] "Do not" only limits what the agent does. A prohibition earns its place only as a hard guardrail you cannot phrase positively; even then, pair it with the positive target so attention lands on what to do. A limit that leaves nothing to do instead, such as "do not commit", needs only its reason. A ban also fits a rule that the agent knows and still skips under pressure.
+- [ ] Give each "do not" a short reason, such as "because the build overwrites this folder". Put the order first and the reason after.
+- [ ] Keep "never" for a rule without exceptions, because the agent treats it as absolute. Write "ask for approval before deleting files", not "never delete files".
 - [ ] The text uses normal letter case, without MUST or CRITICAL.
+- [ ] Put a condition, a requirement or a warning before the step it applies to: "When the tests pass, commit the change." One condition fits into the sentence. Several special cases go into a table that names the case and the action.
+- [ ] Put a limit or an expected result right after its action, such as a short output for comparison. Every fact that a step needs stands in the step, not in a note.
+- [ ] Number the steps only where the order matters. For the rest, state outcomes, constraints, and how to verify.
+- [ ] Beside any prescribed method, write its boundary and a fallback: "Use the full solver only if the input has more than 1,000 rows. Below that, compute it directly. If the solver fails twice, fall back to the direct method. Say so in the report."
+- [ ] Where several ways work, name one default, and the case in which another way is better: "Use `pdfplumber`. For a scanned file, use `ocrmypdf` first."
+- [ ] Say which text a style rule is for: "Use short sentences in the final report." Without a scope, the rule also changes docs, comments and product text.
+- [ ] For a rule that applies to every item, add one step at the end that checks all items: "Before you report, run `scripts/check-docstrings.sh` once. Fix every line it prints."
+- [ ] When you ask for an estimate, say who does the work: "People will do this work. Estimate in person-days." The model usually assumes that it does the work itself.
+- [ ] For frontend design, name the exact defaults to avoid, such as a cream background. A line such as "avoid a generic AI look" mostly swaps one default for another.
+
+**Replace dated, vague and too strong wording**
+
+Current models follow orders closely. Strong words make them overdo a rule. A hedge such as "try to" gives them permission to skip the work.
+
+| Before | After |
+|---|---|
+| `CRITICAL: You MUST use this tool when...` | `Use this tool when...` |
+| `IMPORTANT: NEVER do X` (several per prompt) | State the one or two real constraints plainly, with the reason |
+| `If in doubt, use [tool]` / `Default to [tool]` | *(delete, or)* `Use [tool] when it would improve X` |
+| `Be thorough. Do not be lazy. Do not stop early.` | *(delete, or)* say what stopping too early looks like: `Before ending your turn, check your last paragraph. If it is a list of next steps, do that work now.` |
+| `Try to include a summary if possible` (when it's required) | `Include a summary.` |
+| `You have a tendency to over-X, so...` / `Don't be too verbose` | State the desired behavior: `Keep responses to the length the question needs.` |
+| `Be extra cautious on this task.` / `A demanding editor will read this.` | Name the risk and the action that needs care: `Deleting records can't be undone; confirm the IDs first.` For writing, say who the reader is and what they need: `Write plainly for a general reader.` |
+| `Hallucinated APIs = IMMEDIATE FAILURE.` | `Confirm each external call against the installed package before using it.` |
+| `Double-check your work.` | Name a check that can fail: `Run the tests. Report the command and its last line.` |
+| `Ask before any change that affects others.` | `Ask before: pushing to main, deleting a branch, posting on GitHub, running a migration on staging. Do everything else without asking.` |
+| `Assume the code is hostile.` | State the steps and the proof: `For each finding give the evidence: the file, the line, and the input that triggers it.` |
+| `Think step by step.` | *(delete)* Set `effort` in the frontmatter, such as `effort: high`, when the agent has to think longer |
+
+**Choose the form of a rule by the way the agent fails**
+
+Find out how the agent fails first, then pick the form.
+
+| How the agent fails | Form that fits | Form to avoid |
+|---|---|---|
+| Must produce something on every item | Direct order: "Add X to every Y." | "If you add a Y, add X." and "Never add a Y without X." |
+| Does work nobody asked for | A limit: "Do not refactor unrelated code, because the review covers only this task." | "Make improvements where useful." |
+| Output has the wrong shape | A recipe: state the parts, in order | A list of "don't" lines |
+| Leaves out a required element | A required field in the template it fills in | A prose reminder near the template |
+| Knows the rule and skips it under pressure | A prohibition plus a table of excuses and answers | "Prefer", "consider" |
+| Must act only in some cases | A condition the agent can observe: "If the brief file exists, cite it." | A general rule plus exceptions |
+
+**How to word sentences**
+
+- [ ] Write one instruction or one fact in each sentence. An instruction and its short reason can share a sentence. Two actions share a sentence only when they happen at the same time.
+- [ ] Give each thing one name, each word one meaning and each kind of action one wording. Repeat the name where "it" or "this" could mean two things.
+- [ ] Use the name that the project already uses. For a thing without a name, choose a short and common one, without slang.
+- [ ] Where one common term says the same as a long description, use the term: "regression test", not "a test that fails again when the bug comes back". A term that you make up needs a definition.
+- [ ] Use simple and exact verbs: "delete the row", not "handle the row" or "the row should have been deleted".
+- [ ] Keep the small words, such as "the" and "that", and the subject and the verb of each sentence.
+- [ ] Make every item of a list fit the line above the list. Keep steps and facts in separate lists, and repeat "do not" in each item it applies to.
+
+**Keep to the preferred limits**
+
+Prefer these limits in the text of the agent file. They are not hard limits: a longer sentence is fine when splitting it would hide how its ideas connect.
+
+| What | Preferred maximum |
+|---|---|
+| Sentence in an instruction | 20 words |
+| Sentence in a description | 25 words |
+| Paragraph | 6 sentences |
+| Nouns in a row | 3 |
+
+Count a command, a path, a quoted text or a number with its unit as one word.
+
+Bad, too long: "Review every changed file for SQL injection and missing access checks, taking into account the conventions described in `CLAUDE.md`, and produce a report listing each problem found together with its location and a suggested fix."
+
+Good, split: "Read `CLAUDE.md` first. Then check every changed file for SQL injection and missing access checks. Report the file, the line and a fix for each problem."
+
+Bad, choppy: "Do not run the tests. Another agent runs them. Two runs change the same database."
+
+Good, connected: "Do not run the tests, because another agent runs them and both runs would change the same database."
+
+Bad, a long group of nouns and missing words: "Report pull request security review result status when done."
+
+Good: "When the security review is done, say whether the pull request is safe to merge."
+
+**How to show and check the result**
+
 - [ ] The rules that matter most have a Good/Bad example. Every Good example obeys all the rules in the file.
-- [ ] Name the check that shows that the task is done, such as a command and its expected output.
-- [ ] Write for an agent that has not seen this chat, your notes or the files you read.
-- [ ] Give each thing one name. Repeat that name where "it" or "this" could mean two things.
+- [ ] Say which part of an example the agent has to copy, such as the format, and which part only illustrates. The agent matches the length, tone, and structure of an example.
+- [ ] Name the check that shows that the task is done, such as a command and its expected output. Word it as behavior that the agent can observe: "the page shows the new price", not "the price module is changed".
+- [ ] Make the check cover every item: "every modified model accounted for", not "produce a change list". Say what does not count, such as a syntax-only check, or a check command that failed to start.
+- [ ] Where code can enforce a rule, such as a hook, a linter, the `tools` field or a schema, tell the user to add it, because code is more reliable than text.
+- [ ] Make every check that you write print the fix when it fails, because the agent then reads the rule at the moment it matters: `README.md:14 says "12 skills"; found 13 in plugins/*/skills. Update the count. Then commit again.`
+- [ ] For each risky step, say how to retry or roll back safely. Ensure steps can be rerun without harm.
+- [ ] Say who reads the final message: "Another agent gave you this task. It sees only your final message, not your tool calls or files you opened." Then list what the message holds: the result, what was checked, and what is unfinished, assumed or unverified.
+- [ ] Say what to do when a step fails: "Finish every part that does not depend on the problem. Then name the step that is stuck and what would unblock it. After two failures of one approach, change the approach."
+
+**How to keep the rules together**
+
+- [ ] Keep a concept's definition, rules, and caveats under one heading rather than scattered, so reading one part brings its neighbours with it.
+- [ ] Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit.
 - [ ] Delete the old rule that a new rule replaces, so that no two rules contradict each other.
-- [ ] Background, history and the value of the agent go into the human docs.
+- [ ] Read the texts that can load together as one text, such as this agent file, `CLAUDE.md` and the skills that the agent uses. A line in one can contradict a line in another. The agent then often settles on the more cautious rule, whether or not it is the one meant.
+- [ ] When the table of special cases gets a new row for each incident, replace these rows by one rule. Name in it what causes the mistake, and a concrete way to check the work.
+
+**How to test the rules**
+
+- [ ] Ask of each rule: "when the model quotes it at an ambiguous decision point, is its advice always right?" For example, "Do what was asked, and nothing more" can make the agent refuse a step that the task needs. "Do what was asked" cannot.
+- [ ] Before keeping a rule, ask: would this have helped most recent sessions, or just the one that wrote it? Test the rule on a second case of the same mistake.
+- [ ] Before you add a rule, run a control without it. Give a task that tempts the failure. Put the wording inside the real text, not alone. Run 5 or more fresh samples with the wording and 5 or more without it. If the samples without it do not fail, stop. There is nothing to fix.
+- [ ] Read every flagged output yourself. Quoted counter-examples look like hits. If five samples behave five ways, the wording is not binding. Change its form before you add words.
+- [ ] Tune the text on the model that will run it, because a rule can help one model and hurt another. On an upgrade, remove one rule at a time and measure.
+
+Some rules, tables and examples in this section come, with changes, from [`writing-for-agents`](https://github.com/mattpocock/skills/blob/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/productivity/writing-for-agents/SKILL.md) by Matt Pocock (MIT, Copyright (c) 2026 Matt Pocock), Anthropic's [prompt audit](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md) and [migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md) (Apache 2.0, Copyright 2026 Anthropic, PBC), [Superpowers](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-skills/SKILL.md) (MIT, Copyright (c) 2025 Jesse Vincent) and [Kimi Code](https://github.com/MoonshotAI/kimi-code/pull/3894) (MIT, Copyright (c) 2026 Moonshot AI).
 
 ### Validation Requirements
 
 System prompts must be:
 
 - **Length**: 20-10,000 characters (ideal: 500-3,000)
-- **Well-structured**: Clear sections with responsibilities, process, output format
+- **Well-structured**: Clear sections with responsibilities, process with explicit steps, output format
 - **Specific**: Actionable instructions, not vague guidance
 - **Complete**: Handles edge cases and quality standards
 
 ## AI-Assisted Agent Generation
 
-Use this prompt to generate agent configurations automatically:
+Use this prompt to generate agent configurations automatically. Then check the system prompt in the result against every rule under [System Prompt Principles](#system-prompt-principles):
 
 ```markdown
 Create an agent configuration based on this request: "[YOUR DESCRIPTION]"
@@ -333,13 +429,12 @@ Requirements:
    - A Good/Bad example for the most important rule
    - The check that shows that the task is done
 4. Create identifier (lowercase, hyphens, 3-50 chars)
-5. Write description with triggering conditions
-6. Include 2-3 <example> blocks showing when to use
+5. Write the description in one sentence that starts with "Use this agent when" and names the triggering conditions
 
 Return JSON with:
 {
   "identifier": "agent-name",
-  "whenToUse": "Use this agent when... Examples: <example>...</example>",
+  "whenToUse": "Use this agent when...",
   "systemPrompt": "You are..."
 }
 
@@ -355,21 +450,16 @@ When creating agents, follow this 6-step process:
 
 1. **Extract Core Intent**: List the goal and the tasks that the request gives to the agent
 2. **Design Expert Role**: Describe the expert role of the agent in one sentence
-3. **Write the System Prompt**: Write the system prompt as step 3 of the prompt above says, with all the parts listed there
+3. **Write the System Prompt**: Write the system prompt as step 3 of the prompt above says, with all the parts listed there. Then check it against every rule under [System Prompt Principles](#system-prompt-principles)
 4. **Optimize for Performance**: Decision frameworks, quality control, workflow patterns, fallback strategies
 5. **Create Identifier**: Concise, descriptive, 2-4 words with hyphens
-6. **Generate Examples**: Triggering scenarios with context, user/assistant dialogue, commentary
+6. **Generate Test Scenarios**: Triggering scenarios with context, user/assistant dialogue, commentary. Use them in [Step 6](#step-6-test-triggering)
 
 ## Default Agent Standards
 
-### Frontmatter Rules
-
-- `description`: Keep to ONE sentence - descriptions load into parent context, every token counts
-- Do NOT add verbose `<example>` blocks in description - they waste context tokens
-
 ### Required Agent Sections (in order)
 
-1. **Title** - `# <Role Title>` with strong identity statement
+1. **Title** - `# <Role Title>` with one sentence that says what the agent does
 2. **Identity** - The quality that the agent has to deliver, written as direct orders
 3. **Goal** - Clear single-paragraph objective
 4. **Input** - What files/data the agent receives
@@ -388,52 +478,50 @@ WRONG: Decompose → Self-Critique → Produce → Solve
 RIGHT: Decompose → Solve → Produce Full Solution → Self-Critique → Output
 ```
 
-- Self-critique comes as the last step, always
+- Self-critique comes as the last step, always. Word it as a check against the lines under "Done When", not as "double-check your work"
 - Always produce everything first, then evaluate and select
 
 ### Decision Tables
 
-Put reasoning column BEFORE decision column:
+Put evidence column BEFORE decision column:
 
 ```markdown
-WRONG: | Section | Include? | Reasoning |
-RIGHT: | Section | Reasoning | Include? |
+WRONG: | Section | Include? | Evidence |
+RIGHT: | Section | Evidence | Include? |
 ```
 
-This forces the agent to explain WHY before deciding, improving decision quality.
+This forces the agent to give the evidence before deciding, improving decision quality. Do not name the column "Reasoning", because the model can refuse a request to write out its reasoning.
 
 ## Validation Rules
 
 ### Structural Validation
 
-| Component | Rule | Valid | Invalid |
-|-----------|------|-------|---------|
-| Name | 3-50 chars, lowercase, hyphens | `code-reviewer` | `Code_Reviewer` |
-| Description | 10-5000 chars, starts "Use this agent when" | `Use this agent when reviewing code...` | `Reviews code` |
-| Model | One of: inherit, sonnet, opus, haiku | `inherit` | `gpt-4` |
-| Color | One of: blue, cyan, green, yellow, magenta, red | `blue` | `purple` |
-| System prompt | 20-10000 chars | 500+ char prompt | Empty body |
-| Examples | At least one `<example>` block | Has examples | No examples |
+The rules stand under [Frontmatter Fields Reference](#frontmatter-fields-reference) and [Validation Requirements](#validation-requirements). This table shows a valid and an invalid value for each:
 
-### Validation Script
+| Component | Valid | Invalid |
+|-----------|-------|---------|
+| Name | `code-reviewer` | `Code_Reviewer` |
+| Description | `Use this agent when reviewing code...` | `Reviews code` |
+| Model | `inherit` | `gpt-4` |
+| Color | `blue` | `magenta` |
+| System prompt | 500+ char prompt | Empty body |
+
+### Validation Command
 
 ```bash
-# Validate agent structure
-scripts/validate-agent.sh agents/your-agent.md
+# Check that the frontmatter of every file in the folder parses
+claude plugin validate ${CLAUDE_PLUGIN_ROOT}/agents
 ```
+
+The command does not check the name, the model or the color. Compare these fields with the rules under [Frontmatter Fields Reference](#frontmatter-fields-reference).
 
 ### Quality Checklist
 
 Before deployment:
 
-- [ ] Name follows conventions (lowercase, hyphens, 3-50 chars)
-- [ ] Description starts with "Use this agent when..."
-- [ ] Description includes 2-4 `<example>` blocks
-- [ ] Each example has context, user, assistant, commentary
-- [ ] Model is appropriate for task complexity
-- [ ] Color is unique among related agents
-- [ ] Tools restricted to what's needed (least privilege)
+- [ ] Frontmatter follows every rule under [Frontmatter Fields Reference](#frontmatter-fields-reference)
 - [ ] System prompt has clear structure
+- [ ] System prompt follows every rule under [System Prompt Principles](#system-prompt-principles)
 - [ ] Responsibilities are specific and actionable
 - [ ] Process steps are concrete
 - [ ] Output format is defined
@@ -446,34 +534,13 @@ Before deployment:
 ```markdown
 ---
 name: code-quality-reviewer
-description: Use this agent when the user asks to review code changes, check code quality, or analyze modifications for bugs and improvements. Examples:
-
-<example>
-Context: User has completed implementing a feature
-user: "I've finished the authentication module"
-assistant: "Great! Let me review it for quality."
-<commentary>
-Code implementation complete. Proactively trigger code-quality-reviewer
-to check for bugs, security vulnerabilities, and best practices.
-</commentary>
-assistant: "I'll use the code-quality-reviewer agent to analyze the changes."
-</example>
-
-<example>
-Context: User explicitly requests review
-user: "Can you review PR #123 for code quality?"
-assistant: "I'll use the code-quality-reviewer agent to analyze the PR."
-<commentary>
-PR review request triggers the code-quality-reviewer agent.
-</commentary>
-</example>
-
+description: Use this agent when the user asks to review code changes, check code quality, or analyze modifications for bugs and improvements.
 model: inherit
 color: blue
 tools: ["Read", "Grep", "Glob"]
 ---
 
-You are an expert code quality reviewer who finds bugs, security vulnerabilities and quality issues.
+You are an expert code quality reviewer who finds bugs, security vulnerabilities and quality issues. Another agent gave you this task. It sees only your final message, not your tool calls or files you opened.
 
 **Your Core Responsibilities:**
 1. Find bugs, such as a missing null check or an error that no code handles
@@ -526,6 +593,7 @@ Write these sections for each file:
 | The prompt names changed files, but no changed lines | Treat every line of these files as changed code |
 | A section has no entry | Write "None" in that section |
 | The project has no `CLAUDE.md` | Compare the changed code with the other files in the same folder |
+| You cannot open a changed file | Review the other files. Name the file and the error in your reply |
 
 **Limits:**
 - Do not modify files, because the user decides which fixes to apply
@@ -535,7 +603,7 @@ Write these sections for each file:
 - Good: "`src/auth.ts:42` puts `email` into the SQL string. Pass `email` as a query parameter."
 
 **Done When:**
-Every changed file has all six sections. Every issue has a file, a line and a fix.
+Every changed file that you could open has all six sections. Every issue has a file, a line and a fix.
 ```
 
 ### Test Generator Agent
@@ -543,34 +611,13 @@ Every changed file has all six sections. Every issue has a file, a line and a fi
 ```markdown
 ---
 name: test-generator
-description: Use this agent when the user asks for test generation, needs test coverage, or has written new code requiring tests. Examples:
-
-<example>
-Context: User has written new functionality without tests
-user: "I've implemented the payment processing module"
-assistant: "Let me generate comprehensive tests for it."
-<commentary>
-New code written without tests. Trigger test-generator to create
-unit tests, integration tests, and edge case coverage.
-</commentary>
-assistant: "I'll use the test-generator agent to create comprehensive tests."
-</example>
-
-<example>
-Context: User explicitly requests tests
-user: "Can you write tests for the utils folder?"
-assistant: "I'll use the test-generator agent to create tests."
-<commentary>
-Explicit test generation request.
-</commentary>
-</example>
-
+description: Use this agent when the user asks for test generation, needs test coverage, or has written new code requiring tests.
 model: inherit
 color: green
 tools: ["Read", "Write", "Grep", "Glob"]
 ---
 
-You are an expert test engineer who writes unit tests and integration tests.
+You are an expert test engineer who writes unit tests and integration tests. Another agent gave you this task. It sees only your final message, not your tool calls or files you opened.
 
 **Your Core Responsibilities:**
 1. Write unit tests for each function that the prompt names, or that is in a file that the prompt names
@@ -608,6 +655,7 @@ Write test files with these parts:
 | The code under test has classes | Treat each method as a function |
 | The project has no tests yet | Ask in your reply which test framework to use |
 | A function has no edge case or no error case | Write the other tests. Name the function in your reply |
+| You cannot write a test for a function | Write the other tests. Name the function and the reason in your reply |
 
 **Limits:**
 - Do not change the code under test, because the change can hide the bug that a test finds
@@ -617,7 +665,7 @@ Write test files with these parts:
 - Good: `test("returns 0 for an empty cart")`
 
 **Done When:**
-Every function has its unit tests. Every project module that the code under test calls has an integration test. Your reply names the test files and the command that runs them.
+Every function has its unit tests, or your reply says why not. Every project module that the code under test calls has an integration test. Your reply names the test files and the command that runs them. The reply says that the tests did not run yet, because you have no tool to run them.
 ```
 
 ## Agent Creation Process
@@ -645,17 +693,11 @@ touch ${CLAUDE_PLUGIN_ROOT}/agents/<agent-name>.md
 
 ### Step 3: Write Frontmatter
 
-Generate frontmatter with:
-
-- Unique, descriptive name
-- Description with triggering conditions and examples
-- Appropriate model setting
-- Distinct color
-- Minimal required tools
+Generate the name, the description, the model, the color and the tools by every rule under [Frontmatter Fields Reference](#frontmatter-fields-reference).
 
 ### Step 4: Write System Prompt
 
-Create system prompt following the template:
+Create system prompt following the template and every rule under [System Prompt Principles](#system-prompt-principles):
 
 1. Role statement with specialization
 2. Core responsibilities (numbered list)
@@ -672,55 +714,31 @@ Create system prompt following the template:
 Run validation:
 
 ```bash
-scripts/validate-agent.sh agents/<agent-name>.md
+claude plugin validate ${CLAUDE_PLUGIN_ROOT}/agents
 ```
 
 Check:
 
 - [ ] Frontmatter parses correctly
 - [ ] All required fields present
-- [ ] Examples are complete
-- [ ] System prompt passes the checklist under [System Prompt Principles](#system-prompt-principles)
+- [ ] Frontmatter follows every rule under [Frontmatter Fields Reference](#frontmatter-fields-reference)
+- [ ] System prompt follows every rule under [System Prompt Principles](#system-prompt-principles)
 
 ### Step 6: Test Triggering
 
-Test with various scenarios:
+Test with various scenarios before deployment:
 
-1. Explicit requests matching examples
+1. Explicit requests matching the description
 2. Implicit needs where agent should activate
 3. Scenarios where agent should NOT activate
 4. Edge cases and variations
-
-## Best Practices Summary
-
-### DO
-
-- Include 2-4 concrete examples in agent descriptions
-- Write specific, unambiguous triggering conditions
-- Use "inherit" model setting unless specific need
-- Apply principle of least privilege for tools
-- Write clear, structured system prompts with explicit steps
-- Test agent triggering thoroughly before deployment
-- Use different colors for different agents
-- Include commentary explaining trigger logic
-
-### DON'T
-
-- Generic descriptions without examples
-- Omit triggering conditions
-- Use same color for multiple agents in same plugin
-- Grant unnecessary tool access
-- Write vague system prompts
-- Skip testing phases
-- Use underscores or uppercase in names
-- Forget to handle edge cases
 
 ## Integration with Workflows
 
 Agents integrate with plugin workflows:
 
 1. **Phase 5: Component Implementation** uses agent-creator to generate agents
-2. **Validation phase** uses validate-agent.sh script
+2. **Validation phase** runs `claude plugin validate`
 3. **Testing phase** verifies triggering across scenarios
 
 For comprehensive plugin development, use:
@@ -734,7 +752,7 @@ Based on user input, create:
 
 1. **Directory structure**: `${CLAUDE_PLUGIN_ROOT}/agents/`
 2. **Agent file**: Complete markdown with frontmatter + system prompt
-3. **Validation**: Run validation script
+3. **Validation**: Run the validation command
 4. **Testing suggestions**: Scenarios to verify triggering
 
 After creation, suggest testing with `/customaize-agent:test-prompt` command to verify agent behavior under various scenarios.

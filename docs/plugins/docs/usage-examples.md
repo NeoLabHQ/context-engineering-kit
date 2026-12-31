@@ -122,7 +122,7 @@ Create a new product.
 
 **Purpose**: Handle all payment processing including one-time charges and recurring subscriptions via Stripe.
 
-**Key Exports**:
+**Main exports**:
 
 - `createPayment(options)` - Process one-time payment
 - `createSubscription(options)` - Start recurring subscription
@@ -150,7 +150,7 @@ See: [Payment Integration Guide](../../docs/guides/payments.md) for detailed set
 
 ```bash
 # Run full documentation audit and update
-> /update-docs
+> /update-docs "audit all project documentation"
 ```
 
 **Expected Flow**:
@@ -297,14 +297,12 @@ async function calculateShipping(
 
 ```bash
 # Complete Spec-Driven Development with docs
-> /sdd:01-specify "user dashboard feature"
-> /sdd:02-plan
-> /sdd:03-tasks
-> /sdd:04-implement
-> /sdd:05-document  # Feature-specific docs
+> /add-task "user dashboard feature"
+> /plan-task
+> /implement-task
 
 # Broader project documentation update
-> /update-docs
+> /update-docs "audit all project documentation"
 ```
 
 ### Documentation After Refactoring
@@ -345,11 +343,11 @@ async function calculateShipping(
 
 | Scenario | Command | Focus |
 |----------|---------|-------|
-| After implementing feature | `/update-docs` | Full assessment |
+| After implementing feature | `/update-docs` | Uncommitted changes, or the latest commit |
 | After adding API endpoints | `/update-docs api` | API documentation |
 | After module changes | `/update-docs src/module/` | Module-specific |
-| Periodic maintenance | `/update-docs` | Full audit |
-| Before release | `/update-docs` | Comprehensive review |
+| Periodic maintenance | `/update-docs "full audit"` | Full audit |
+| Before release | `/update-docs "all changes since the last release"` | Comprehensive review |
 
 ### Documentation Priority Order
 

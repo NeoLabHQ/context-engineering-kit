@@ -5,10 +5,11 @@ Advanced prompt engineering techniques including Anthropic's official best pract
 **Includes:**
 
 - **Few-Shot Learning** - Teach by showing examples
-- **Chain-of-Thought** - Step-by-step reasoning
+- **Chain-of-Thought** - Step-by-step reasoning, for models without built-in thinking. Current Claude models think without being asked
 - **Prompt Optimization** - Systematic improvement through testing
 - **Template Systems** - Reusable prompt structures
 - **System Prompt Design** - Global behavior and constraints
+- **Wording and testing** - How to word an order, remove outdated or contradicting orders, brief a sub-agent and test a prompt
 
 **Persuasion Principles (from [a study of persuading AI models](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179)):**
 
