@@ -637,9 +637,9 @@ The good example uses the name of the page as the link text.
 
 #### In which order
 
-- [ ] Tell readers in the opening why the document is important to them: "If you want to run the shop on your own server, read this first."
-- [ ] Say in the opening who the document is for, and what this reader has to know or read first: "This guide is for developers who train their own models. It assumes that you understand matrix multiplication and the fundamentals of backpropagation."
 - [ ] In the whole document, put general information first, and specialized information or exceptions later. That way, the material that addresses most readers in most situations comes first.
+- [ ] A warning stands before its step. It says what to do or avoid, and then what can happen otherwise.
+- [ ] Each sentence gives one instruction. Two actions share a sentence only when the reader does them at the same time.
 
 Put the key points in the first few sentences, so that the first paragraph answers the question. Practice progressive disclosure in your sentence order, and do not use undefined references and ideas in line 1 that won't make sense until the reader reaches line 12. Keep what the opening promises. When its first sentence mentions 10 new features, readers expect to hear more about those features, not about a part that stays the same.
 
@@ -786,7 +786,7 @@ Write for an intelligent but low-context reader. The person reading has not seen
 
 A reader who knows software knows general engineering terms, so explain to them only a term that is specific to this project, team, or design. Calibrate to the reader in your notes - a bit tighter for an expert, more explanatory for someone newer.
 
-A major reason for unclear text is what Steven Pinker describes as the curse of knowledge: "a difficulty in imagining what it is like for someone else not to know something that you know." You do not notice this difficulty while you write. So read the document once more as the reader in your notes.
+A major reason for unclear text is the curse of knowledge: "a difficulty in imagining what it is like for someone else not to know something that you know." You do not notice this difficulty while you write. So read the document once more as the reader in your notes.
 
 Look for terms that you did not explain, steps that seemed too obvious to mention, and things that the reader cannot picture. Can someone without the code open act on this? If not, explain the identifier or name the consequence. Stop after each section and ask yourself what the reader would do now. If that is the wrong action, the document has a problem that you should fix.
 

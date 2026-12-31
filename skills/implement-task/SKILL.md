@@ -1139,8 +1139,6 @@ Each pair shows one point of a report. The right side adds the effect that the l
 3. [Code written instead of using a library, and why. Leave this line out for work without such code]
 ```
 
-Some rules under "How to write `### What was built`" come, with changes, from the [compound engineering plugin](https://github.com/EveryInc/compound-engineering-plugin) (MIT, Copyright (c) 2025 Every) and Anthropic's [model migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md) (Apache 2.0, Copyright 2026 Anthropic, PBC). [License texts](https://github.com/NeoLabHQ/context-engineering-kit/blob/master/docs/resources/third-party-notices.md).
-
 ---
 
 ## Execution Flow Diagram

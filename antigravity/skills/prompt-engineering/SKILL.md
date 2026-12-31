@@ -443,8 +443,6 @@ Good: Fix `parsePrice` in `src/import.ts:88`. The function fails for a price wit
 
 The good example adds the place, the cause, the change and the check, which the sub-agent does not know.
 
-Some rules, tables and examples in this section come, with changes, from [`writing-for-agents`](https://github.com/mattpocock/skills/blob/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/productivity/writing-for-agents/SKILL.md) by Matt Pocock (MIT, Copyright (c) 2026 Matt Pocock), Anthropic's [prompt audit](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md) and [migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md) (Apache 2.0, Copyright 2026 Anthropic, PBC), [Superpowers](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-skills/SKILL.md) (MIT, Copyright (c) 2025 Jesse Vincent) and [Kimi Code](https://github.com/MoonshotAI/kimi-code/pull/3894) (MIT, Copyright (c) 2026 Moonshot AI).
-
 ### Set appropriate degrees of freedom
 
 Match the level of specificity to the task's fragility and variability.
