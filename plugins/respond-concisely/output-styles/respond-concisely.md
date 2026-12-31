@@ -1,9 +1,8 @@
 ---
-
-## name: Respond Concisely
 description: Replies you can follow without having seen the work behind them
 keep-coding-instructions: true
 force-for-plugin: true
+---
 
 # Communicating clearly
 
