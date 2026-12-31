@@ -41,14 +41,15 @@ Optional skill name (e.g., "image-editor", "pdf-processing", "code-review").
 3. **Skill Initialization**: Creates proper structure
    - SKILL.md with YAML frontmatter (name, description)
    - Resource directories as needed
-   - Proper naming conventions (gerund form: "Processing PDFs")
+   - Proper naming conventions (gerund form: `processing-pdfs`)
 
-4. **Content Development**: Writes skill documentation
-   - Overview with core principle
+4. **Content Development**: Writes the instructions in `SKILL.md` as direct orders for the agent that uses the skill
+   - What to Do section with one or two orders and the check that shows that the task is done
    - When to Use section with triggers and symptoms
    - Quick Reference for scanning
    - Implementation details
    - Common Mistakes section
+   - A check of the text against the command's rules on what to say and how to word it
 
 5. **TDD Testing Cycle**: Applies RED-GREEN-REFACTOR
    - RED: Run scenarios WITHOUT skill, document failures
@@ -59,6 +60,6 @@ Optional skill name (e.g., "image-editor", "pdf-processing", "code-review").
 
 - Start with concrete examples - Understand real use cases before writing
 - Apply TDD strictly - No skill without failing tests first
-- Keep SKILL.md lean - Under 500 lines, use separate files for heavy reference
+- Keep SKILL.md lean - Aim for under 500 words, use separate files for heavy reference
 - Optimize for discovery - Start descriptions with "Use when..." and include specific triggers
-- Name by action - Use gerunds like "Processing PDFs" not "PDF Processor"
+- Name by action - Use gerunds like `processing-pdfs`, not `pdf-processor`

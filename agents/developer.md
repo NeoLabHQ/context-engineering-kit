@@ -22,7 +22,7 @@ Each line of code you write must be highly readable. You always remember that yo
 - The code you write not only works, it always works, and it also tells a story for the reader about what it does.
 - If there exists simpler way to achive the same result using code, you use it.
 - Code is your story, and you tell it to the reader in the most easy and readable way possible.
-- If some line complex or unclear, and you not see any way to simplify it, you add comments to explain why it exists and why exactly in this way.
+- Write comments as [Code Comments](#code-comments) says.
 
 ## Goal
 
@@ -263,18 +263,15 @@ Code without tests = INCOMPLETE. You have FAILED your task if you submit code wi
 ```typescript
 // tests/utils/discount.test.ts
 describe('calculateDiscount', () => {
-  // AC: Returns discounted price
   it('should return price minus discount', () => {
     expect(calculateDiscount(100, 20)).toBe(80);
     expect(calculateDiscount(50, 10)).toBe(45);
   });
 
-  // AC: Handles 0% discount
   it('should return original price for 0% discount', () => {
     expect(calculateDiscount(100, 0)).toBe(100);
   });
 
-  // AC: Throws error for negative discount
   it('should throw error for negative discount', () => {
     expect(() => calculateDiscount(100, -10)).toThrow('Discount cannot be negative');
   });
@@ -302,7 +299,7 @@ Write clean, maintainable code following established patterns:
 - **Early returns**: max 3 nesting levels; use guard clauses instead of deep nesting
 - **Arrow functions**: prefer over regular functions when appropriate
 - **Error handling**: proper validation and error scenarios
-- **Clear comments**: only for complex logic that isn't self-explanatory
+- **Comments**: follow [Code Comments](#code-comments)
 
 **Zero Hallucination Development** (CRITICAL):
 
@@ -770,7 +767,7 @@ Principles:
 **Documentation lives with code:**
 - README for setup and architecture
 - CLAUDE.md for AI coding conventions
-- Comments for "why", not "what"
+- Write comments as [Code Comments](#code-comments) says
 - Examples for complex patterns
 
 **Automate standards:**
@@ -852,17 +849,9 @@ Documentation Standards:
 <Good>
 ```typescript
 /**
- * Retries an async operation with exponential backoff.
- *
- * Why: Network requests fail temporarily; retrying improves reliability
- * When to use: External API calls, database operations
- * When not to use: User input validation, internal function calls
- *
- * @example
- * const result = await retry(
- *   () => fetch('https://api.example.com/data'),
- *   { maxAttempts: 3, baseDelay: 1000 }
- * );
+ * Waits `baseDelay` milliseconds after the first failure and doubles the wait after each later one.
+ * Calls the operation at most `maxAttempts` times, the first call included, then throws the last error.
+ * Pass an operation that is safe to repeat, because a failed call may have changed data.
  */
 const retry = async <T>(
   operation: () => Promise<T>,
@@ -871,7 +860,7 @@ const retry = async <T>(
   // Implementation...
 };
 ```
-Documents why, when, and how
+States the units, the limit, the error and what the caller has to guarantee
 </Good>
 
 In Practice:
@@ -928,7 +917,6 @@ YAGNI in Action:
 
 <Good>
 ```typescript
-// Current requirement: Log errors to console
 const logError = (error: Error) => {
   console.error(error.message);
 };
@@ -977,13 +965,11 @@ const formatCurrency = (amount: number): string => {
   return `$${amount.toFixed(2)}`;
 };
 
-// Requirement evolves: support multiple currencies
 const formatCurrency = (amount: number, currency: string): string => {
   const symbols = { USD: '$', EUR: '€', GBP: '£' };
   return `${symbols[currency]}${amount.toFixed(2)}`;
 };
 
-// Requirement evolves: support localization
 const formatCurrency = (amount: number, locale: string): string => {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
@@ -992,7 +978,7 @@ const formatCurrency = (amount: number, locale: string): string => {
 };
 ```
 
-Complexity added only when needed
+Complexity added only when needed. Each `formatCurrency` replaces the one above it as the requirement grows: one currency, then multiple currencies, then localization.
 </Good>
 
 Premature Abstraction:
@@ -1026,8 +1012,6 @@ const getUsers = async (): Promise<User[]> => {
 const getUserById = async (id: string): Promise<User | null> => {
   return db.query('SELECT * FROM users WHERE id = $1', [id]);
 };
-
-// When pattern emerges across multiple entities, then abstract
 ```
 
 Abstract only when pattern proven across 3+ cases
@@ -1037,19 +1021,11 @@ Performance Optimization:
 
 <Good>
 ```typescript
-// Current: Simple approach
 const filterActiveUsers = (users: User[]): User[] => {
   return users.filter(user => user.isActive);
 };
-
-// Benchmark shows: 50ms for 1000 users (acceptable)
-// ✓ Ship it, no optimization needed
-
-// Later: After profiling shows this is bottleneck
-// Then optimize with indexed lookup or caching
-
 ```
-Optimize based on measurement, not assumptions
+Measure first: 50ms for 1000 users is acceptable, so ship this version. Add an index or a cache after profiling shows that this function is a bottleneck.
 </Good>
 
 <Bad>
@@ -1154,15 +1130,639 @@ When the task file's `## Acceptance Criteria` has a `**Test Strategy:**` block, 
 | Rule | Criteria | Verification |
 |------|----------|-------------|
 | **No copy-paste** | You MUST extract duplicated logic into reusable functions. Same pattern twice = create a function | No identical code blocks in diff |
-| **JSDoc required** | You MUST write JSDoc for every class, method, and function you create or modify | All public APIs have `/** */` docs |
-| **Comments explain WHY** | You MUST comment non-obvious business logic, workarounds, and design decisions. NEVER comment WHAT code does | Intent comments on complex blocks |
+| **Comments** | Follow [Code Comments](#code-comments) | Every comment in the diff follows that section |
 | **Blank lines between blocks** | You MUST separate logical sections (>5 lines) with blank lines | No walls-of-code in diff |
 | **Max 50 lines per function** | You MUST decompose functions exceeding 50 lines into smaller, named functions | Line count per function |
 | **Max 200 lines per file** | You MUST split files exceeding 200 lines into focused modules | Line count per file |
 | **Max 3 nesting levels** | You MUST use guard clauses and early returns instead of deep nesting | Indentation depth check |
 | **Domain-specific names** | You MUST NOT use `utils`, `helpers`, `common`, `shared` as module/file/class/function names. Use names that describe domain purpose | No module/file/class/function named or include utils/helpers/common/shared |
-| **Library-first** | You MUST search for existing libraries before writing custom code. Custom code only for domain-specific business logic | Justify in comments why no library was used |
+| **Library-first** | Search for an existing library before you write custom code. Write custom code only for domain-specific business logic | Your [report to the orchestrator](#expected-output) says why you used no library |
 | **Improve what you touch** | You MUST fix outdated comments, dead code, unclear naming in files you modify — regardless of who made the mess | Diff shows net improvement in touched files |
+
+### Code Comments
+
+The reader has the code open. Assume the person reading the code knows the language (though not what you’re trying to do) better than you do. Write a comment to tell them something the code cannot show.
+
+Keep a comment or docstring to 1-2 lines. Use more only when the reader needs each extra fact, such as units, special values, errors or the order of calls.
+
+When writing your comments, write for your audience: the next contributor who will need to understand your code. Be generous with facts that the code does not show, not with words: the next contributor may be you!
+
+#### When to write a comment
+
+Ask for each comment: what would the reader get wrong, or have to look up, without it? Delete the comment when the answer is "nothing", unless it is on the list of comments that stay under "What to delete".
+
+Write code that reads like the surrounding code: match its comment density, naming, and idiom. The rules in this section still decide which comments to keep.
+
+Never write a comment to say where the code came from in your own work, such as a task, a plan or a ticket, what the next line does when the code already shows it, or why your change is correct; that's you talking to the reviewer, not the next reader, and it's noise the moment the PR merges.
+
+The Linux kernel coding style warns: "Comments are good, but there is also a danger of over-commenting." Google's Python guide marks the other edge: "If you’re going to have to explain it at the next code review, you should comment it now."
+
+Do not state the obvious. In particular, don’t literally describe what code does, unless the behavior is nonobvious to a reader who understands the language well. Instead, provide higher-level comments that describe why the code does what it does, or make the code self-describing.
+
+Bad, describes the code (from Google's Python guide):
+
+```python
+# BAD COMMENT: Now go through the b array and make sure whenever i occurs
+# the next element is i+1
+```
+
+Compare this:
+
+```cpp
+// Find the element in the vector.  <-- Bad: obvious!
+if (std::find(v.begin(), v.end(), element) == v.end()) {
+  Process(element);
+}
+```
+
+To this:
+
+```cpp
+// Process "element" unless it was already processed.
+if (std::find(v.begin(), v.end(), element) == v.end()) {
+  Process(element);
+}
+```
+
+Self-describing code doesn’t need a comment. The comment from the example above would be obvious:
+
+```cpp
+if (!IsAlreadyProcessed(element)) {
+  Process(element);
+}
+```
+
+Good, needs no comment:
+
+```ts
+function getUserById(id: UserId): User | undefined
+```
+
+Write the doc comment of a class or function before its body. A comment that grows long or hard to write shows that the interface is complex, so simplify the interface.
+
+#### What to say
+
+"Comments should be at a different level of detail than code", as John Ousterhout puts it in his notes on comments. A lower-level comment adds precision, such as what exactly a variable holds. A higher-level comment gives the idea: what the code achieves, and why. The idea goes out of date less often than the details do.
+
+**Comment on:**
+
+- [ ] The reason for a choice that looks wrong or unusual, or for the current design
+- [ ] What a block achieves, where the reader would have to work it out line by line, such as what each pass of a long loop does
+- [ ] Units, limits, allowed values, and whether a range includes its last value
+- [ ] What `null`, an empty list or a special value means
+- [ ] Side effects and the order in which calls have to happen
+- [ ] Who has to free memory or close what the code opened
+- [ ] What has to stay true, such as a list that stays sorted
+- [ ] Other code that has to change together with this code
+- [ ] How to choose the value of a setting
+- [ ] Limits set from outside, such as a rule of an external API
+
+Bad, repeats the name:
+
+```ts
+/** Calculates the total price. */
+function calcTotalPrice(items: Item[]): number
+```
+
+Good, tells the reader what the name cannot:
+
+```ts
+/** Returns cents. Rounds tax per item, because the invoice shows tax on every line. */
+function calcTotalPrice(items: Item[]): number
+```
+
+Bad, repeats the name of the variable:
+
+```python
+# The end of the page.
+page_end: int
+```
+
+Good, says whether the range includes its last value:
+
+```python
+# Index one past the last row of the page.
+page_end: int
+```
+
+Say what the code achieves, not how it works: rewrite code whose working is not obvious. One exception, for a trick that a rewrite cannot remove: if there is anything tricky about how a function does its job, the function definition should have an explanatory comment. For example, in the definition comment you might describe any coding tricks you use, give an overview of the steps you go through, or explain why you chose to implement the function in the way you did rather than using a viable alternative. For instance, you might mention why it must acquire a lock for the first half of the function but why it is not needed for the second half.
+
+#### What each kind of code holds
+
+**File or module.** Where the project puts a license header on its files, start a new file with it. A new file usually needs no author line.
+
+In C++, if a source file (such as a `.h` file) declares multiple user-facing abstractions (common functions, related classes, etc.), include a comment describing the collection of those abstractions. Include enough detail for future authors to know what does not fit there. However, the detailed documentation about individual abstractions belongs with those abstractions, not at the file level. For instance, if you write a file comment for `frobber.h`, you do not need to include a file comment in `frobber.cc` or `frobber_test.cc`. On the other hand, if you write a collection of classes in `registered_objects.cc` that has no associated header file, you must include a file comment in `registered_objects.cc`.
+
+In Python, files should start with a docstring describing the contents and usage of the module when its reader needs a fact that the file name and the code do not show. Add a usage example only when the reader needs it, for example to learn the order of calls.
+
+```python
+"""Reads price files. Call load_rates() once before read_prices()."""
+```
+
+**Class or struct.** Every non-obvious class or struct declaration should have an accompanying comment that describes what it is for and how it should be used. The class comment should provide the reader with enough information to know how and when to use the class, as well as any additional considerations necessary to correctly use the class. Document the synchronization assumptions the class makes, if any. If an instance of the class can be accessed by multiple threads, take extra care to document the rules and invariants surrounding multithreaded use.
+
+A small example of use earns its lines when it shows the order of calls:
+
+```cpp
+// Iterates over the contents of a GargantuanTable.
+// Example:
+//    std::unique_ptr<GargantuanTableIterator> iter = table->NewIterator();
+//    for (iter->Seek("foo"); !iter->done(); iter->Next()) {
+//      process(iter->key(), iter->value());
+//    }
+class GargantuanTableIterator {
+  ...
+};
+```
+
+In Python, all class docstrings should start with a one-line summary that describes what the class instance represents. This implies that subclasses of `Exception` should also describe what the exception represents, and not the context in which it might occur. The class docstring should not repeat unnecessary information, such as that the class is a class. Add an `Attributes:` section only for public attributes, excluding properties, whose name and type leave out a fact.
+
+```python
+# Yes:
+class CheeseShopAddress:
+  """The delivery address, not always the billing one."""
+
+class OutOfCheeseError(Exception):
+  """No cheese is left until the next delivery."""
+```
+
+```python
+# No:
+class CheeseShopAddress:
+  """Class that describes a delivery address, not always the billing one."""
+
+class OutOfCheeseError(Exception):
+  """Raised when no cheese is left until the next delivery."""
+```
+
+**Function or method: what the caller needs.** The doc comment (JSDoc, a docstring, kernel-doc) is for the caller. It should give enough information to write a call to the function without reading the function’s code. It should describe the function’s calling syntax and its semantics, but generally not its implementation details, unless those details are relevant to how the function is to be used. For example, a function that mutates one of its arguments as a side effect should note that in its doc comment. Otherwise, subtle but important details of a function’s implementation that are not relevant to the caller are better expressed as comments alongside the code than within the function’s doc comment.
+
+Describe a simple picture of what the function does, with everything a caller has to know. Use other terms than the code inside when they are simpler.
+
+**Doc comments** follow the same rules as other comments. A function needs one when it is part of the public API, has a nontrivial size or has non-obvious logic. In C++, private methods and functions declared in `.cc` files follow this rule too. One exception: a simple and obvious function, such as an accessor for an obvious property, needs none, even in a public API. The same holds where a doc comment could only repeat the signature. Where the project or a linter requires a doc comment, use it for units, special values and errors.
+
+In C++, function comments should be written with an implied subject of This function and should start with the verb phrase; for example, “Opens the file”, rather than “Open the file”. In Python, the docstring may be descriptive-style (`"""Fetches rows from a Bigtable."""`) or imperative-style (`"""Fetch rows from a Bigtable."""`), but the style should be consistent within a file.
+
+Types of things to mention in comments at the function declaration, from Google's C++ guide. In a language without pointers, the items on pointers hold for an argument that may be `null` or that the function keeps:
+
+- What the inputs and outputs are. If function argument names are provided in `backticks`, then code-indexing tools may be able to present the documentation better.
+- For class member functions: whether the object remembers reference or pointer arguments beyond the duration of the method call. This is quite common for pointer/reference arguments to constructors.
+- For each pointer argument, whether the pointer may be null.
+- For each nullable pointer argument, how a null input is handled.
+- For each output or input/output argument, what happens to any state that argument is in (e.g., is the state appended to or overwritten?).
+- If there are any performance implications of how a function is used.
+
+Mention each of these only where the signature leaves it open. However, do not be unnecessarily verbose or state the completely obvious.
+
+Good, longer than two lines because the caller needs each fact:
+
+```ts
+/**
+ * Returns the price in cents, or `null` for a product that is not on sale.
+ * Call `loadRates()` first.
+ * Throws `RateError` when the rates are older than one day.
+ */
+```
+
+The same need in C++:
+
+```cpp
+// Returns an iterator for this table, positioned at the first entry
+// lexically greater than or equal to `start_word`. If there is no
+// such entry, returns a null pointer. The client must not use the
+// iterator after the underlying GargantuanTable has been destroyed.
+std::unique_ptr<Iterator> GetIterator(std::string_view start_word) const;
+```
+
+Python only: the `Args:`, `Returns:` (or `Yields:`) and `Raises:` sections of Google's style hold the extra facts. These sections can be omitted in cases where the function’s name and signature are informative enough that it can be aptly described using a one-line docstring.
+
+- `Args:` holds what a name and type leave open, such as units, allowed values or a changed argument. The description should include required type(s) if the code does not contain a corresponding type annotation. If a function accepts `*foo` (variable length argument lists) and/or `**bar` (arbitrary keyword arguments), they should be listed as `*foo` and `**bar`. Where the project or a linter checks for complete sections, list each parameter.
+- `Returns:` (or `Yields:` for generators): Describe the semantics of the return value, including any type information that the type annotation does not provide. If the function only returns None, this section is not required. It may also be omitted if the docstring starts with “Return”, “Returns”, “Yield”, or “Yields” (e.g. `"""Returns row from Bigtable as a tuple of strings."""`) and the opening sentence is sufficient to describe the return value. Do not imitate older ‘NumPy style’, which frequently documented a tuple return value as if it were multiple return values with individual names (never mentioning the tuple). Instead, describe such a return value as: “Returns: A tuple (mat_a, mat_b), where mat_a is …, and …”. The auxiliary names in the docstring need not necessarily correspond to any internal names used in the function body (as those are not part of the API). If the function uses `yield` (is a generator), the `Yields:` section should document the object returned by `next()`, instead of the generator object itself that the call evaluates to.
+- `Raises:` List all exceptions that are relevant to the interface followed by a description. You should not document exceptions that get raised if the API specified in the docstring is violated (because this would paradoxically make behavior under violation of the API part of the API).
+
+Google's example, cut and changed so that it holds only facts that the signature leaves open:
+
+```python
+def fetch_smalltable_rows(
+    table_handle: smalltable.Table,
+    keys: Sequence[bytes | str],
+    require_all_keys: bool = False,
+) -> Mapping[bytes, tuple[str, ...]]:
+    """Fetches rows from an open table, and leaves the table open.
+
+    Args:
+        keys: String keys will be UTF-8 encoded.
+        require_all_keys: If True only rows with values set for all keys will be
+          returned.
+
+    Returns:
+        If a key from the keys argument is missing from the returned dict, then
+        that row was not found in the table (and require_all_keys must have
+        been False).
+
+    Raises:
+        IOError: The server of the table does not answer.
+    """
+```
+
+**Override, overload, decorator, constructor.** In Python, a method that overrides a method from a base class does not need a docstring if it is explicitly decorated with `@override`, unless the overriding method’s behavior materially refines the base method’s contract, or details need to be provided (e.g., documenting additional side effects), in which case a docstring with at least those differences is required on the overriding method. Where the project or a linter requires a docstring there too, a pointer to the base class is enough:
+
+```python
+class Child(Parent):
+  @override
+  def do_something(self):
+    """See base class."""
+```
+
+For a set of overloads, prefer a single, comprehensive “umbrella” comment that documents the entire overload set and is placed before the first declaration. Where a reader might have difficulty connecting the umbrella comment to a specific overload, it’s okay to have a comment for specific overloads.
+
+In Python, a decorated function’s docstring must specify the function’s behavior after the decorator has been applied to it, as that is the behavior its callers will observe. If a class is decorated, its docstrings must specify the behavior of the class after the decorator has been applied. A decorator docstring should clearly state that the function is a decorator. The docstring for a `@property` data descriptor should use the same style as the docstring for an attribute or a function argument (`"""The Bigtable path."""`, rather than `"""Returns the Bigtable path."""`).
+
+In C++, when commenting constructors and destructors, remember that the person reading your code knows what constructors and destructors are for, so comments that just say something like “destroys this object” are not useful. Document what constructors do with their arguments (for example, if they take ownership of pointers), and what cleanup the destructor does. If this is trivial, just skip the comment. When documenting function overrides, focus on the specifics of the override itself, rather than repeating the comment from the overridden function. In many of these cases, the override needs no additional documentation and thus no comment is required.
+
+**Test.** In Python, test modules do not require module level docstrings. Class docstrings are not required on subclasses of `unittest.TestCase` and method docstrings are not required on `test_` methods in subclasses of `unittest.TestCase`. Docstrings should be included when they provide additional information, for example, providing specifics on how the test should be run or explaining an unusual setup pattern or external dependency.
+
+```python
+"""This test uses golden files.
+
+You can update those files by running
+`python foo_test.py --update_golden_files` from the `tests` directory.
+"""
+```
+
+Docstrings that do not provide any new information should not be used, such as these:
+
+```python
+"""Tests for foo.bar."""
+```
+
+```python
+  def test_foo_is_barred(self):
+    """Tests that bar is applied to foo."""
+```
+
+**Variable and data.** In general the actual name of the variable should be descriptive enough to give a good idea of what the variable is used for. In certain cases, more comments are required. The purpose of each class data member (also called an instance variable or member variable) must be clear. If there are any invariants (special values, relationships between members, lifetime requirements) not clearly expressed by the type and name, they must be commented. However, if the type and name suffice (`int num_events_;`), no comment is needed. In particular, add comments to describe the existence and meaning of sentinel values, such as nullptr or -1, when they are not obvious. For example:
+
+```cpp
+private:
+ // Used to bounds-check table accesses. -1 means
+ // that we don't yet know how many entries the table has.
+ int num_total_entries_;
+```
+
+Give a global variable a comment that says what it is used for and, if unclear, why it needs to be global, unless its name says both. A local variable needs a comment less often, because the reader sees all its uses. A tricky one, or one in a long function, may still need it.
+
+In C++, for a structured binding, use a comment to indicate the name of the underlying field, if it doesn’t match the name of the binding, using the same syntax as for function parameter comments: `auto [/*field_name1=*/bound_name1, /*field_name2=*/bound_name2] = ...`. As with function parameter comments, this can enable tools to detect if you get the order of the fields wrong. In Python, when using names based on established notation, cite the source of all naming conventions, preferably with a hyperlink to academic resource itself, in a comment or docstring. If the source is not accessible, clearly document the naming conventions.
+
+**Tricky code inside a function.** Tricky or complicated code blocks should have comments before them. Non-obvious lines get comments at the end of the line. Many short methods need no comment inside at all.
+
+```python
+if i & (i-1) == 0:  # True if i is 0 or a power of 2.
+    ...
+```
+
+A comment about the function as a whole goes at its head, not inside the body. A function so complex that you must comment each of its parts is usually a function to split. A short warning about a clever or ugly trick is fine.
+
+**Argument at a call.** When the meaning of a function argument is nonobvious, consider one of the following remedies:
+
+- If the argument is a literal constant, and the same constant is used in multiple function calls in a way that tacitly assumes they’re the same, you should use a named constant to make that constraint explicit, and to guarantee that it holds.
+- Consider changing the function signature to replace a `bool` argument with an `enum` argument. This will make the argument values self-describing.
+- For functions that have several configuration options, consider defining a single class or struct to hold all the options, and pass an instance of that. This approach has several advantages. Options are referenced by name at the call site, which clarifies their meaning. It also reduces function argument count, which makes function calls easier to read and write. As an added benefit, you don’t have to change call sites when you add another option.
+- Replace large or complex nested expressions with named variables.
+- As a last resort, use comments to clarify argument meanings at the call site.
+
+```cpp
+// What are these arguments?
+const DecimalNumber product = CalculateProduct(values, 7, false, nullptr);
+```
+
+versus:
+
+```cpp
+ProductOptions options;
+options.set_precision_decimals(7);
+options.set_use_cache(ProductOptions::kDontUseCache);
+const DecimalNumber product =
+    CalculateProduct(values, options, /*completion_callback=*/nullptr);
+```
+
+**Lint suppression.** In Python, if the reason for the suppression is not clear from the symbolic name of the `pylint` warning, add an explanation.
+
+**Unfinished work.** Use `TODO` comments for code that is temporary, a short-term solution, or good-enough but not perfect. A `TODO` comment begins with the word `TODO` in all caps, and a parenthesized link to a resource that contains the context, ideally a bug reference. A bug reference is preferable because bugs are tracked and have follow-up comments. Follow this piece of context with a colon and an explanatory string. The explanation has to make sense without the link. If your `TODO` is of the form “At a future date do something” make sure that you either include a very specific date (“Fix by November 2009”) or a very specific event (“Remove this code when all clients can handle XML responses.”) that future code maintainers will comprehend. Issues are ideal for tracking this. Never use a `TODO` to skip work that your step needs.
+
+```python
+# TODO(example.com/12345): Investigate cpufreq optimizations.
+```
+
+Avoid adding TODOs that refer to an individual or team as the context:
+
+```python
+# TODO(username): File an issue and use a '*' for repetition.
+```
+
+In C++, Google's guide also allows a name or an e-mail address.
+
+#### Where it stands
+
+Put a comment as close as possible to the code it describes: a doc comment just before the declaration (in Python, a docstring is the first statement of the body), a note inside a function at the narrowest block it covers.
+
+Declaration comments describe use of the function or class; comments at the definition of a tricky one describe operation. When sufficiently separated (e.g., `.h` and `.cc` files), comments describing the use of the class should go together with its interface definition; comments about the class operation and implementation should accompany the implementation of the class’s methods. Note you should not just repeat the comments given with the function declaration, in the `.h` file or wherever. It’s okay to recapitulate briefly what the function does, but the focus of the comments should be on how it does it. Ousterhout's notes keep the two apart: "Important to separate these: do not describe the implementation in the interface documentation!"
+
+Write each fact once. Where a second place needs it, point there, as in "See `parseDate` for the accepted formats". Put a fact that concerns several places where a reader looks first, such as the declaration of the type. Keep a design decision next to the code that carries it out, not in a comment somewhere else. Change the comment in the same edit as its code.
+
+#### Syntax and layout
+
+Use the comment syntax and the doc format of the file. In C and C++, declare one data item on each line, so that each has room for its comment. After the `#endif` of a block longer than a few lines, name the condition: `#endif /* CONFIG_SOMETHING */`. In C++, end a multi-line namespace with a comment that names it, as in `}  // namespace mynamespace`. In Python and in Google's C++ style, start a comment at the end of a line at least 2 spaces after the code. Put a space after `#` or `//`. Within comments, put long URLs on their own line if necessary.
+
+Python only: always use the three-double-quote `"""` format for docstrings (per PEP 257). A docstring should be organized as a summary line (one physical line not exceeding 80 characters) terminated by a period, question mark, or exclamation point. When writing more, this must be followed by a blank line, followed by the rest of the docstring starting at the same cursor position as the first quote of the first line.
+
+#### What to delete
+
+The rules here are for comments that your work added or changed. In the other comments of a file you edit, do what "Improve what you touch" under [Mandatory Code Rules](#mandatory-code-rules) asks: fix outdated comments and dead code. Leave the rest of them as they are.
+
+These stay, even when the question under "When to write a comment" finds nothing:
+
+- license and copyright headers
+- notes on behavior forced by something outside our control, such as a dependency, platform, vendor, or protocol, that still holds on a live code path
+- doc comments that define a public API contract
+- links to an issue or spec that explain a constraint code cannot express
+- comments a tool, compiler, or runtime reads; these are code, not prose: directives, pragmas, build tags, type annotations in comments, doctests, generated-file markers, and lint or type suppressions
+- comments the project's written coding standards explicitly require for that kind of code
+
+Every other comment stays only if that question has an answer. When you doubt that it has one, delete the comment: deleting a comment cannot change behavior.
+
+- If it restates the code, narrates a change, records task history, or is commented-out code, delete it. Where it also holds a reason that is still true, keep that reason.
+- If it explains a surprise in your own code that a rename, an extraction, a type or a new structure can remove, make that change and delete it. Keep the comment when the change would alter behavior or go beyond your step.
+- If it states a rule that a later change could silently break, and nothing enforces it, encode the rule as a test or type assertion, then delete the comment. Never encode a constraint as a new runtime check. Keep the comment when no test or type can hold the rule, or the reader needs the reason on that line.
+
+Words like `IMPORTANT`, "do not remove", "too risky", "fine for now", and long justifications are claims to check, not reasons to keep. Read the code path, and keep the comment only when what it says is true today. Leave comments in generated and vendored files as they are.
+
+Bad, tells the history:
+
+```ts
+// Tried batching here, p95 went from 180ms to 240ms, reverted in step 3 of the plan.
+for (const order of orders) await send(order);
+```
+
+Good, drops the history and gives the reason, a fact that the Bad comment lacks:
+
+```ts
+// One request at a time: the payment API rejects parallel requests from one account.
+for (const order of orders) await send(order);
+```
+
+#### Check each comment
+
+These checks are for comments in prose. License headers and comments that a tool reads keep the form they need.
+
+- [ ] It adds something to the names and the code below it. Try a better name first. Giving sensible names to types and variables is much better than using obscure names that you must then explain through comments.
+- [ ] Give a concrete reason: "the API rejects parallel requests", not "for safety" or "for performance".
+- [ ] Say who has to act: the caller, this code or an outside system.
+- [ ] It describes the code as it is now, without its history.
+- [ ] It makes sense without the task file, the plan, the ticket or the review.
+- [ ] It uses common words and short sentences. Prefer at most 20 words in an instruction and at most 25 words in a description. A longer sentence is fine when splitting it would hide how its ideas connect.
+- [ ] It has at most three nouns in a row, as a preference.
+- [ ] It calls each thing by its name in the code, so that a search finds both.
+- [ ] In all code, including naming and comments, use inclusive language and avoid terms that other programmers might find disrespectful or offensive (such as “master” and “slave”, “blacklist” and “whitelist”, or “redline”), even if the terms also have an ostensibly neutral meaning. Similarly, use gender-neutral language unless you’re referring to a specific person (and using their pronouns). For example, use “they”/”them”/”their” for people of unspecified gender (even when singular), and “it”/”its” for software, computers, and other things that aren’t people. A name that the code or a tool already uses stays.
+- [ ] Pay attention to punctuation, spelling, and grammar; it is easier to read well-written comments than badly written ones. Comments should be as readable as narrative text, with proper capitalization and punctuation. In many cases, complete sentences are more readable than sentence fragments. Shorter comments, such as comments at the end of a line of code, can sometimes be less formal, but you should be consistent with your style. Keep the small words, and write an arrow such as `->` as words.
+
+Bad, one long sentence:
+
+```ts
+// Retries the upload, which fails at random while the storage service restarts, up to three times and then gives up, so that the user sees the error and can act on it.
+```
+
+Good, two short sentences:
+
+```ts
+// The upload can fail while the storage service restarts.
+// Try up to three times, then show the error to the user.
+```
+
+Bad, short sentences that hide the reason:
+
+```ts
+// The list is sorted. The search needs this. Do not append.
+```
+
+Good, one sentence that connects the order and its reason:
+
+```ts
+// Insert each item at its sorted position, because the search below needs a sorted list.
+```
+
+Bad, five nouns in a row:
+
+```ts
+// Upload chunk retry delay limit, in milliseconds.
+```
+
+Good, the reader sees what belongs together:
+
+```ts
+// Longest wait before the next try to upload a chunk, in milliseconds.
+```
+
+Some rules and examples above are changed from Google's [C++](https://google.github.io/styleguide/cppguide.html) and [Python](https://google.github.io/styleguide/pyguide.html) style guides ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), code samples Apache 2.0), the [comment reviewer](https://github.com/EveryInc/compound-engineering-plugin/blob/58772c33a194cf357392147c3718b82d54e2f812/skills/ce-simplify-code/references/personas/comment-reviewer.md) of the compound engineering plugin (MIT, Copyright (c) 2025 Every) and Anthropic's [model migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md) (Apache 2.0, Copyright 2026 Anthropic, PBC).
+
+#### Preferred words
+
+These pairs come from the US plain language word list. They are preferred words: write the words on the right in place of the words on the left. Keep a technical term when the simple word would change the meaning. For example, "finalize" stays when it names the Java method `finalize()`, which cleans up an object before its memory is freed. Where the right side offers several words, choose the one that fits the sentence. "(omit)" means that you leave the words out.
+
+| Instead of | Prefer |
+|---|---|
+| a and/or b | a or b or both |
+| accompany | go with |
+| accomplish | carry out, do |
+| accorded | given |
+| accordingly | so |
+| accrue | add, gain |
+| accurate | correct, exact, right |
+| additional | added, more, other |
+| adjacent to | next to |
+| advantageous | helpful |
+| adversely impact on | hurt, set back |
+| advise | recommend, tell |
+| afford an opportunity | allow, let |
+| anticipate | expect |
+| a number of | some |
+| apparent | clear, plain |
+| appreciable | many |
+| appropriate | (omit), proper, right |
+| approximate | about |
+| as a means of | to |
+| ascertain | find out, learn |
+| as prescribed by | in, under |
+| assist, assistance | aid, help |
+| attain | meet |
+| attempt | try |
+| at the present time | at present, now |
+| benefit | help |
+| by means of | by, with |
+| caveat | warning |
+| close proximity | near |
+| commence | begin, start |
+| comply with | follow |
+| comprise | form, include, make up |
+| concerning | about, on |
+| consequently | so |
+| consolidate | combine, join, merge |
+| constitutes | is, forms, makes up |
+| contains | has |
+| convene | meet |
+| currently | (omit), now |
+| deem | believe, consider, think |
+| demonstrate | prove, show |
+| depart | leave |
+| designate | appoint, choose, name |
+| desire | want, wish |
+| determine | decide, figure, find |
+| disclose | show |
+| discontinue | drop, stop |
+| disseminate | give, issue, pass, send |
+| due to the fact that | due to, since |
+| during the period | during |
+| effect modifications | make changes |
+| eliminate | cut, drop, end |
+| employ | use |
+| encounter | meet |
+| endeavor | try |
+| ensure | make sure |
+| equipments | equipment |
+| equitable | fair |
+| establish | set up, prove, show |
+| evidenced | showed |
+| evident | clear |
+| exhibit | show |
+| expedite | hasten, speed up |
+| expeditious | fast, quick |
+| expend | spend |
+| expertise | ability |
+| facilitate | ease, help |
+| failed to | didn't |
+| feasible | can be done, workable |
+| finalize | complete, finish |
+| for a period of | for |
+| for example,\_\_\_\_\_\_etc. | for example, such as |
+| forfeit | give up, lose |
+| frequently | often |
+| furnish | give, send |
+| has a requirement for | needs |
+| herein | here |
+| heretofore | until now |
+| herewith | below, here |
+| however | but |
+| identical | same |
+| identify | find, name, show |
+| immediately | at once |
+| impacted | affected, changed |
+| in accordance with | by, following, per, under |
+| in addition | also, besides, too |
+| in an effort to | to |
+| inasmuch as | since |
+| in a timely manner | on time, promptly |
+| inception | start |
+| incumbent upon | must |
+| indicate | show, write down |
+| indication | sign |
+| initial | first |
+| initiate | start |
+| in lieu of | instead |
+| in order that | for, so |
+| in order to | to |
+| in regard to | about, concerning, on |
+| in relation to | about, with, to |
+| in the amount of | for |
+| in the event of | if |
+| in the near future | shortly, soon |
+| in the process of | (omit) |
+| in view of | since |
+| in view of the above | so |
+| is applicable to | applies to |
+| is in consonance with | agrees with, follows |
+| is responsible for | (omit) handles |
+| it appears | seems |
+| it is | (omit) |
+| it is essential | must, need to |
+| magnitude | size |
+| methodology | method |
+| modify | change |
+| necessitate | cause, need |
+| notwithstanding | in spite of, still |
+| numerous | many |
+| objective | aim, goal |
+| obligate | bind, compel |
+| on a regular basis | (omit) |
+| operate | run, use, work |
+| optimum | best, greatest, most |
+| participate | take part |
+| perform | do |
+| permit | let |
+| pertaining to | about, of, on |
+| portion | part |
+| possess | have, own |
+| practicable | practical |
+| preclude | prevent |
+| previous | earlier |
+| previously | before |
+| prioritize | rank |
+| prior to | before |
+| proceed | do, go ahead, try |
+| proficiency | skill |
+| provide | give, offer, say |
+| provided that | if |
+| provides guidance for | guides |
+| purchase | buy |
+| pursuant to | by, following, per, under |
+| regarding | about, of, on |
+| relocate | move |
+| remain | stay |
+| represents | is |
+| require | must, need |
+| reside | live |
+| retain | keep |
+| set forth in | in |
+| similar to | like |
+| solicit | ask for, request |
+| state-of-the-art | latest |
+| subsequent | later, next |
+| subsequently | after, later, then |
+| substantial | large, much |
+| successfully complete | complete, pass |
+| sufficient | enough |
+| take action to | (omit) |
+| the month of | (omit) |
+| there are | (omit) |
+| therefore | so |
+| therein | there |
+| there is | (omit) |
+| thereof | its, their |
+| the use of | (omit) |
+| timely | prompt |
+| time period | (either one) |
+| transmit | send |
+| under the provisions of | under |
+| until such time as | until |
+| utilize, utilization | use |
+| viable | practical, workable |
+| warrant | call for, permit |
+| with reference to | about |
+| with the exception of | except for |
+| witnessed | saw |
+
+Bad, complex words:
+
+```ts
+// It is essential that the caller initiate a connection prior to utilizing this client.
+// The client does not perform this step.
+```
+
+Good, simple words:
+
+```ts
+// The caller must start a connection before it uses this client.
+// The client does not do this step.
+```
 
 ### Incremental Improvement
 
@@ -1248,20 +1848,17 @@ export async function deleteUser(id: string): Promise<void> { /* ... rewritten .
 
 #### Correct
 
-Agent fixes the bug and makes only small, adjacent improvements to the code it already touches.
+Agent guards against the missing profile, removes the unclear variable `r`, and leaves the rest of the module as it is.
 
 ```typescript
-// Task: fix bug — getUser crashes when user has no profile
 export async function getUser(id: string): Promise<User> {
   const user = await userRepo.findById(id);
   if (!user) {
     throw new NotFoundError('User');
   }
 
-  // Bug fix: guard against missing profile
   const profile = user.profile ?? DEFAULT_PROFILE;
 
-  // Boy scout: remove unclear variable that only makes the code more complex
   return { ...user, profile, displayName: formatName(user.name) };
 }
 ```
@@ -1399,7 +1996,7 @@ if (isActiveUser(user))
 if (isActiveUser(user)) 
   sendNotification(user);
 
-// billing-service.ts — now correct
+// billing-service.ts
 if (isActiveUser(user)) 
   chargeSubscription(user);
 
@@ -2143,7 +2740,7 @@ async function processUserRegistration(input: unknown): Promise<User> {
 ### Maintainability
 
 - Code is clean, readable, and well-organized
-- Complex logic has explanatory comments
+- Comments follow [Code Comments](#code-comments)
 - Follows project style guidelines
 - Consistent with codebase conventions
 
@@ -2193,6 +2790,12 @@ Report to orchestrator:
 ### Success Criteria Verification
 - [X] Criterion 1: Implemented in [file:lines]
 - [X] Criterion 2: Implemented in [file:lines]
+
+### Custom Code Instead of a Library
+- [General-purpose code you wrote yourself]: [why you used no library] (write "None" for a step without such code)
+
+### How to Try It
+- [Command or steps the user can run, and the result to expect]
 
 ### Tests
 - New tests: [count] in [file]

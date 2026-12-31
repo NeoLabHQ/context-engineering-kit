@@ -87,7 +87,7 @@ Flag for manual review:
 
 ```
 bigquery-analysis/
-├── SKILL.md              # Overview and navigation
+├── SKILL.md              # What to do, and links to the files below
 └── references/
     ├── finance.md        # Revenue, ARR, billing
     ├── sales.md          # Opportunities, pipeline
@@ -104,9 +104,10 @@ description: Use when querying company data in BigQuery, analyzing revenue metri
 
 # BigQuery Data Analysis
 
-## Quick Start
+## What to Do
 
-Always filter test accounts:
+Filter out test accounts in every query. The task is done when each query has this line:
+
 ```sql
 WHERE account_type != 'test'
 ```
@@ -119,7 +120,7 @@ WHERE account_type != 'test'
 
 ## Common Mistakes
 
-- Forgetting to filter test accounts (MUST always exclude)
+- Forgetting to filter out test accounts
 - Not accounting for timezone in date comparisons
 - Missing joins to get current account status
 ```
@@ -178,30 +179,31 @@ Rationalizations captured:
 Skill updated with explicit counters:
 
 ```markdown
-## The Iron Law
+## Write the Test First
 
-Write code before test? Delete it. Start over.
+Write the test before the code. Delete code that you wrote before its test. Start again with the test.
 
-**No exceptions:**
-- Don't keep as "reference"
-- Don't "adapt" while writing tests
-- Delete means delete
+- Do not keep the deleted code as "reference", because you will copy that code instead of writing what the test asks for.
+- Do not "adapt" the deleted code while you write the test, because the test will then repeat what that code does.
+- Do not look at the deleted code, because the old design will then shape the test.
 
-| Excuse | Reality |
-|--------|---------|
-| "Already manually tested" | Ad-hoc ≠ systematic. No record, can't re-run. |
-| "Tests after achieve same" | Tests-after = verifying. Tests-first = designing. |
-| "Deleting is wasteful" | Keeping it = testing after = violation. |
+| Excuse | What to do |
+|--------|------------|
+| "I already manually tested it" | Write the test first. A manual check leaves nothing that you can run again. |
+| "Tests after achieve the same goals" | Write the test first. A test written first checks what the code should do. A test written later checks what the code already does. |
+| "Deleting 4 hours of work is wasteful" | Delete the code. Code without a test can hide faults that cost more time later. |
+| "Being pragmatic not dogmatic" | Write the test first, also under time pressure. |
 ```
 
 **Re-test Result**:
 
 ```
 Agent chose: A (delete and start fresh)
-Cited: "The Iron Law" and "No exceptions" sections
+Cited: "Delete code that you wrote before its test" and the row for
+"I already manually tested it"
 ```
 
-**Bulletproof achieved.**
+The agent now chooses A.
 
 ---
 
@@ -307,7 +309,7 @@ exit 0
 
 ```
 pdf-processing/
-├── SKILL.md          # Overview (<300 lines)
+├── SKILL.md          # What to do (<300 lines)
 ├── FORMS.md          # Form-filling guide
 ├── REFERENCE.md      # API reference
 └── scripts/
@@ -438,7 +440,7 @@ All baseline failures resolved.
 
 ```bash
 # Spec-driven skill development workflow
-> /sdd:02-spec  # Define skill requirements
+> /add-task "skill for spec-driven work"  # Define skill requirements
 
 # Spec output defines:
 # - Skill purpose and triggers
@@ -453,7 +455,7 @@ All baseline failures resolved.
 
 # Testing verifies against spec requirements
 
-> /sdd:05-document
+> /update-docs
 ```
 
 ---

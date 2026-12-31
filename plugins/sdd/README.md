@@ -132,7 +132,7 @@ The SDD plugin uses specialized agents for different phases of development:
 
 | Agent | Description | Used By |
 |-------|-------------|---------|
-| `researcher` | Technology research, dependency analysis, best practices; creates a reusable skill file | `/plan-task` (Phase 2a) |
+| `researcher` | Researches technologies, dependencies and best practices. Writes a report for you in `.specs/research/` by default. On request, writes a skill (instructions for agents) instead, or both. `/plan-task` asks for a skill | `/plan-task` (Phase 2a) |
 | `code-explorer` | Codebase analysis, pattern identification, architecture mapping | `/plan-task` (Phase 2b) |
 | `business-analyst` | Requirements discovery, scope and user scenarios, and the whole `## Acceptance Criteria` section — checklist, regular checks, rubric, score definitions, test strategy and definition of done, mixing business and technical criteria | `/plan-task` (Phase 2c) |
 | `software-architect` | Architecture design, component design, solution strategy and expected changes | `/plan-task` (Phase 3) |

@@ -173,7 +173,13 @@ After all steps complete:
 
 ### Workflow Phase 5: Aggregation and Reporting
 
-Generates the final implementation report: the configuration used, the steps completed, the phase reviews, the blast-radius fix decisions, the Definition of Done verification results and follow-up recommendations. Its `### Task File Updated` section records that all step rows are marked `[DONE]` in the Parallelization Overview, every phase heading `[REVIEWED]` (or `[REVIEWED-SKIPPED]` where `--skip-reviews` suppressed the review), all Definition of Done items `[X]`, and the sub-task files' subtasks `[X]`.
+Generates the final implementation report. The report opens with `### What was built`, which you can read without knowing how the work went:
+
+- **What you can do now** says what you can do with the result, and names each change that you did not ask for.
+- **How to try it** gives the command or the steps, and the result to expect.
+- **Still open** lists what does not work yet, what was not checked, and what you have to do or decide. Findings that the run accepted below the target score stand here too.
+
+The rest of the report gives the details: the configuration used, the steps completed, the phase reviews, the blast-radius fix decisions, the Definition of Done verification results and follow-up recommendations. Its `### Task File Updated` section records that all step rows are marked `[DONE]` in the Parallelization Overview, every phase heading `[REVIEWED]` (or `[REVIEWED-SKIPPED]` where `--skip-reviews` suppressed the review), all Definition of Done items `[X]`, and the sub-task files' subtasks `[X]`.
 
 ## Phase Reviews
 

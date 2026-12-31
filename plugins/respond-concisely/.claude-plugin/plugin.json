@@ -1,0 +1,9 @@
+{
+  "name": "respond-concisely",
+  "version": "1.0.0",
+  "description": "Output style for replies you can follow without having seen the work behind them: the answer comes first, terms are explained and side facts are left out.",
+  "author": {
+    "name": "Vlad Goncharov",
+    "email": "vlad.goncharov@neolab.finance"
+  }
+}

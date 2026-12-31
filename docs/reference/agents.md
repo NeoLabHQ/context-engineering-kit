@@ -27,7 +27,7 @@ Specialized agents for effective context management and quality review throughou
 - `code-explorer` - Codebase analysis, pattern identification, architecture mapping.
 - `code-reviewer` - Reviews a whole implementation **phase**: receives the task file path, the phase identifier and the artifact paths, resolves the phase's sub-task files itself, and scores only the checklist items and rubric criteria that phase lists as due, alongside code quality (duplication, naming, architecture, control flow, error handling, size limits, Muda waste, test coverage).
 - `developer` - Implements exactly one step, receiving the task file path and that step's sub-task file path.
-- `researcher` - Technology research, dependency analysis, best practices; creates a reusable skill file that all agents can leverage.
+- `researcher` - Researches technologies, dependencies and best practices. Writes a report for you in `.specs/research/` by default. On request, writes a skill (instructions for agents) instead, or both. `/plan-task` asks for a skill, because the agents in its next steps use the skill to design and build the task.
 - `software-architect` - Architecture design, component design, solution strategy and expected changes.
 - `tech-lead` - Decomposition into per-step sub-task files, dependency mapping, parallelization, risk analysis, and grouping steps into independently verifiable phases each with its own reviewer model.
 - `tech-writer` - Technical documentation, API guides, usage examples, and architecture updates.

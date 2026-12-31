@@ -18,7 +18,7 @@ Focused on:
 
 ## Overview
 
-The Docs plugin provides a structured approach to documentation management based on the principle that documentation must justify its existence. It implements a documentation philosophy that prioritizes user tasks over comprehensive coverage, preferring automation where possible and manual documentation where it adds unique value.
+The Docs plugin provides a structured approach to documentation management based on the principle that documentation must justify its existence. It implements a documentation philosophy that puts what readers need to do or to understand before comprehensive coverage, preferring automation where possible and manual documentation where it adds unique value.
 
 The plugin guides you through:
 
@@ -50,7 +50,7 @@ The plugin guides you through:
 
 ### update-docs
 
-Comprehensive documentation update command that analyzes your project, identifies documentation needs, and creates or updates documentation following best practices.
+Documentation update command that finds what a reader needs to know about your code changes. It creates or updates documentation that answers the reader's question.
 
 See [update-docs.md](./update-docs.md) for detailed command documentation.
 
@@ -66,7 +66,7 @@ The Docs plugin is grounded in classic writing principles that have stood the te
 
 ### Core Reference
 
-- **[The Elements of Style](https://en.wikisource.org/wiki/The_Elements_of_Style)** - William Strunk Jr.'s 1918 manual, later revised by E.B. White, remains the definitive guide for clear, concise English prose
+- **[The Elements of Style](https://www.gutenberg.org/ebooks/37134)** - William Strunk Jr.'s manual in its edition of 1920, a guide to clear, concise English prose. It is in the public domain in the USA
 
 ### Key Principles Applied
 
@@ -79,4 +79,4 @@ The Docs plugin is grounded in classic writing principles that have stood the te
 | **Related words together** | Proximity signals relationship - clearer meaning |
 | **Emphatic endings** | Important words at sentence end - memorable impact |
 
-These principles inform both the `write-concisely` command and the quality standards applied by `update-docs`.
+These principles inform the `write-concisely` command. The `update-docs` command takes its writing rules from the `tech-writer` agent of the SDD plugin, which starts from what the reader already knows and what question the document answers. Install the `sdd` plugin too, so that `update-docs` can use that agent. The sources of these rules are listed in [Related Projects](https://neolab.gitbook.io/cek/resources/related-projects) and [Research Papers](https://neolab.gitbook.io/cek/resources/papers).

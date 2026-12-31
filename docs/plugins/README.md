@@ -4,7 +4,7 @@ icon: grid-4
 
 # Plugins
 
-This directory contains comprehensive documentation for all 13 plugins in the Context Engineering Kit. Each plugin is designed to enhance Claude Code with specific capabilities focused on code quality, development workflows, and continuous improvement.
+This directory contains comprehensive documentation for all 14 plugins in the Context Engineering Kit. Each plugin is designed to enhance Claude Code with specific capabilities focused on code quality, development workflows, and continuous improvement.
 
 ## Quick Navigation
 
@@ -17,10 +17,11 @@ This directory contains comprehensive documentation for all 13 plugins in the Co
 - [Domain-Driven Development](ddd/) - Introduces commands to update CLAUDE.md with best practices for domain-driven development, focused on code quality, and includes Clean Architecture, SOLID principles, and other design patterns.
 - [FPF - First Principles Framework](fpf/) - Introduces structured reasoning using ADI cycle (Abduction-Deduction-Induction) with knowledge layer progression. Uses workflow command pattern with fpf-agent for hypothesis generation, verification, and auditable decision-making.
 - [Kaizen](kaizen/) - Inspired by Japanese continuous improvement philosophy, Agile and Lean development practices. Introduces commands for analysis of root causes of issues and problems, including 5 Whys, Cause and Effect Analysis, and other techniques.
-- [Customaize Agent](customaize-agent/) - Commands and skills for writing and refining commands, hooks, and skills for Claude Code. Includes Anthropic Best Practices and [Agent Persuasion Principles](https://arxiv.org/abs/2508.00614) that can be useful for sub-agent workflows.
+- [Customaize Agent](customaize-agent/) - Commands and skills for writing and refining commands, hooks, and skills for Claude Code. Includes Anthropic Best Practices and [Agent Persuasion Principles](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179) that can be useful for sub-agent workflows.
 - [Docs](docs/) - Commands for analyzing projects, writing and refining documentation.
 - [Tech Stack](tech-stack/) - Rules for language-specific best practices, automatically applied when working on matching file types.
 - [MCP](mcp/) - Commands for setting up well-known MCP server integrations when needed and updating the CLAUDE.md file with requirements to use MCP servers in the current project.
+- [Respond Concisely](respond-concisely/) - Output style for replies you can follow without having seen the work behind them: the answer comes first, terms are explained and side facts are left out.
 
 ## Installation
 
@@ -68,6 +69,20 @@ Comprehensive code review using multiple specialized agents for thorough quality
 **When to use:** Before committing changes or creating pull requests.
 
 [Full Documentation](review/)
+
+#### Respond Concisely
+
+An output style that sets how Claude writes its replies to you.
+
+**Key Features:**
+
+* The answer or result comes first
+* Terms are explained, and side facts are left out
+* Turns on while the plugin is enabled
+
+**When to use:** When replies are hard to follow without having watched the work.
+
+[Full Documentation](respond-concisely/)
 
 ### Development Workflows
 

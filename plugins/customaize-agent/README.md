@@ -19,7 +19,7 @@ Focused on:
 
 The Customaize Agent plugin provides a complete toolkit for extending Claude Code's capabilities. It applies Test-Driven Development principles to prompt engineering: you write test scenarios first, watch agents fail, create prompts that address those failures, and iterate until bulletproof.
 
-The plugin is built on Anthropic's official skill authoring best practices and research-backed persuasion principles ([Prompting Science Report 3](https://arxiv.org/abs/2508.00614) - persuasion techniques more than doubled compliance rates from 33% to 72%).
+The plugin is built on Anthropic's official skill authoring best practices. It also uses persuasion principles, such as asking an agent to announce a step before it takes the step. The agents and skills that you create with it get their rules as direct orders in normal letter case.
 
 ## Quick Start
 
@@ -58,7 +58,7 @@ The plugin is built on Anthropic's official skill authoring best practices and r
 
 ## Skills
 
-- [prompt-engineering](./prompt-engineering.md) - Advanced prompt engineering techniques including Anthropic's official best practices and research-backed persuasion principles.
+- [prompt-engineering](./prompt-engineering.md) - Advanced prompt engineering techniques including Anthropic's official best practices and persuasion principles.
 - [context-engineering](./context-engineering.md) - Use when writing, editing, or optimizing commands, skills, or sub-agent prompts. Provides deep understanding of context mechanics in agent systems.
 - [agent-evaluation](./agent-evaluation.md) - Use when testing prompt effectiveness, validating context engineering choices, or measuring agent improvement quality.
 
@@ -68,7 +68,7 @@ The Customaize Agent plugin is based on:
 
 ### Persuasion Research
 
-- **[Prompting Science Report 3](https://arxiv.org/abs/2508.00614)** - Tested 7 persuasion principles with N=28,000 AI conversations. Persuasion techniques more than doubled compliance rates (33% to 72%, p < .001), based on related SSRN work on persuasion principles.
+- **[Call Me A Jerk: Persuading AI to Comply with Objectionable Requests](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179)** - The source of the seven persuasion principles. The study ran 28,000 conversations with the model GPT-4o mini. It asked the model for two things that the model should refuse: to insult the user, and to explain how to make a regulated drug. The model gave in to 33% of the requests without a persuasion principle and to 72% with one. The study did not test whether agents follow project rules.
 
 ### Agent Skills for Context Engineering
 

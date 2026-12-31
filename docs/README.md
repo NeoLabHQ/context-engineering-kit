@@ -88,7 +88,7 @@ Browse our specialized plugins organized by area of focus:
 
 ### Agents Improvements and Extensions
 
-<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td>Customize Agent</td><td>Build your own commands and skills</td><td><a href="plugins/customaize-agent/">customaize-agent</a></td></tr><tr><td>MCP</td><td>Model Context Protocol server integration</td><td><a href="plugins/mcp/">mcp</a></td></tr></tbody></table>
+<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td>Customize Agent</td><td>Build your own commands and skills</td><td><a href="plugins/customaize-agent/">customaize-agent</a></td></tr><tr><td>MCP</td><td>Model Context Protocol server integration</td><td><a href="plugins/mcp/">mcp</a></td></tr><tr><td>Respond Concisely</td><td>Replies you can follow without having seen the work</td><td><a href="plugins/respond-concisely/">respond-concisely</a></td></tr></tbody></table>
 
 ## News
 

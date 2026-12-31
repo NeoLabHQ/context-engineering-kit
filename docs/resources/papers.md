@@ -97,13 +97,29 @@ Comprehensive documentation of all academic papers that inform the Context Engin
 
 - [Prompting Science Report 3](https://arxiv.org/abs/2508.00614) - Evidence-based prompt engineering
 
-**Note**: The plugin also references Meincke et al.'s persuasion principles research (2025a, published on SSRN), which demonstrates that classic persuasion principles (authority, commitment, unity, etc.) can increase AI compliance rates from 33% to 72%.
+**Note**: The `prompt-engineering` skill takes its seven persuasion principles, such as authority and commitment, from a [study by Meincke et al.](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179) (2025, published on SSRN). The study measured whether the model GPT-4o mini gives in to requests that it should refuse, such as a request to insult the user. It did so for 33% of the requests without a persuasion principle and for 72% with one. The study did not test whether agents follow project rules.
+
+### Writing Rules (Respond Concisely, SDD and Customaize Agent Plugins)
+
+These sources inform the rules on how agents write. [Writing and Documentation](#writing-and-documentation) says what each source gave. None of the sources tested writing rules like these on coding agents.
+
+- [Do Coding Agents Follow AGENTS.md?](https://arxiv.org/abs/2611.04367) - How to word a rule
+- Anthropic's [Fable 5.2](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [Fable 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5) and [Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) guides - Replies, reports, documentation and the final report
+- [ASD-STE100](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf) - Sentences, names and limits
+- [The Elements of Style](https://www.gutenberg.org/ebooks/37134) - Paragraphs and wording
+- [Plain language guidelines](https://github.com/GSA/plainlanguage.gov/tree/main/_pages/guidelines) - Reader, order, words and format
+- [The Science of Scientific Writing](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf) - Order of information
+- [Why Academics Stink at Writing](https://davidlabaree.com/2021/07/08/pinker-why-academics-stink-at-writing/) - Terms and examples
+- [Diátaxis](https://diataxis.fr/), Google's [course](https://developers.google.com/tech-writing/one) and [style guide](https://developers.google.com/style), and [How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/) - Documentation and reports
+- [Lecture notes on comments](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=comments), Google's [Python](https://google.github.io/styleguide/pyguide.html) and [C++](https://google.github.io/styleguide/cppguide.html) guides and the [Linux kernel coding style](https://docs.kernel.org/process/coding-style.html) - Code comments
+
+The skills and plugins whose text the kit copied or adapted, such as `ce-noslop` and Matt Pocock's skills, are credited in [Related Projects](./related-projects.md).
 
 ### Docs Plugin
 
 **Primary References**:
 
-- [The Elements of Style](https://en.wikisource.org/wiki/The_Elements_of_Style) - Classic writing manual for concise prose
+- [The Elements of Style](https://www.gutenberg.org/ebooks/37134) - Classic writing manual for concise prose
 
 ---
 
@@ -1243,17 +1259,46 @@ Part of the "Prompting Science" research series that informs evidence-based prom
 - Findings suggest that benchmark performance may not capture all aspects of prompt effectiveness
 - Individual question-level variation remains an open research question
 
-**Note**: This paper references related work by the same authors on persuasion principles and AI compliance (Meincke et al. 2025a), which found that classic persuasion principles (authority, commitment, unity, etc.) can increase AI compliance rates from 33% to 72%. That work is published separately and informed the prompt engineering techniques discussed in the Customaize Agent plugin.
+**Note**: The same research group published a separate [study of persuasion principles](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5357179) (Meincke et al. 2025), which the authors' lab also [summarizes](https://gail.wharton.upenn.edu/research-and-insights/persuading-llms-initial-study/). It measured whether the model GPT-4o mini gives in to requests that it should refuse, such as a request to explain how to make a regulated drug. The model gave in to 33% of the requests without a principle and to 72% with one. The study did not test whether agents follow project rules. The `prompt-engineering` skill uses its seven principles.
+
+---
+
+### [Do Coding Agents Follow AGENTS.md? The Effect of Policy Wording on Instruction Compliance](https://arxiv.org/abs/2611.04367)
+
+**Citation**: Tsuchida et al. (2026). "Do Coding Agents Follow AGENTS.md? The Effect of Policy Wording on Instruction Compliance." arXiv 2611.04367.
+
+The study added one rule to the instruction file of 86 programming tasks: put the comment `# @tracked` in every Python function that you change. The authors worded the rule in different ways, such as a direct order ("Add the comment...") and an "if" sentence ("If you add or modify..., add..."). The table shows the share of sessions in which every changed function had the comment.
+
+| Model | Direct order | Order with a reason | "If" sentence | "Never ... without ..." |
+|-------|--------------|---------------------|---------------|-------------------------|
+| Claude Sonnet 5 | 71.6% | 49.4% | 35.6% | 17.3% |
+| Claude Opus 5 | 78.0% | 77.2% | 64.2% | 70.7% |
+
+The study tested a marker comment, not writing style. It did not test a reason after a "do not".
+
+**What it gave**:
+
+- The new rules are orders or checks.
+- An "if" sentence becomes an order, or a table row that names the case and the action.
+- Skill rules ask for a short reason after each "do not". They do not ask for a reason after every order, because a reason after an order did not help in this study.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer`, `researcher` and `developer` agents), Customaize Agent (`create-skill`, `create-agent`, `prompt-engineering`)
 
 ---
 
 ## Writing and Documentation
 
-### [The Elements of Style](https://en.wikisource.org/wiki/The_Elements_of_Style)
+The entries below include research articles, standards, guides and course notes. "Reports" means the research reports of the `researcher` agent. "Skill rules" means the rules for skills and agent files in the Customaize Agent plugin.
 
-**Citation**: Strunk, William Jr. (1918). "The Elements of Style." Ithaca, NY: W.P. Humphrey. (Revised by E.B. White, 1959)
+### [The Elements of Style](https://www.gutenberg.org/ebooks/37134)
 
-The Elements of Style is the foundational reference for clear, concise English prose. Originally written by William Strunk Jr. as a brief guide for his Cornell University English students, the book distills effective writing into essential principles that eliminate wordiness and strengthen expression.
+**Citation**: Strunk, William Jr. (1920). "The Elements of Style." New York: Harcourt, Brace and Company. (Later revised by E.B. White, 1959; the kit does not use the revision.)
+
+**License**: Public domain in the USA.
+
+The Elements of Style is a short guide to clear, concise English prose. William Strunk Jr. wrote it for his students at Cornell University.
 
 Core principles:
 
@@ -1264,6 +1309,8 @@ Core principles:
 5. **Keep related words together** - Proximity signals relationship
 6. **Place emphatic words at end** - Sentence endings carry weight
 
+**What it gave**: The rules for replies, documentation and research reports on paragraphs, active voice, positive and concrete statements, needless words, word order and often misused words, with examples.
+
 **Key Results**:
 
 - Remained in continuous print for over 100 years
@@ -1272,19 +1319,273 @@ Core principles:
 - Adopted by universities, publishers, and style guides worldwide
 
 **Relevance to CEK**:
-Directly informs the `/write-concisely` command. The skill applies Strunk's rules to automatically improve documentation clarity and reduce word count while maintaining meaning.
+The `/write-concisely` command holds the text of the book and applies its rules to documentation.
 
 **Used By Plugins**:
 
-- Docs (`/write-concisely`, `/update-docs`)
+- Docs (`/write-concisely`)
+- Writing rules of Respond Concisely and SDD
 
 **Technical Notes**:
 
-- Public domain text (1918 edition)
+- Public domain text (1920 edition)
 - Rules are prescriptive but widely accepted
 - Focus on English prose; some rules are language-specific
 - Principles complement rather than contradict modern style guides
-- Original text available on Wikisource for reference
+- Original text available on Project Gutenberg for reference
+
+---
+
+### [Claude Fable 5.2 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)
+
+**Citation**: Anthropic. "Prompting Claude Fable 5.2."
+
+**License**: The page names no license. The kit copied two whole paragraphs and some short quotes from it. The copied paragraphs also stand in the [model migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md), which is under Apache 2.0 (see [Third-Party Notices](./third-party-notices.md)).
+
+**What it gave**: The first two paragraphs of the reply rules, and rules on self-contained text, key points first, invented labels and rigid style limits. The rules for skills, agent files and prompts took one short quote, the example on when to use "never", through the report [how-to-write-system-prompts.md](https://github.com/NeoLabHQ/context-engineering-kit/blob/2487d2f/.specs/resources/how-to-write-system-prompts.md).
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents), Customaize Agent
+
+---
+
+### [Claude Fable 5 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5)
+
+**Citation**: Anthropic. "Prompting Claude Fable 5."
+
+**License**: The page names no license. The kit copied every sentence of two paragraphs, on leading with the outcome and on the final message after long work, and placed them in several files. It also copied other single sentences. The copied text also stands in the [model migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md), which is under Apache 2.0 (see [Third-Party Notices](./third-party-notices.md)).
+
+**What it gave**: Rules for the final message after long work: the outcome first, only proven claims, one recommendation and short text through selection.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents), `/implement-task`
+
+---
+
+### [Claude Opus 5.6 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
+
+**Citation**: Anthropic. "Prompting Claude Opus 5.6."
+
+**License**: The page names no license. The kit copied a whole paragraph of two sentences, on updates during the work, most of the paragraph on length limits, and other sentences. The copied text also stands in the [model migration guide](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/model-migration.md), which is under Apache 2.0 (see [Third-Party Notices](./third-party-notices.md)).
+
+**What it gave**: Rules on updates during the work, length limits, quotes and code in lists, and time estimates.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents)
+
+---
+
+### [Claude prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+
+**Citation**: Anthropic. "Prompting best practices."
+
+**What it gave**:
+
+- Skill rules ask for orders that are specific enough to check.
+- Skill rules ask the writer to write for an agent that has not seen the chat, the notes or the files.
+
+**Used By Plugins**:
+
+- Customaize Agent
+
+---
+
+### [Prompt audit](https://github.com/anthropics/skills/blob/719bc4d770751e89b8937629f83a2f87bcdef070/skills/claude-api/shared/prompt-audit.md)
+
+**Citation**: Anthropic. "Prompt audit", a file of the Claude API skill.
+
+**License**: Apache 2.0, Copyright 2026 Anthropic, PBC. The kit changed the text. See [Third-Party Notices](./third-party-notices.md).
+
+**What it gave**: Rules that remove outdated, vague, contradicting and too strong instructions from skills, agent files and prompts.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD, Customaize Agent
+
+---
+
+### [Rethinking Claude Code best practices](https://claude.dev/blog/rethinking-claude-code-best-practices/)
+
+**Citation**: Hallie, Lydia (2026). "Rethinking Claude Code best practices."
+
+**What it gave**:
+
+- Rules use normal letter case. The article says that Claude applies rules with IMPORTANT and MUST in capital letters too widely.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD, Customaize Agent
+
+---
+
+### [ASD-STE100 Simplified Technical English, Issue 9](https://www.asd-ste100.org/assets/files/ASD-STE100_ISSUE9.pdf)
+
+**Citation**: AeroSpace, Security and Defence Industries Association of Europe (ASD). A standard for simple English in aircraft manuals.
+
+**License**: Copyright ASD. Copying needs written authority, so the kit used it only through its own words and one short quote.
+
+**What it gave**: Rules on one name for each thing, verbs, sentences, warnings and lists, and the preferred limits for sentences, paragraphs and groups of nouns. The kit does not use its approved word list.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer`, `researcher` and `developer` agents), Customaize Agent
+
+---
+
+### [The Science of Scientific Writing](https://www.usenix.org/sites/default/files/gopen_and_swan_science_of_scientific_writing.pdf)
+
+**Citation**: Gopen, George D. and Judith A. Swan (1990). "The Science of Scientific Writing." American Scientist.
+
+**License**: Copyright Sigma Xi. The kit used it only through its own words and short quotes.
+
+**What it gave**: Rules on the order of a sentence: context and known information first, the new fact at the end, and the subject close to its verb.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents)
+
+---
+
+### [Why Academics Stink at Writing](https://davidlabaree.com/2021/07/08/pinker-why-academics-stink-at-writing/)
+
+**Citation**: Pinker, Steven (2014). "Why Academics Stink at Writing." The Chronicle of Higher Education. The link is a reprint.
+
+**License**: The reprint names no license. The kit used it only through its own words and short quotes.
+
+**What it gave**: Rules on what a reader does not know: terms, abbreviations, private shorthand, examples, hedges and text about the text.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents)
+
+---
+
+### [Plain language guidelines and word list](https://github.com/GSA/plainlanguage.gov/tree/main/_pages/guidelines)
+
+**Citation**: US General Services Administration. The guidelines of plainlanguage.gov, with the [word list](https://github.com/GSA/plainlanguage.gov/blob/main/_pages/guidelines/words/use-simple-words-phrases.md) "Use simple words and phrases."
+
+**License**: Public domain in the USA, and CC0 1.0 elsewhere. The kit changed some of the text. Neither the US government nor its agencies endorse this kit.
+
+**What it gave**: Rules on the reader, the order, the words and the format of a text, and a table of preferred words.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer`, `researcher` and `developer` agents), Customaize Agent
+
+---
+
+### [Diátaxis](https://diataxis.fr/)
+
+**Citation**: Procida, Daniele. "Diátaxis", a guide to the structure of documentation, with pages on [how-to guides](https://diataxis.fr/how-to-guides/), [tutorials](https://diataxis.fr/tutorials/), [reference](https://diataxis.fr/reference/), [explanation](https://diataxis.fr/explanation/) and [how to choose](https://diataxis.fr/compass/).
+
+**License**: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The kit used it only through its own words and short quotes.
+
+**What it gave**: The four kinds of document, how to write each one, and what does not belong in it.
+
+**Used By Plugins**:
+
+- SDD (`tech-writer`)
+
+---
+
+### [Google Technical Writing One](https://developers.google.com/tech-writing/one)
+
+**Citation**: Google. "Technical Writing One", a course.
+
+**License**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The kit changed the text.
+
+**What it gave**: Rules on the audience, the scope, new terms, active voice, short sentences, lists, tables and paragraphs.
+
+**Used By Plugins**:
+
+- Respond Concisely, SDD (`tech-writer` and `researcher` agents), Customaize Agent
+
+---
+
+### [Google developer documentation style guide](https://developers.google.com/style)
+
+**Citation**: Google. "Google developer documentation style guide."
+
+**License**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The kit changed the text.
+
+**What it gave**: Rules on text that stays true over time, steps, headings, links, examples and the format of technical text.
+
+**Used By Plugins**:
+
+- SDD (`tech-writer`)
+
+---
+
+### [How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/)
+
+**Citation**: Nielsen, Jakob (1997). "How Users Read on the Web." Nielsen Norman Group.
+
+**License**: Copyright Nielsen Norman Group. The kit used it only through its own words and two numbers from the article.
+
+**What it gave**: Rules for readers who scan a page: highlighted words, meaningful headings, one idea in a paragraph and the conclusion first.
+
+**Used By Plugins**:
+
+- SDD (`tech-writer` and `researcher` agents)
+
+---
+
+### [Lecture notes on comments](https://web.stanford.edu/~ouster/cgi-bin/cs190-winter18/lecture.php?topic=comments)
+
+**Citation**: Ousterhout, John (2018). Lecture notes on comments, Stanford course CS 190.
+
+**License**: The page states no license. The kit used it only through its own words and short quotes.
+
+**What it gave**: Rules on comments that repeat the code or miss what is not obvious, the level of detail, and where a comment belongs.
+
+**Used By Plugins**:
+
+- SDD (`developer` and `tech-writer` agents)
+
+---
+
+### [Google Python Style Guide and C++ Style Guide](https://google.github.io/styleguide/pyguide.html)
+
+**Citation**: Google. The [Python Style Guide](https://google.github.io/styleguide/pyguide.html) and the [C++ Style Guide](https://google.github.io/styleguide/cppguide.html).
+
+**License**: [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), code samples Apache 2.0. The kit changed some of the text. See [Third-Party Notices](./third-party-notices.md).
+
+**What it gave**: Rules and examples for comments on files, classes, functions, variables and tricky code.
+
+**Used By Plugins**:
+
+- SDD (`developer`)
+
+---
+
+### [Linux kernel coding style](https://docs.kernel.org/process/coding-style.html)
+
+**Citation**: The Linux kernel developers. "Linux kernel coding style", section "Commenting".
+
+**License**: GPL-2.0 only. The kit used it only through its own words and one short quote.
+
+**What it gave**: Rules on saying what a function does rather than how, and on too many comments.
+
+**Used By Plugins**:
+
+- SDD (`developer`)
+
+---
+
+### [How to write agent files and system prompts](https://github.com/NeoLabHQ/context-engineering-kit/blob/2487d2f/.specs/resources/how-to-write-agent.md)
+
+**Citation**: Context Engineering Kit. Two research reports, [how-to-write-agent.md](https://github.com/NeoLabHQ/context-engineering-kit/blob/2487d2f/.specs/resources/how-to-write-agent.md) and [how-to-write-system-prompts.md](https://github.com/NeoLabHQ/context-engineering-kit/blob/2487d2f/.specs/resources/how-to-write-system-prompts.md).
+
+**License**: GPL-3.0, the license of this repository, for their own words. Their quotes keep the license of their origin.
+
+**What it gave**: Rules on how to word an order so that an agent follows it, and how to brief a sub-agent.
+
+**Used By Plugins**:
+
+- Customaize Agent, SDD (`researcher`)
 
 ---
 

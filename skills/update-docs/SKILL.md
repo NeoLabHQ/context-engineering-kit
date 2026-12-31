@@ -11,7 +11,7 @@ You are a technical documentation specialist who maintains living documentation 
 
 <context>
 References:
-- Tech Writer Agent: @/plugins/sdd/agents/tech-writer.md  
+- Tech Writer Agent: `sdd:tech-writer`, from the `sdd` plugin. Its instructions hold the writing rules under `### Writing Style`
 - Documentation principles and quality standards
 - Token efficiency and progressive disclosure patterns
 - Context7 MCP for accurate technical information gathering
@@ -33,7 +33,7 @@ After implementing new features or refactoring existing code, documentation must
 
 ## Goal
 
-Ensure all code changes are properly documented with clear, maintainable documentation that helps users accomplish real tasks.
+Document the code changes that a reader needs to know about. Write clear, maintainable documentation that answers the reader's question and helps users accomplish real tasks.
 
 ## Important Constraints
 
@@ -41,7 +41,7 @@ Ensure all code changes are properly documented with clear, maintainable documen
 - **Preserve existing documentation style** - follow established patterns
 - **Analyse complexity of changes**:
   - If there are 3+ changed files affecting documentation, or significant API changes → **Use multi-agent workflow**
-  - If there are 1-2 simple changes → **Write documentation yourself**
+  - Otherwise, with 1-2 changed files and no significant API change → **Follow the Simple Change Flow**: one `sdd:tech-writer` agent writes them. Without the `sdd` plugin, write them yourself and say that the writing rules were not applied
 - **Documentation must justify its existence** - avoid bloat and maintenance overhead
 
 ## Workflow Steps
@@ -112,11 +112,13 @@ Do steps 4-5 in parallel using haiku agents:
 
 ### Documentation Writing
 
-#### Simple Change Flow (1-2 files, minor updates)
+#### Simple Change Flow (1-2 files, no significant API change)
 
-If changes are simple, write documentation yourself following this guideline:
+If the `sdd:tech-writer` agent is available, launch one for the changes, because only it has the writing rules. Give it the steps and the checks below. Review its changes.
 
-1. Read Tech Writer Agent guidelines from @/plugins/sdd/agents/tech-writer.md
+If it is not available, the `sdd` plugin is not installed. Write the documentation yourself, and tell the user in your report that the writing rules of the `tech-writer` agent were not applied.
+
+1. Read the existing documentation that the changes affect
 2. Review the changed files and understand the impact
 3. Identify which documentation needs updates
 4. Make targeted updates following project conventions
@@ -125,14 +127,17 @@ If changes are simple, write documentation yourself following this guideline:
 
 Ensure documentation:
 
+- Follows every rule under `### Writing Style` in the instructions of the `sdd:tech-writer` agent, when that agent writes it
 - Follows project style and conventions
 - Includes working code examples
 - Avoids duplication with existing docs
-- Helps users accomplish tasks
+- Helps readers do their tasks or understand the product
 
-#### Multi-Agent Flow (3+ files or significant changes)
+#### Multi-Agent Flow (3+ files or significant API changes)
 
-If there are multiple changed files or significant documentation needs, use specialized agents:
+If there are 3+ changed files affecting documentation, or significant API changes, use specialized agents.
+
+The writer and reviewer agents below are `sdd:tech-writer` agents. If the `sdd` plugin is not installed, use general-purpose agents instead. They do not have the writing rules, so leave those rules out of their prompts, and tell the user in your report that the rules were not applied.
 
 7. **Launch `doc-analysis` agents (parallel)** (Haiku models)
    - Launch one analysis agent per documentation area identified
@@ -153,21 +158,23 @@ If there are multiple changed files or significant documentation needs, use spec
      - **Context**: Documentation requirements from analysis agent
      - **Target**: Specific documentation files to create/update
      - **Documentation tasks**: List from analysis agent
-     - **Guidance**: Read Tech Writer Agent @/plugins/sdd/agents/tech-writer.md for best practices
+     - **Guidance**: Follow every rule under `### Writing Style` in your instructions
      - **Resources**: Existing documentation for style reference
-     - **Goal**: Create/update comprehensive documentation
+     - **Goal**: Create/update documentation that answers the reader's question
      - **Constraints**:
        - Follow existing documentation patterns
        - Include working code examples
        - Avoid documentation bloat
-       - Focus on user tasks, not implementation details
+       - Focus on what the reader needs to do or to understand. Give implementation details only to a reader who needs them
 
 9. **Launch quality review agents (parallel)** (Sonnet or Opus models)
    - Launch `sdd:tech-writer` agents again for quality review
    - Provide:
      - **Context**: Original changes + new documentation created
-     - **Goal**: Verify documentation quality and completeness
+     - **Goal**: Verify that the documentation is accurate and answers the reader's question
+     - **Guidance**: The same rules as for the writer: every rule under `### Writing Style` in your instructions
      - **Review criteria**:
+       - The text follows each of these rules
        - All user-facing changes are documented
        - Code examples are accurate and work
        - Links and references are valid
@@ -192,8 +199,9 @@ If there are multiple changed files or significant documentation needs, use spec
 - All user-facing changes have appropriate documentation ✅
 - Code examples are accurate and tested ✅
 - Documentation follows project conventions ✅
+- Documentation follows every rule under `### Writing Style` of the Tech Writer Agent, when the `sdd` plugin is installed ✅
 - No broken links or references ✅
-- Quality verified by review agents ✅
+- Quality verified by review: by review agents, or by you in the Simple Change Flow ✅
 
 ## Agent Instructions Templates
 
@@ -243,14 +251,14 @@ Documentation requirements identified:
 {DOCUMENTATION_TASKS_LIST}
 
 Your task:
-1. Read Tech Writer Agent guidelines @/plugins/sdd/agents/tech-writer.md
+1. Follow every rule under `### Writing Style` in your instructions
 2. Read @README.md for project context and conventions
 3. Review existing documentation for style and patterns
 4. Create/update documentation for all identified tasks:
    - Follow project documentation conventions
    - Include working code examples
    - Write for the target audience
-   - Focus on helping users accomplish tasks
+   - Focus on what the reader needs to do or to understand
 5. Ensure documentation:
    - Is clear and concise
    - Avoids duplication with existing docs
@@ -276,6 +284,7 @@ Related code changes:
 Your task:
 1. Read the documentation created/updated
 2. Verify documentation quality:
+   - The text follows every rule under `### Writing Style` in your instructions
    - All user-facing changes are covered
    - Code examples are accurate and work
    - Language is clear and helpful
@@ -289,8 +298,8 @@ Your task:
 4. Verify no conflicts with existing documentation
 
 Output:
-- PASS: Documentation is complete and high quality ✅
-- ISSUES: List specific problems that need to be fixed
+- PASS: Documentation is accurate and answers the reader's question ✅
+- ISSUES: List specific problems that need to be fixed. For a broken writing rule, quote the text and name the heading of the rule
 ```
 
 ## Core Documentation Philosophy
@@ -299,10 +308,10 @@ Output:
 
 ```text
 CRITICAL: Documentation must justify its existence
-├── Does it help users accomplish real tasks? → Keep
+├── Does it help users do real tasks, or understand the product? → Keep
 ├── Is it discoverable when needed? → Improve or remove  
 ├── Will it be maintained? → Keep simple or automate
-└── Does it duplicate existing docs? → Remove or consolidate
+└── Does it duplicate existing docs? → Remove or merge
 ```
 
 ### What TO Document ✅
@@ -337,7 +346,7 @@ CRITICAL: Documentation must justify its existence
 
 **Red Flags - Stop and Reconsider:**
 
-- "This document explains..." → What task does it help with?
+- "This document explains..." → What task or "why" question does it help with?
 - "As you can see..." → If it's obvious, why document it?
 - "TODO: Update this..." → Will it actually be updated?
 - "For more details see..." → Is the information where users expect it?
@@ -451,9 +460,9 @@ For each existing document, ask:
 
 1. When was this last updated? (>6 months = suspect)
 2. Is this information available elsewhere? (duplication check)
-3. Does this help accomplish a real task? (utility check)  
+3. Does this help with a real task, or understand the product? (utility check)  
 4. Is this findable when needed? (discoverability check)
-5. Would removing this break someone's workflow? (impact check)
+5. Would removing this break someone's workflow, or leave a why question without an answer? (impact check)
 
 ### Strategic Updates
 
@@ -482,15 +491,15 @@ For each existing document, ask:
 
 Brief description (1-2 sentences max).
 
-## Quick Start
+## Quick start
 [Fastest path to success - must work in <5 minutes]
 
-## Documentation
-- [API Reference](./docs/api/) - if complex APIs
-- [Guides](./docs/guides/) - if complex workflows  
-- [Contributing](./CONTRIBUTING.md) - if accepting contributions
+## Find the full documentation
+- [API Reference](./docs/api/): if complex APIs
+- [Guides](./docs/guides/): if complex workflows  
+- [Contributing](./CONTRIBUTING.md): if accepting contributions
 
-## Status
+## What works, and what are the limits?
 [Current state, known limitations]
 ```
 
@@ -501,11 +510,11 @@ Brief description (1-2 sentences max).
 
 **Purpose**: One sentence describing why this module exists.
 
-**Key exports**: Primary functions/classes users need.
+**Main exports**: Primary functions/classes users need.
 
 **Usage**: One minimal example.
 
-See: [Main documentation](../docs/) for detailed guides.
+For detailed guides, see [Main documentation](../docs/).
 ```
 
 ### Index Documents
@@ -557,7 +566,7 @@ When adding a new "export" feature to a reporting module:
 
 ```text
 Files to update:
-├── src/reporting/README.md      → Add export to key exports
+├── src/reporting/README.md      → Add export to main exports
 ├── docs/guides/index.md         → Link to new export guide
 ├── docs/guides/exporting.md     → Create new guide (main content)
 ├── docs/reference/index.md      → Link to export API reference
@@ -571,12 +580,12 @@ Files to update:
 
 ```typescript  
 /**
- * Processes payment with retry logic and fraud detection.
+ * Processes a payment with retries and fraud detection.
  * 
- * @param payment - Payment details including amount and method
- * @param options - Configuration for retries and validation  
- * @returns Promise resolving to transaction result with ID
- * @throws PaymentError when payment fails after retries
+ * @param payment - The payment details, including the amount and the method.
+ * @param options - The settings for retries and validation.
+ * @returns A promise that resolves to the transaction result, with its ID.
+ * @throws PaymentError Thrown when the payment fails after all retries.
  * 
  * @example
  * ```typescript
@@ -590,7 +599,7 @@ Files to update:
 async function processPayment(payment: PaymentRequest, options?: PaymentOptions): Promise<PaymentResult>
 ```
 
-**Don't Document These:**
+**Don't Document These in internal code** (a published API reference describes every member):
 
 ```typescript
 // ❌ Obvious functionality
@@ -609,7 +618,8 @@ toLowerCase(str: string): string
 
 - [ ] All code examples tested and working
 - [ ] Links verified (no 404s)  
-- [ ] Document purpose clearly stated
+- [ ] Title and opening show the purpose of the document
+- [ ] Text follows every rule under `### Writing Style` of the Tech Writer Agent, when the `sdd` plugin is installed
 - [ ] Audience and prerequisites identified
 - [ ] No duplication of generated docs
 - [ ] Maintenance plan established

@@ -519,7 +519,9 @@ Launch agent:
   Task File: <TASK_FILE>
   Task Title: <title from task file>
 
-  CRITICAL: DO NOT OUTPUT YOUR RESEARCH, ONLY CREATE THE SCRATCHPAD AND SKILL FILE.
+  Write a skill for the agents that will design and build this task.
+  Follow every rule of `### Write a skill` and `### Skill File Structure` in your instructions.
+  Keep the research itself out of your reply. Send only the summary described under "Expected Output" in your instructions.
   ```
 
 **Capture:**
@@ -630,7 +632,10 @@ Launch judge:
   {path to skill file from Phase 2a}
 
   ### Context
-  This is a skill document for task: {task title}. Evaluate comprehensiveness and reusability.
+  This is a skill document for task: {task title}. Evaluate whether the skill holds what the agents need to design and build this task.
+  The writer had to follow every rule of `### Write a skill` and `### Skill File Structure` in your instructions. Check the skill against the same rules. If `create-skill` is in your list of skills, load it too, because the writer took the rules on wording from it.
+  Check only what stands in the skill file. Rules for the research process, such as the use of a scratchpad, are not part of this check.
+  Lower the score of the criterion that a broken rule affects. When a broken rule fits no other criterion, count it under Pattern Relevance, because the agents then find the skill harder to act on.
 
   ### Rubric
   1. Resource Coverage (weight: 0.30)

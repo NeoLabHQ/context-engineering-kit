@@ -11,12 +11,12 @@ Advanced prompt engineering techniques to maximize LLM performance, reliability,
 
 ### 1. Few-Shot Learning
 
-Teach the model by showing examples instead of explaining rules. Include 2-5 input-output pairs that demonstrate the desired behavior. Use when you need consistent formatting, specific reasoning patterns, or handling of edge cases. More examples improve accuracy but consume tokens—balance based on task complexity.
+Teach the model by showing examples instead of explaining rules. Include 2-5 input-output pairs that demonstrate the desired behavior. Make them different on purpose, because the model matches their length, tone, and structure. Say which part to copy, such as the format. Use when you need consistent formatting, specific reasoning patterns, or handling of edge cases. More examples improve accuracy but consume tokens—balance based on task complexity.
 
 **Example:**
 
 ```markdown
-Extract key information from support tickets:
+Extract the issue, the error code and the priority from each support ticket.
 
 Input: "My login doesn't work and I keep getting error 403"
 Output: {"issue": "authentication", "error_code": "403", "priority": "high"}
@@ -29,19 +29,23 @@ Now process: "Can't upload files larger than 10MB, getting timeout"
 
 ### 2. Chain-of-Thought Prompting
 
-Request step-by-step reasoning before the final answer. Add "Let's think step by step" (zero-shot) or include example reasoning traces (few-shot). Use for complex problems requiring multi-step logic, mathematical reasoning, or when you need to verify the model's thought process. Improves accuracy on analytical tasks by 30-50%.
+Request step-by-step reasoning before the final answer. Use this only for a model without built-in thinking. Add "Let's think step by step" (zero-shot) or include example reasoning traces (few-shot). Use for complex problems requiring multi-step logic or mathematical reasoning.
 
-**Example:**
+Current Claude models think without being told. For these models, delete the phrase, `<scratchpad>` and `<thinking>` tags, and a `reasoning` field in the output, because the model can refuse a request to write out its reasoning. Set the `effort` parameter instead. To check an answer, ask for the evidence: the file, the line, and the input that triggers the bug.
+
+**Example for a model without built-in thinking:**
 
 ```markdown
-Analyze this bug report and determine root cause.
+Find the most likely root cause of the bug below.
 
 Think step by step:
-1. What is the expected behavior?
-2. What is the actual behavior?
-3. What changed recently that could cause this?
-4. What components are involved?
-5. What is the most likely root cause?
+1. Write down the expected behavior.
+2. Write down the actual behavior.
+3. List the recent changes that could cause the difference.
+4. List the components that these changes touch.
+5. Name the most likely root cause, with the evidence for it.
+
+The task is done when the root cause explains the actual behavior.
 
 Bug: "Users can't save drafts after the cache update deployed yesterday"
 ```
@@ -59,7 +63,7 @@ Version 1 (Simple): "Summarize this article"
 Version 2 (Add constraints): "Summarize in 3 bullet points"
 → Result: Better structure, but still misses nuance
 
-Version 3 (Add reasoning): "Identify the 3 main findings, then summarize each"
+Version 3 (Add reasoning): "Identify the 3 main findings. Summarize each finding in one sentence."
 → Result: Consistent, accurate, captures key information
 ```
 
@@ -77,8 +81,12 @@ Review this {language} code for {focus_area}.
 Code:
 {code_block}
 
-Provide feedback on:
+Check the code for each problem in this list:
 {checklist}
+
+Give the line number and a fix for each problem. Write "None found" next to a problem that the code does not have.
+
+The review is done when every problem in the list has an answer.
 """
 
 # Usage
@@ -86,7 +94,7 @@ prompt = template.format(
     language="Python",
     focus_area="security vulnerabilities",
     code_block=user_code,
-    checklist="1. SQL injection\n2. XSS risks\n3. Authentication"
+    checklist="1. SQL injection\n2. XSS risks\n3. Missing authentication checks"
 )
 ```
 
@@ -100,17 +108,22 @@ Set global behavior and constraints that persist across the conversation. Define
 System: You are a senior backend engineer specializing in API design.
 
 Rules:
-- Always consider scalability and performance
-- Suggest RESTful patterns by default
-- Flag security concerns immediately
-- Provide code examples in Python
-- Use early return pattern
+- Name the part of the design that gets slow first under more load
+- Design each endpoint as a REST resource
+- Start the analysis with the security problems
+- Write code examples in Python
+- Use early returns in the code examples
+
+Bad: "This may not scale."
+Good: "The search gets slow first, because the query reads every row."
 
 Format responses as:
 1. Analysis
 2. Recommendation
 3. Code example
 4. Trade-offs
+
+The response is done when it has all four parts.
 ```
 
 ## Key Patterns
@@ -126,7 +139,7 @@ Start with simple prompts, add complexity only when needed:
    - "Summarize this article in 3 bullet points, focusing on key findings"
 
 3. **Level 3**: Add reasoning
-   - "Read this article, identify the main findings, then summarize in 3 bullet points"
+   - "Read this article. Identify the 3 main findings. Summarize each finding in one bullet point."
 
 4. **Level 4**: Add examples
    - Include 2-3 example summaries with input-output pairs
@@ -177,7 +190,7 @@ prompt = f"""Given the following context:
 
 Question: {user_question}
 
-Provide a detailed answer based solely on the context above. If the context doesn't contain enough information, explicitly state what's missing."""
+Answer the question with facts from the context above only. End with a line that starts with "Missing:". Name in that line each fact that the question needs and the context does not have. Write "none" in that line for a context that has all these facts."""
 ```
 
 ### With Validation
@@ -186,20 +199,20 @@ Provide a detailed answer based solely on the context above. If the context does
 # Add self-verification step
 prompt = f"""{main_task_prompt}
 
-After generating your response, verify it meets these criteria:
-1. Answers the question directly
-2. Uses only information from provided context
-3. Cites specific sources
-4. Acknowledges any uncertainty
+Check your response against these points before you send it:
+1. The first sentence answers the question
+2. Every fact comes from the provided context
+3. Every fact names its source
+4. Every uncertain claim is marked as uncertain
 
-If verification fails, revise your response."""
+Correct each point that fails. The response is done when all four points pass."""
 ```
 
 ## Performance Optimization
 
 ### Token Efficiency
 
-- Remove redundant words and phrases
+- Remove redundant words and phrases. [Word each order clearly](#word-each-order-clearly) says which small words to keep
 - Use abbreviations consistently after first definition
 - Consolidate similar instructions
 - Move stable content to system prompts
@@ -239,15 +252,16 @@ The context window is a public good. Your prompt, command, skill shares the cont
 - Other commands, skills, hooks, metadata
 - Your actual request
 
-**Default assumption**: Claude is already very smart
+**Default assumption**: Claude is already very smart. This assumption applies only to text for agents, such as prompts, commands and skills. Give a human reader the context that Claude already has, because the human may not have it.
 
-Only add context Claude doesn't already have. Challenge each piece of information:
+In text for agents, add only the context that Claude does not have. Challenge each piece of information:
 
 - "Does Claude really need this explanation?"
-- "Can I assume Claude knows this?"
 - "Does this paragraph justify its token cost?"
 
-**Good example: Concise** (approximately 50 tokens):
+For each instruction, ask one question: could the model already know this? Keep what only you know: the audience and product, environment facts, the quality bar, tool contracts and mechanics, genuinely hard judgment calls, and the *reasons* behind constraints.
+
+**Good example: Concise** (approximately 65 tokens):
 
 ````markdown  theme={null}
 ## Extract PDF text
@@ -260,6 +274,8 @@ import pdfplumber
 with pdfplumber.open("file.pdf") as pdf:
     text = pdf.pages[0].extract_text()
 ```
+
+The task is done when `text` contains the text of the first page.
 ````
 
 **Bad example: Too verbose** (approximately 150 tokens):
@@ -275,6 +291,157 @@ First, you'll need to install it using pip. Then you can use the code below...
 ```
 
 The concise version assumes Claude knows what PDFs are and how libraries work.
+
+### Word each order clearly
+
+Save tokens by leaving out facts that Claude does not need. Keep words such as "the" and "that", and the subject of each sentence. Without them, Claude has to guess what the order means.
+
+- **One order in each sentence.** An order and its short reason can share a sentence. Two actions share a sentence only when they happen at the same time.
+- **The condition first.** Put a condition, a requirement or a warning before the step it applies to: "When the file is empty, stop."
+- **Facts in their step.** Put a limit or an expected result right after its action, not in a note at the end.
+- **One name for each thing.** Give each word one meaning, and use the names that the project uses. Claude can take "the config" and "the settings file" for two files.
+- **Simple and exact verbs.** Write "delete the row", not "handle the row" or "the row should be deleted".
+- **Lists that fit together.** Make every item fit the line above the list. Keep steps and facts in separate lists, and repeat "do not" in each item it applies to.
+- **An order, not a permission.** Write "After the tests, delete the files that your run created", not "You may clean up".
+- **Orders in place of bans.** Prompt the **positive**: state the target behaviour ("write one-line comments") so the banned one is never spoken. Steering by prohibition drags the forbidden behaviour into context and makes it _more_ available, not less.
+- **Few bans, each with a reason.** A prohibition earns its place only as a hard guardrail you cannot phrase positively; even then, pair it with the positive target so attention lands on what to do. A limit that leaves nothing to do instead, such as "do not commit", needs only its reason. A ban also fits a rule that the agent knows and still skips under pressure. Put the order first and the reason after.
+- **"Never" only without exceptions.** Claude treats "never" as absolute. Write "ask for approval before deleting files", not "never delete files".
+- **Numbers and scope.** Give a number for a quantity, such as "Generate 20-100 tasks". State the scope in words, such as "every section, not just the first one".
+- **Length in words, not numbers.** For the length of an answer, say what the reader needs, not a number of words. A number stays where the format needs it, or where a form or a program rejects a longer text.
+- **A bar that Claude can apply.** Write "report any bugs that could cause incorrect behavior, a test failure, or a misleading result", not "report important bugs".
+- **The requirements, not the grader.** State every requirement the grader checks; never describe the grader. Leave out "you will be graded on this" and "hidden tests", because they do not say what to do.
+- **Orders that leave evidence.** Phrase the rule so that the diff or the output shows whether it was followed: "Put the output of `just migrate --dry-run` in the PR", not "Verify the migration is safe".
+- **Numbered steps only where the order matters.** For the rest, state outcomes, constraints, and how to verify.
+- **A boundary for each method.** Add a fallback too: "Use the full solver only if the input has more than 1,000 rows. Below that, compute it directly. If the solver fails twice, fall back to the direct method. Say so in the report."
+- **One default.** Where several ways work, name one, and the case in which another way is better: "Use `pdfplumber`. For a scanned file, use `ocrmypdf` first."
+- **A scope for each style rule.** Say which text the rule is for: "Use short sentences in the final report." Without a scope, the rule also changes docs, comments and product text.
+- **One check at the end.** For a rule that applies to every item, check all items once: "Before you report, run `scripts/check-docstrings.sh` once. Fix every line it prints."
+- **The fix in the error message.** Make every check that you write print the fix when it fails, because Claude then reads the rule at the moment it matters: `README.md:14 says "12 skills"; found 13 in plugins/*/skills. Update the count. Then commit again.`
+- **The worker behind an estimate.** Say who does the work: "People will do this work. Estimate in person-days." Claude usually assumes that it does the work itself.
+- **Exact defaults to avoid.** For frontend design, name the styles that you do not want, such as a cream background. A line such as "avoid a generic AI look" mostly swaps one default for another.
+
+**Keep to the preferred limits**
+
+Prefer these limits in the text of the prompt. They are not hard limits: a longer sentence is fine when splitting it would hide how its ideas connect.
+
+| What | Preferred maximum |
+|---|---|
+| Sentence in an instruction | 20 words |
+| Sentence in a description | 25 words |
+| Paragraph | 6 sentences |
+| Nouns in a row | 3 |
+
+Count a command, a path, a quoted text or a number with its unit as one word.
+
+**Split a sentence that is too long**
+
+```markdown
+Bad: Analyze the attached log for errors, and, ignoring any that occurred before the deployment, group the remaining ones by service and summarize the most likely cause of each group.
+
+Good: Read the attached log. Ignore every error from before the deployment. Group the other errors by service. For each group, name the most likely cause.
+```
+
+**Keep connected ideas together**
+
+```markdown
+Bad: End every sentence with a period. Do not use ellipses. A speech program reads the answer aloud. It cannot pronounce them.
+
+Good: End every sentence with a period. Do not use ellipses, because a speech program reads the answer aloud and cannot pronounce them.
+```
+
+**Break up a long group of nouns and keep the small words**
+
+```markdown
+Bad: Return customer support ticket priority label only.
+
+Good: Return only the label that shows the priority of the ticket.
+```
+
+**Replace dated, vague and too strong wording**
+
+Current models follow orders closely. Strong words make them overdo a rule. A hedge such as "try to" gives them permission to skip the work.
+
+| Before | After |
+|---|---|
+| `CRITICAL: You MUST use this tool when...` | `Use this tool when...` |
+| `IMPORTANT: NEVER do X` (several per prompt) | State the one or two real constraints plainly, with the reason |
+| `If in doubt, use [tool]` / `Default to [tool]` | *(delete, or)* `Use [tool] when it would improve X` |
+| `Be thorough. Do not be lazy. Do not stop early.` | *(delete, or)* say what stopping too early looks like: `Before ending your turn, check your last paragraph. If it is a list of next steps, do that work now.` |
+| `Try to include a summary if possible` (when it's required) | `Include a summary.` |
+| `You have a tendency to over-X, so...` / `Don't be too verbose` | State the desired behavior: `Keep responses to the length the question needs.` |
+| `Be extra cautious on this task.` / `A demanding editor will read this.` | Name the risk and the action that needs care: `Deleting records can't be undone; confirm the IDs first.` For writing, say who the reader is and what they need: `Write plainly for a general reader.` |
+| `Hallucinated APIs = IMMEDIATE FAILURE.` | `Confirm each external call against the installed package before using it.` |
+| `Double-check your work.` | Name a check that can fail: `Run the tests. Report the command and its last line.` |
+| `Ask before any change that affects others.` | `Ask before: pushing to main, deleting a branch, posting on GitHub, running a migration on staging. Do everything else without asking.` |
+| `Assume the code is hostile.` | State the steps and the proof: `For each finding give the evidence: the file, the line, and the input that triggers it.` |
+| `Think step by step.` | *(delete)* Set the `effort` parameter when the model has to think longer |
+
+**Choose the form of a rule by the way the agent fails**
+
+Find out how the agent fails first, then pick the form.
+
+| How the agent fails | Form that fits | Form to avoid |
+|---|---|---|
+| Must produce something on every item | Direct order: "Add X to every Y." | "If you add a Y, add X." and "Never add a Y without X." |
+| Does work nobody asked for | A limit: "Do not refactor unrelated code, because the review covers only this task." | "Make improvements where useful." |
+| Output has the wrong shape | A recipe: state the parts, in order | A list of "don't" lines |
+| Leaves out a required element | A required field in the template it fills in | A prose reminder near the template |
+| Knows the rule and skips it under pressure | A prohibition plus a table of excuses and answers | "Prefer", "consider" |
+| Must act only in some cases | A condition the agent can observe: "If the brief file exists, cite it." | A general rule plus exceptions |
+
+**Cut what does not change the answer**
+
+- Hunt **no-ops** sentence by sentence, such as "be accurate and helpful". The test: does the sentence change behaviour versus the default? When a sentence fails, delete the whole sentence rather than trim words from it. When you are not sure, run the prompt with and without the sentence, because the default differs between models.
+- Say it once, in the right place. A single end-of-prompt restatement of the few key constraints is fine.
+
+```markdown
+Bad: You are a helpful assistant. Be accurate and thorough. Write release notes from the attached commits.
+
+Good: Write release notes from the attached commits.
+```
+
+The good example deletes the two sentences that Claude follows without being told.
+
+**Remove contradicting and outdated orders**
+
+Read everything that reaches the model together as one text: the system prompt, the skill, `CLAUDE.md` and the tool descriptions. When two orders disagree, Claude often settles on the more cautious one, whether or not it is the one meant. Correct the older order at its place, and do not add a new order that overrides it.
+
+```markdown
+Bad: Fix every failing test. Ask before you change any file.
+
+Good: Fix every failing test. Ask before you change a file outside `tests/`, because other teams own these files.
+```
+
+The good example says which files Claude may change without asking, and why.
+
+- Delete an order for a tool that is not available in this session.
+- Write as if current rules are the only rules that ever existed: "Use `jose`", not "We now use `jose` instead of `jsonwebtoken`". Claude has not seen the older prompt.
+- Check every path, command, flag and version against the project, because the text goes stale when the project changes.
+
+**Test the prompt**
+
+- Ask of each rule: "when the model quotes it at an ambiguous decision point, is its advice always right?" For example, "Do what was asked, and nothing more" can make Claude refuse a step that the task needs. "Do what was asked" cannot.
+- Before you add a rule, run a control without it. Give a task that tempts the failure. Put the wording inside the real prompt, not alone. Run 5 or more fresh samples with the wording and 5 or more without it. If the samples without it do not fail, stop. There is nothing to fix.
+- Read every flagged output yourself. Quoted counter-examples look like hits. If five samples behave five ways, the wording is not binding. Change its form before you add words.
+- Test every rewritten prompt on real tasks before you use it. Change one thing at a time, so that you see which change made the difference.
+- Tune the prompt on the model that will run it, because a rule can help one model and hurt another. On an upgrade, remove one rule at a time and measure.
+
+**Brief a sub-agent with what it cannot know**
+
+- Say what the result is for, so that the sub-agent can judge how deep to go.
+- Name what you already checked, and what you ruled out.
+- For a lookup, give the exact command. For an open question, give the question, because the steps that you expect can be wrong.
+- Copy every field name, signature, limit and error string from the spec into the brief exactly. Do not paraphrase them, because the sub-agent then has to guess the names.
+- Repeat the two or three rules that this task could break at the end of the prompt, next to the task. The sub-agent can miss a rule that stands only in its agent file.
+- When a second agent checks your work, give it the work and the criteria. Leave out your own judgment, because the agent tends to confirm it.
+
+```markdown
+Bad: Fix the bug in the import that you found.
+
+Good: Fix `parsePrice` in `src/import.ts:88`. The function fails for a price with a comma, such as `1,99`, because `Number()` accepts only a dot. Replace the comma with a dot before the call. Then run `npm test -- import`. Report the last line of the output.
+```
+
+The good example adds the place, the cause, the change and the check, which the sub-agent does not know.
 
 ### Set appropriate degrees of freedom
 
@@ -293,10 +460,12 @@ Example:
 ```markdown  theme={null}
 ## Code review process
 
-1. Analyze the code structure and organization
-2. Check for potential bugs or edge cases
-3. Suggest improvements for readability and maintainability
-4. Verify adherence to project conventions
+- Find bugs and edge cases that the code does not handle
+- Find names that hide their meaning, and functions with several tasks
+- Find code that breaks the conventions in `CLAUDE.md`
+- Give the file, the line and a fix for each problem
+
+Choose your own way to search. The review is done when you have read every changed file.
 ```
 
 **Medium freedom** (pseudocode or scripts with parameters):
@@ -312,7 +481,7 @@ Example:
 ````markdown  theme={null}
 ## Generate report
 
-Use this template and customize as needed:
+Start from this template. Set `format` and `include_charts` to what the request asks for. Change the body to fit the data:
 
 ```python
 def generate_report(data, format="markdown", include_charts=True):
@@ -320,6 +489,8 @@ def generate_report(data, format="markdown", include_charts=True):
     # Generate output in specified format
     # Optionally include visualizations
 ```
+
+The report is done when it covers every entry in `data`.
 ````
 
 **Low freedom** (specific scripts, few or no parameters):
@@ -341,7 +512,9 @@ Run exactly this script:
 python scripts/migrate.py --verify --backup
 ```
 
-Do not modify the command or add additional flags.
+Do not change the command or its flags, because `--backup` saves the data that a failed migration can destroy.
+
+The migration is done when the script ends with exit code 0.
 ````
 
 **Analogy**: Think of Claude as a robot exploring a path:
@@ -355,9 +528,7 @@ Usefull for writing prompts, including but not limited to: commands, hooks, skil
 
 ## Overview
 
-LLMs respond to the same persuasion principles as humans. Understanding this psychology helps you design more effective skills - not to manipulate, but to ensure critical practices are followed even under pressure.
-
-**Research foundation:** Meincke et al. (2025) tested 7 persuasion principles with N=28,000 AI conversations. Persuasion techniques more than doubled compliance rates (33% → 72%, p < .001).
+Use these principles to choose what a rule says. Word the rule itself by every rule under [Word each order clearly](#word-each-order-clearly), as a direct order in normal letter case. Follow [Ethical Use](#ethical-use) for the limits.
 
 ## The Seven Principles
 
@@ -367,8 +538,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 **How it works in prompts:**
 
-- Imperative language: "YOU MUST", "Never", "Always"
-- Non-negotiable framing: "No exceptions"
+- Direct orders in normal letter case: "Write the test before the code"
+- Firm wording: leave out "consider" and "when feasible"
 - Eliminates decision fatigue and rationalization
 
 **When to use:**
@@ -380,7 +551,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ Write code before test? Delete it. Start over. No exceptions.
+✅ Write the test before the code. Delete code that you wrote before its test.
 ❌ Consider writing tests first when feasible.
 ```
 
@@ -403,7 +574,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ When you find a skill, you MUST announce: "I'm using [Skill Name]"
+✅ Announce each skill before you use it: "I'm using [Skill Name]"
 ❌ Consider letting your partner know which skill you're using.
 ```
 
@@ -426,7 +597,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ After completing a task, IMMEDIATELY request code review before proceeding.
+✅ Request a code review right after each task, before you start the next task.
 ❌ You can review code when convenient.
 ```
 
@@ -436,8 +607,8 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 **How it works in prompts:**
 
-- Universal patterns: "Every time", "Always"
-- Failure modes: "X without Y = failure"
+- Universal patterns: "Track every checklist"
+- Failure modes: "Do Y, because X fails without Y"
 - Establishes norms
 
 **When to use:**
@@ -449,7 +620,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ Checklists without TodoWrite tracking = steps get skipped. Every time.
+✅ Track every checklist with TodoWrite, because steps without a todo get skipped.
 ❌ Some people find TodoWrite helpful for checklists.
 ```
 
@@ -471,7 +642,7 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 **Example:**
 
 ```markdown
-✅ We're colleagues working together. I need your honest technical judgment.
+✅ We maintain this design together. Name every mistake in the design.
 ❌ You should probably tell me if I'm wrong.
 ```
 
@@ -515,14 +686,14 @@ LLMs respond to the same persuasion principles as humans. Understanding this psy
 
 **Bright-line rules reduce rationalization:**
 
-- "YOU MUST" removes decision fatigue
-- Absolute language eliminates "is this an exception?" questions
+- A direct order in normal letter case, such as "Write the test before the code", leaves no decision open
+- A table that names each special case answers "is this an exception?" questions
 - Explicit anti-rationalization counters close specific loopholes
 
 **Implementation intentions create automatic behavior:**
 
 - Clear triggers + required actions = automatic execution
-- "When X, do Y" more effective than "generally do Y"
+- Name the case and the action in a table row, instead of "generally do Y"
 - Reduces cognitive load on compliance
 
 **LLMs are parahuman:**

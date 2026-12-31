@@ -2,7 +2,7 @@
 
 Claude Code plugin marketplace with advanced context engineering techniques focused on improving agent result quality.
 
-See @README for project overview and @CONTRIBUTING.md for contributing guidelines.
+Use @README.md for project overview and @CONTRIBUTING.md for contributing guidelines.
 
 ## Project Structure
 
@@ -28,7 +28,7 @@ context-engineering-kit/
 
 ## Available Plugins
 
-review, customaize-agent, ddd, docs, git, kaizen, mcp, reflexion, sadd, sdd, tdd, tech-stack
+review, customaize-agent, ddd, docs, git, kaizen, mcp, reflexion, sadd, sdd, tdd, tech-stack, respond-concisely
 
 ## Development Commands
 
@@ -61,7 +61,7 @@ just set-marketplace-version <x.y.z>            # Update marketplace version
 
 **Documentation Checklist** (all files must be updated):
 
-1. `plugins/<name>/README.md` - Add skill/command with "Use when..." trigger and structured tables
+1. `plugins/<name>/README.md` - Add skill/command by the Skill Documentation Pattern below
 2. `README.md` (root) - Add to Skills/Commands section under plugin listing
 3. `docs/reference/skills.md` or `docs/reference/commands.md` - Add to complete reference
 4. `docs/plugins/README.md` - Update Key Features for the plugin
@@ -79,16 +79,18 @@ grep -r "<plugin-name>" docs/ README.md --include="*.md" -l
 
 **Skill Documentation Pattern**:
 
-- Start with "Use when..." trigger phrase
-- Use tables for structured information (not prose)
-- Include key concepts with one-line explanations
+- Start with "Use when..." and say when to use the skill
+- Say what the skill does, in plain words
+- Show an example of its use
+- Say what result to expect
+- Follow every rule and checklist item in docs/REVIEW.md when writing/updateting documentation and pass path to the file to implementation/judges agents when they need to update documentation.
 - Keep YAML `name:` field matching folder name for consistency
 
 ### When Creating/Refactoring Agents
 
 **Agent File Location**: `.claude/agents/<agent-name>.md` or `plugins/<plugin>/agents/<agent-name>.md`
 
-See `plugins/customaize-agent/commands/create-agent.md` command for detailed agent creation guidelines including frontmatter rules, required sections, process ordering, and decision table patterns.
+See the `create-agent` skill in `plugins/customaize-agent/skills/create-agent/SKILL.md` for detailed agent creation guidelines including frontmatter rules, required sections, process ordering, and decision table patterns.
 
 ## Use Context7 MCP for Loading Documentation
 
